@@ -52,7 +52,6 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
               <span class="eyebrow">{{ property.bairro }} · {{ property.cidade }}</span>
               <h1>{{ property.titulo }}</h1>
               <strong class="price">@if (property.valor_exibicao ?? property.valor; as price) { @if (property.agrupado) { <span>A partir de: </span> }{{ numberValue(price) | currency:'BRL':'symbol':'1.2-2':'pt-BR' }} } @else { Valor sob consulta }</strong>
-              @if (property.origem_comercial || property.construtora) { <p class="muted">{{ property.origem_comercial || property.construtora }}</p> }
               <div class="features">
                 @for (feature of features; track $index) { <span>{{ feature }}</span> }
                 @if (property.previsao_entrega) { <span>Entrega prevista: {{ property.previsao_entrega.slice(5) }}/{{ property.previsao_entrega.slice(0,4) }}</span> }
@@ -373,7 +372,7 @@ export class PropertyDetailComponent implements OnInit {
   }
 
   get whatsappLink(): string {
-    const text = encodeURIComponent(`Olá, gostaria de consultar a disponibilidade e condições de ${this.property?.titulo} ${this.property?.origem_comercial || this.property?.construtora || ""} (${this.property?.finalidade || ""}).`);
+    const text = encodeURIComponent(`Olá, gostaria de consultar a disponibilidade e condições de ${this.property?.titulo} (${this.property?.finalidade || ""}).`);
     return `${this.site.whatsapp()}?text=${text}`;
   }
 

@@ -114,6 +114,22 @@ class GroupedPublicationTests(TestCase):
         self.assertEqual(response.data["titulo"], "Elevare")
         self.assertEqual(response.data["quantidade_unidades"], 4)
 
+    def test_commercial_names_are_private_in_public_api(self):
+        from django.contrib.auth import get_user_model
+        self.a1.origem_comercial = "Fornecedor Exemplo"
+        self.a1.construtora = "Construtora Exemplo"
+        self.a1.empreendimento = "Residencial Construtora Exemplo"
+        self.a1.save()
+        public = self.client.get(f"/api/imoveis/{self.a1.slug}/").data
+        self.assertNotIn("construtora", public)
+        self.assertNotIn("origem_comercial", public)
+        self.assertNotIn("Construtora Exemplo", public["titulo"])
+        self.assertEqual(self.client.get(f"/api/imoveis/{public['slug']}/").status_code, 200)
+        self.client.force_authenticate(get_user_model().objects.create_user(username="privacy-admin", is_staff=True))
+        admin = self.client.get(f"/api/admin/imoveis/{self.a1.pk}/").data
+        self.assertEqual(admin["construtora"], "Construtora Exemplo")
+        self.assertEqual(admin["origem_comercial"], "Fornecedor Exemplo")
+
     def test_private_unit_and_floor_remain_in_admin_api(self):
         from django.contrib.auth import get_user_model
         self.client.force_authenticate(get_user_model().objects.create_user(username="testadmin", is_staff=True))

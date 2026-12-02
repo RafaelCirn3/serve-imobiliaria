@@ -19,7 +19,6 @@ import { propertyFeatures } from '@core/models/property-options';
       </a>
       <div class="content">
         <p class="location">{{ property.bairro }} · {{ property.cidade }}</p>
-        @if (property.origem_comercial || property.construtora) { <small class="muted">{{ property.origem_comercial || property.construtora }}</small> }
         <h3><a [routerLink]="['/imoveis', property.slug]">{{ property.titulo }}</a></h3>
         <strong class="price">@if (numericPrice !== null) { @if (property.agrupado) { <span>A partir de: </span> }{{ numericPrice | currency:'BRL':'symbol':'1.2-2':'pt-BR' }} } @else { Valor sob consulta }</strong>
         <div class="features">

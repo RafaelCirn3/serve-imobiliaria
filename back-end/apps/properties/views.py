@@ -54,6 +54,9 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
         from django.shortcuts import get_object_or_404
         import re
 
+        opaque = re.fullmatch(r"imovel-publico-([0-9]+)", slug)
+        if opaque:
+            return get_object_or_404(self.get_queryset(), pk=int(opaque.group(1)))
         suffix = slug.rsplit("-", 1)[-1]
         if re.fullmatch(r"[a-f0-9]{64}", suffix):
             current = self.get_queryset().filter(grupo_publicacao=suffix).order_by("id").first()
