@@ -10,11 +10,9 @@ from .publications import PublicationPolicy
 
 
 class PricePolicyTests(SimpleTestCase):
-    def test_floor_first_significant_digit_without_changing_exact_value(self):
-        for value, expected in (("2122036", "2000000"), ("527286.81", "500000"),
-                                ("999999.99", "900000"), ("1000000", "1000000"),
-                                ("12000", "10000"), ("2.50", "2")):
-            self.assertEqual(PublicationPolicy.starting_price(value), Decimal(expected))
+    def test_exact_positive_price(self):
+        for value in ("2122036", "527286.81", "999999.99", "1000000", "2.50"):
+            self.assertEqual(PublicationPolicy.starting_price(value), Decimal(value))
         for value in (0, -1, "NaN", "Infinity"):
             with self.assertRaises(ValueError):
                 PublicationPolicy.starting_price(value)
@@ -25,102 +23,96 @@ class GroupedPublicationTests(TestCase):
         self.client = APIClient()
         self.a1 = self.unit("A", "101", "2600000")
         self.a2 = self.unit("A", "102", "2122036")
-        self.b = self.unit("B", "101", "1800000")
-        self.c = self.unit("C", "101", "3400000")
+        self.b = self.unit("B", "101", "1800000", quartos=2, area_informada="100", vagas=2)
+        self.c = self.unit("C", "101", "3400000", quartos=4, area_informada="200", vagas=3)
         self.draft = self.unit("A", "103", "1000000", status="rascunho")
 
     def unit(self, tower, unit, price, **changes):
         values = dict(titulo=f"Elevare {tower} {unit}", empreendimento="Elevare", construtora="MGA",
                       unidade=unit, torre=tower, valor=price, cidade="João Pessoa", bairro="Altiplano",
                       tipo="apartamento", finalidade="venda", status="publicado", descricao="Unidade específica",
-                      agrupar_publicacao=True, quartos=3, suites=3, area_informada="141.41", andar="19")
+                      agrupar_publicacao=True, quartos=3, suites=3, area_informada="141.41", andar="19", vagas=1)
         return Property.objects.create(**(values | changes))
 
-    def test_three_towers_are_three_cards_with_minimum_public_price(self):
+    def test_consolidates_towers_and_layouts_with_exact_price(self):
         data = self.client.get("/api/imoveis/").data
-        self.assertEqual(data["count"], 3)
-        group = next(p for p in data["results"] if p["torre"] == "A")
-        self.assertEqual(group["titulo"], "Elevare — Torre A — 3 suítes — 141,41 m²")
-        self.assertEqual(group["valor"], "2122036.00")
-        self.assertEqual(group["valor_exibicao"], "2000000")
-        self.assertEqual(group["quantidade_unidades"], 2)
-        self.assertEqual(group["quartos"], 3)
-        self.assertEqual(group["area_informada"], "141.41")
+        self.assertEqual(data["count"], 1)
+        group = data["results"][0]
+        self.assertEqual(group["titulo"], "Elevare")
+        self.assertEqual(group["valor"], "1800000.00")
+        self.assertEqual(group["valor_exibicao"], "1800000.00")
+        self.assertEqual(group["quantidade_unidades"], 4)
+        self.assertEqual(group["quartos_disponiveis"], [2, 3, 4])
+        self.assertEqual(group["areas_faixas"]["area_informada"], {"min":"100.00", "max":"200.00"})
+        self.assertEqual((group["vagas_min"], group["vagas_max"]), (1, 3))
+        self.assertEqual(group["torre"], "")
         self.a2.refresh_from_db()
         self.assertEqual(self.a2.valor, Decimal("2122036"))
 
-    def test_unpriced_unit_joins_its_tower_without_lowering_starting_price(self):
+    def test_unpriced_and_unavailable_units_do_not_lower_price(self):
         self.unit("A", "105", None)
-        result = self.client.get("/api/imoveis/").data
-        group = next(p for p in result["results"] if p["torre"] == "A")
-        self.assertEqual(group["quantidade_unidades"], 3)
-        self.assertEqual(group["valor"], "2122036.00")
-        self.assertEqual(group["valor_exibicao"], "2000000")
-        units = self.client.get(f"/api/imoveis/{group['slug']}/unidades/").data
-        self.assertEqual(sum(row["valor"] is None for row in units), 1)
+        self.unit("A", "106", "1", status="vendido")
+        group = self.client.get("/api/imoveis/").data["results"][0]
+        self.assertEqual(group["quantidade_unidades"], 5)
+        self.assertEqual(group["valor"], "1800000.00")
 
-    def test_group_without_any_price_is_sob_consulta(self):
-        self.unit("D", "101", None)
-        group = next(p for p in self.client.get("/api/imoveis/").data["results"] if p["torre"] == "D")
-        self.assertIsNone(group["valor"])
+    def test_unpriced_group_is_sob_consulta(self):
+        self.unit("D", "101", None, empreendimento="Outro")
+        group = next(p for p in self.client.get("/api/imoveis/").data["results"] if p["titulo"] == "Outro")
         self.assertIsNone(group["valor_exibicao"])
 
-    def test_detail_of_any_unit_resolves_group_and_exact_units_exclude_drafts(self):
+    def test_detail_and_slug_resolve_group(self):
         group = self.client.get(f"/api/imoveis/{self.a2.slug}/").data
         self.assertEqual(group["id"], self.a1.pk)
-        units = self.client.get(f"/api/imoveis/{self.a2.slug}/unidades/").data
-        self.assertEqual(len(units), 2)
-        self.assertTrue(all("unidade" not in u and "andar" not in u for u in units))
-        self.assertNotIn("unidade", group)
-        self.assertNotIn("andar", group)
-        self.assertNotIn("unidade", group["slug"])
         self.assertEqual(self.client.get(f"/api/imoveis/{group['slug']}/").status_code, 200)
-        self.assertEqual(Decimal(units[0]["valor"]), Decimal("2122036"))
         self.assertEqual(self.client.get(f"/api/imoveis/{self.draft.slug}/").status_code, 404)
 
-    def test_filter_matches_any_unit_not_only_representative(self):
+    def test_filter_matches_any_unit(self):
         result = self.client.get("/api/imoveis/", {"valor_min": 2000000, "valor_max": 2200000, "quartos": 3}).data
         self.assertEqual(result["count"], 1)
-        self.assertEqual(result["results"][0]["torre"], "A")
+        self.assertEqual(result["results"][0]["valor"], "1800000.00")
 
-    def test_unknown_tower_company_rental_and_avulsos_are_kept_separate(self):
-        self.unit("", "201", "1200000")
-        self.unit("A", "201", "1200000", construtora="Outra")
+    def test_suppliers_rental_and_avulsos_remain_separate(self):
+        self.unit("", "201", "1200000", origem_comercial="Pirâmide")
         self.unit("A", "202", "6000", finalidade="aluguel")
         avulso = self.unit("A", "203", "1500000", agrupar_publicacao=False)
-        self.assertEqual(self.client.get("/api/imoveis/").data["count"], 7)
-        detail = self.client.get(f"/api/imoveis/{avulso.slug}/").data
-        self.assertFalse(detail["agrupado"])
-        self.assertEqual(detail["valor_exibicao"], "1500000.00")
+        self.assertEqual(self.client.get("/api/imoveis/").data["count"], 4)
+        self.assertFalse(self.client.get(f"/api/imoveis/{avulso.slug}/").data["agrupado"])
 
-    def test_group_does_not_leak_draft_units_in_featured_or_map(self):
+    def test_mixed_flat_and_apartment_and_separate_area_definitions(self):
+        self.unit("A", "201", "999999.99", tipo="flat", quartos=0, area_informada=None, area_privativa="30")
+        group = self.client.get("/api/imoveis/").data["results"][0]
+        self.assertEqual(group["valor_exibicao"], "999999.99")
+        self.assertEqual(group["tipologias_disponiveis"], ["apartamento", "flat"])
+        self.assertEqual(group["areas_faixas"]["area_privativa"]["min"], "30.00")
+        self.assertEqual(group["areas_faixas"]["area_informada"]["min"], "100.00")
+
+    def test_featured_and_map_deduplicate(self):
         self.a2.destaque = True
         self.a2.save()
         result = self.client.get("/api/imoveis/destaques/").data
         self.assertEqual(result["count"], 1)
-        self.assertEqual(result["results"][0]["quantidade_unidades"], 2)
-        self.assertEqual(self.client.get("/api/imoveis/mapa/").data["count"], 3)
+        self.assertTrue(result["results"][0]["destaque"])
+        self.assertEqual(self.client.get("/api/imoveis/mapa/").data["count"], 1)
 
-    def test_ordering_uses_group_minimum_instead_of_representative_price(self):
-        self.unit("A", "104", "1500000")
-        result = self.client.get("/api/imoveis/", {"ordering": "valor"}).data
-        self.assertEqual([p["torre"] for p in result["results"]], ["A", "B", "C"])
+    def test_unit_table_requires_staff(self):
+        from django.contrib.auth import get_user_model
+        url = f"/api/imoveis/{self.a1.slug}/unidades/"
+        self.assertIn(self.client.get(url).status_code, (401, 403))
+        self.client.force_authenticate(get_user_model().objects.create_user(username="regular"))
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(get_user_model().objects.create_user(username="staff", is_staff=True))
+        self.assertEqual(self.client.get(url).status_code, 200)
 
-    def test_featured_groups_default_to_highest_price_first(self):
-        Property.objects.filter(status="publicado").update(destaque=True)
-        result = self.client.get("/api/imoveis/destaques/").data
-        self.assertEqual([p["torre"] for p in result["results"]], ["C", "A", "B"])
-
-    def test_same_tower_different_layouts_share_publication_without_false_dimensions(self):
-        self.unit("A", "201", "2800000", quartos=4, suites=4, area_informada="191.16")
-        self.unit("A", "301", "2900000", quartos=4, suites=4, area_informada="191.160")
-        self.unit("A", "202", "2300000", area_informada="162.16")
-        result = self.client.get("/api/imoveis/").data
-        self.assertEqual(result["count"], 3)
-        group = next(p for p in result["results"] if p["torre"] == "A")
-        self.assertEqual(group["titulo"], "Elevare — Torre A")
-        self.assertIsNone(group["area_informada"])
-        self.assertEqual(group["suites"], 0)
+    def test_legacy_group_slug_still_resolves(self):
+        from hashlib import sha256
+        from apps.locations.normalization import normalized
+        fields = ("construtora", "empreendimento", "cidade", "torre", "finalidade", "tipo")
+        key = sha256("|".join(normalized(getattr(self.a1, f)) for f in fields).encode()).hexdigest()
+        response = self.client.get(f"/api/imoveis/elevare-torre-a-{key}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["titulo"], "Elevare")
+        self.assertEqual(response.data["quantidade_unidades"], 4)
 
     def test_private_unit_and_floor_remain_in_admin_api(self):
         from django.contrib.auth import get_user_model

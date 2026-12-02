@@ -96,7 +96,7 @@ export class PropertyMapComponent implements AfterViewInit, OnChanges, OnDestroy
     const price = document.createElement('p');
     const priceValue = property.valor_exibicao ?? property.valor;
     price.textContent = priceValue == null ? 'Valor sob consulta' :
-      (property.agrupado ? 'A partir de: ' : '') + new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(Number(priceValue));
+      (property.agrupado ? 'A partir de: ' : '') + new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(priceValue));
     node.appendChild(price);
     const location = document.createElement('p'); location.textContent = `${property.bairro} · ${property.cidade} — ${property.localizacao_exata ? 'Localização confirmada' : 'Localização aproximada'}`; node.appendChild(location);
     if (property.slug) {

@@ -3,7 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Property } from '@core/models/api.models';
-import { propertyArea, propertyTypeLabel, parkingLabel } from '@core/models/property-options';
+import { propertyFeatures } from '@core/models/property-options';
 
 @Component({
   selector: 'app-property-card',
@@ -19,18 +19,13 @@ import { propertyArea, propertyTypeLabel, parkingLabel } from '@core/models/prop
       </a>
       <div class="content">
         <p class="location">{{ property.bairro }} · {{ property.cidade }}</p>
-        <span class="muted">{{ typeLabel(property.tipo) }}</span>
+        @if (property.origem_comercial || property.construtora) { <small class="muted">{{ property.origem_comercial || property.construtora }}</small> }
         <h3><a [routerLink]="['/imoveis', property.slug]">{{ property.titulo }}</a></h3>
-        <strong class="price">@if (numericPrice !== null) { @if (property.agrupado) { <span>A partir de: </span> }{{ numericPrice | currency:'BRL':'symbol':'1.0-0':'pt-BR' }} } @else { Valor sob consulta }</strong>
-        @if (property.agrupado) { <small class="muted">{{ property.quantidade_unidades }} unidade(s) disponível(is)</small> }
+        <strong class="price">@if (numericPrice !== null) { @if (property.agrupado) { <span>A partir de: </span> }{{ numericPrice | currency:'BRL':'symbol':'1.2-2':'pt-BR' }} } @else { Valor sob consulta }</strong>
         <div class="features">
-          @if (property.torre) { <span>Torre {{ property.torre }}</span> }
-          @if (property.situacao_obra === 'em_construcao') { <span>Em construção</span> }
-          @if (property.quartos > 0) { <span>{{ property.quartos }} quartos</span> }
-          @if (property.suites > 0) { <span>{{ property.suites }} suítes</span> }
-          @if (property.vagas > 0 || property.vagas_rotativas || property.vagas_max) { <span>{{ parkingLabel(property) }}</span> }
-          @if (hasArea) { <span>{{ area.label }}: {{ area.value }} m²</span> }
+          @for (feature of features; track $index) { <span>{{ feature }}</span> }
         </div>
+        <a class="consult-link" [routerLink]="['/imoveis', property.slug]">Consultar imóvel</a>
       </div>
     </article>
   `,
@@ -126,6 +121,7 @@ import { propertyArea, propertyTypeLabel, parkingLabel } from '@core/models/prop
       border-top: 1px solid #30363d;
     }
 
+    .consult-link { margin-top:auto; padding-top:10px; font-size:.85rem; font-weight:700; }
     .features span {
       border: 1px solid #30363d;
       border-radius: 999px;
@@ -133,15 +129,14 @@ import { propertyArea, propertyTypeLabel, parkingLabel } from '@core/models/prop
       padding: 4px 8px;
       font-size: 0.72rem;
     }
+    @media (max-width: 600px) { .content { padding:12px; gap:6px; } h3 { min-height:0; font-size: .95rem; } .price { font-size:1.05rem; } .features { gap:4px; padding-top:8px; } .features span { font-size:.68rem; padding:3px 6px; } }
   `],
 })
 export class PropertyCardComponent {
-  readonly typeLabel = propertyTypeLabel;
-  readonly parkingLabel = parkingLabel;
+
   @Input({ required: true }) property!: Property;
 
-  get area() { return propertyArea(this.property); }
-  get hasArea() { return Number(this.area.value) > 0; }
+  get features() { return propertyFeatures(this.property); }
 
   get coverImage(): string {
     return this.property.imagens?.find((image) => image.imagem_capa)?.imagem

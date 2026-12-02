@@ -25,8 +25,9 @@ export function propertyTypeLabel(type: PropertyType): string {
 }
 
 export function parkingLabel(property: Property): string {
-  if (property.vagas_min && property.vagas_max && property.vagas_min !== property.vagas_max) {
-    return `${property.vagas_min} a ${property.vagas_max} vagas`;
+  if (property.agrupado && property.vagas_min != null && property.vagas_max != null) {
+    if (property.vagas_min !== property.vagas_max) return `${property.vagas_min} a ${property.vagas_max} vagas`;
+    if (property.vagas_max > 0) return `${property.vagas_max} vaga(s)`;
   }
   return property.vagas_rotativas
     ? (property.vagas > 0 ? `${property.vagas} vaga(s) rotativa(s)` : 'Vagas rotativas')
@@ -41,4 +42,36 @@ export function propertyArea(property: Property): { value: string | number | nul
     return { value: property.area_total, label: 'Área total' };
   }
   return { value: property.area_privativa, label: 'Área privativa' };
+}
+
+export function propertyFeatures(property: Property): string[] {
+  const features: string[] = [];
+  const types = property.tipologias_disponiveis?.length ? property.tipologias_disponiveis : [property.tipo];
+  features.push(types.map(propertyTypeLabel).join(' / '));
+  const stage = property.situacao_obra || (['lancamento', 'em_construcao', 'novo', 'pronto'].includes(property.tipo) ? property.tipo : '');
+  const stages: Record<string,string> = {em_construcao:'Em construção', entrega_a_confirmar:'Entrega a confirmar', lancamento:'Lançamento', novo:'Novo', pronto:'Pronto'};
+  if (stages[stage] && !features.includes(stages[stage])) features.push(stages[stage]);
+  const rooms = property.quartos_disponiveis || [];
+  if (rooms.length) {
+    const consecutive = rooms.every((room, i) => i === 0 || room === rooms[i-1] + 1);
+    features.push((rooms.length > 1 && consecutive ? rooms[0] + ' a ' + rooms[rooms.length-1] : rooms.join(', ')) + ' quartos');
+  } else if (property.quartos > 0) features.push(property.quartos + ' quartos');
+  const format = (v: string | number) => Number(v).toLocaleString('pt-BR', {maximumFractionDigits:2});
+  const labels = {area_privativa:'Área privativa', area_total:'Área total', area_informada:'Área'};
+  const ranges = property.areas_faixas;
+  if (ranges && Object.keys(ranges).length) {
+    for (const key of ['area_privativa','area_total','area_informada'] as const) {
+      const range = ranges[key];
+      if (range && !(key === 'area_informada' && (['area_privativa','area_total'] as const).some(k => ranges[k]?.min === range.min && ranges[k]?.max === range.max)))
+        features.push(labels[key] + ': ' + format(range.min) + (Number(range.min) !== Number(range.max) ? ' a ' + format(range.max) : '') + ' m²');
+    }
+  } else {
+    const area = propertyArea(property);
+    if (area.value != null && Number(area.value) > 0) features.push(area.label + ': ' + format(area.value) + ' m²');
+  }
+  if (property.vagas > 0 || property.vagas_rotativas || (property.vagas_max ?? 0) > 0) features.push(parkingLabel(property));
+  if (!property.agrupado && property.suites > 0) features.push(property.suites + ' suítes');
+  if (!property.agrupado && property.banheiros > 0) features.push(property.banheiros + ' banheiros');
+  if (property.torre) features.push('Torre ' + property.torre);
+  return features;
 }

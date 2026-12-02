@@ -24,6 +24,12 @@ export interface Property {
   tipologia?: string; area_informada?: string | number | null; agrupar_publicacao?: boolean;
   previsao_entrega?: string; situacao_obra?: string; registro_incorporacao?: string;
   vagas_min?: number; vagas_max?: number;
+  origem_comercial?: string;
+  quartos_min?: number | null; quartos_max?: number | null;
+  quartos_disponiveis?: number[];
+  tipologias_disponiveis?: PropertyType[];
+  torres_disponiveis?: string[];
+  areas_faixas?: Partial<Record<'area_privativa' | 'area_total' | 'area_informada', {min: string; max: string}>>;
   id: number;
   titulo: string;
   slug: string;

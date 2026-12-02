@@ -96,7 +96,7 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
             <div class="container">
               <h2 class="section-title">{{ carousel.titulo }}</h2>
               @if (carousel.subtitulo) { <p class="muted">{{ carousel.subtitulo }}</p> }
-              <div class="carousel-shell">
+              <div class="carousel-shell" (touchstart)="touchStart($event)" (touchend)="touchExtra($event,carousel)">
                 <div class="carousel-head">
                   <span class="muted">{{ carousel.properties?.length }} imóveis</span>
                   <div class="carousel-actions">
@@ -122,15 +122,26 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
           <span class="eyebrow">{{ content.regions_label }}</span>
           <h2 class="section-title">{{ content.regions_title }}</h2>
           @if (tourismImages.length) {
-            <div class="editorial-gallery">
-              <button type="button" aria-label="Imagem turística anterior" (click)="moveGallery('tourism',-1)">‹</button>
-              <figure><img [src]="mediaUrl(tourismImages[tourismIndex].image)" [alt]="tourismImages[tourismIndex].caption || 'Ponto turístico'">
-                @if (tourismImages[tourismIndex].caption) {<figcaption>{{ tourismImages[tourismIndex].caption }}</figcaption>}
-              </figure>
-              <button type="button" aria-label="Próxima imagem turística" (click)="moveGallery('tourism',1)">›</button>
+            <div class="carousel-head">
+              <span class="muted">Deslize para explorar</span>
+              <div class="carousel-actions">
+                <button class="carousel-btn" type="button" aria-label="Imagem turística anterior" (click)="scrollRegions(tourismTrack,-1)">‹</button>
+                <button class="carousel-btn" type="button" aria-label="Próxima imagem turística" (click)="scrollRegions(tourismTrack,1)">›</button>
+              </div>
+            </div>
+            <div #tourismTrack class="tourism-track" tabindex="0" aria-label="Carrossel de pontos turísticos">
+              @for (image of tourismImages; track image.id) {
+                <figure class="tourism-slide"><img [src]="mediaUrl(image.image)" [alt]="image.caption || 'Ponto turístico'" loading="lazy">
+                  @if (image.caption) {<figcaption>{{ image.caption }}</figcaption>}
+                </figure>
+              }
             </div>
           } @else {
-            <div class="region-grid">
+            <div class="region-actions carousel-actions">
+              <button class="carousel-btn" type="button" aria-label="Regiões anteriores" (click)="scrollRegions(regionTrack,-1)">‹</button>
+              <button class="carousel-btn" type="button" aria-label="Próximas regiões" (click)="scrollRegions(regionTrack,1)">›</button>
+            </div>
+            <div #regionTrack class="region-grid" tabindex="0" aria-label="Regiões mais procuradas">
               @for (region of regions; track region.id) {
                 <article class="region-card card">
                   <figure class="card-media"><img [src]="regionImage(region)" [alt]="region.nome"></figure>
@@ -249,6 +260,11 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
     .editorial-gallery img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:9px; }
     .editorial-gallery figcaption { position:absolute; bottom:0; left:0; right:0; padding:14px; background:linear-gradient(transparent,rgba(0,0,0,.85)); color:white; }
     .editorial-gallery button { flex:0 0 36px; height:42px; background:#30363d; border:1px solid #777; color:#fff; border-radius:8px; font-size:24px; }
+    .tourism-track { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 36px)/3); gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:10px; }
+    .tourism-slide { margin:0; min-width:0; position:relative; scroll-snap-align:start; }
+    .tourism-slide img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:8px; }
+    .tourism-slide figcaption { padding:10px 0; color:#ddd; }
+    .region-actions { display:none; }
     .region-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -382,21 +398,22 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
     }
 
     @media (max-width: 900px) {
-      .region-grid,
       .split,
       .owner-box {
         grid-template-columns: 1fr;
       }
 
       .carousel-slide {
-        flex-basis: 100%;
-        padding-right: 0;
+        flex-basis: 50%;
+        padding-right: 8px;
       }
 
-      .carousel-head {
-        align-items: flex-start;
-        flex-direction: column;
-      }
+      .carousel-head { align-items:center; gap:8px; }
+      .region-actions { display:flex; justify-content:flex-end; margin-top:12px; }
+      .region-grid { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns: min(82%, 340px); overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:10px; }
+      .region-card { scroll-snap-align:start; }
+      .tourism-track { grid-auto-columns: min(85%, 420px); gap:12px; }
+
 
       .hero {
         min-height: 390px;
@@ -429,6 +446,7 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
       .all-properties { font-size:.85rem; }
     }
 
+    @media (max-width: 340px) { .carousel-slide { flex-basis:100%; padding-right:0; } }
     @media (min-width: 901px) and (max-width: 1120px) {
       .carousel-slide {
         flex-basis: 50%;
@@ -463,9 +481,8 @@ export class HomeComponent implements OnInit {
     if (typeof window === 'undefined') {
       return 4;
     }
-    if (window.innerWidth <= 900) {
-      return 1;
-    }
+    if (window.innerWidth <= 340) return 1;
+    if (window.innerWidth <= 900) return 2;
     if (window.innerWidth <= 1120) {
       return 2;
     }
@@ -512,6 +529,12 @@ export class HomeComponent implements OnInit {
     });
   }
 
+  scrollRegions(track: HTMLElement, direction: number): void {
+    const first = track.firstElementChild as HTMLElement | null;
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({left: direction * ((first?.offsetWidth || track.clientWidth) + gap), behavior:'smooth'});
+  }
+
   regionImage(region: Region): string {
     return typeof region.imagem === 'string' && region.imagem ? mediaUrl(region.imagem) : this.fallbackRegionImage;
   }
@@ -544,8 +567,17 @@ export class HomeComponent implements OnInit {
     if (Math.abs(movement) > 45) movement < 0 ? this.nextFeatured() : this.previousFeatured();
   }
 
+  touchExtra(event: TouchEvent, carousel: PropertyCarousel): void {
+    const movement = event.changedTouches[0].screenX - this.touchX;
+    if (Math.abs(movement) > 45) this.moveExtra(carousel, movement < 0 ? 1 : -1);
+  }
+
   @HostListener('window:resize')
-  onResize(): void { this.featuredIndex = Math.min(this.featuredIndex, this.maxFeaturedIndex); }
+  onResize(): void {
+    this.featuredIndex = Math.min(this.featuredIndex, this.maxFeaturedIndex);
+    for (const carousel of this.extraCarousels)
+      this.extraIndexes[carousel.id] = Math.min(this.extraIndexes[carousel.id] || 0, Math.max((carousel.properties?.length || 0) - this.visibleFeaturedCount, 0));
+  }
 
   nextFeatured(): void {
     this.featuredIndex = this.featuredIndex >= this.maxFeaturedIndex ? 0 : this.featuredIndex + 1;
