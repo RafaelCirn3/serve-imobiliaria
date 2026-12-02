@@ -17,7 +17,7 @@ from .mga import MGATableParser
 from .defaults import CommercialDefaults
 
 
-CONTEXT_FIELDS = {"empreendimento", "cidade", "bairro", "tipo", "finalidade", "construtora", "endereco", "natureza_area"}
+CONTEXT_FIELDS = {"empreendimento", "cidade", "bairro", "tipo", "finalidade", "construtora", "endereco", "natureza_area", "origem_comercial"}
 EDITABLE_FIELDS = {"empreendimento", "unidade", "torre", "andar", "tipologia", "valor", "area_informada", "medidas", "cidade", "bairro", "uf", "endereco", "tipo", "finalidade", "descricao", "construtora", "quartos", "suites", "vagas", "mobiliado"}
 EDITABLE_FIELDS |= {"previsao_entrega", "registro_incorporacao"}
 EDITABLE_FIELDS |= {"area_total", "area_privativa", "logradouro", "numero", "complemento", "cep"}
@@ -124,6 +124,13 @@ def review_unit(unit_id, changes, approve=False):
     return unit
 
 
+def commercial_unit_key(fields):
+    supplier = fields.get("origem_comercial") or fields.get("construtora") or ""
+    identity = [supplier] + [fields.get(field, "") or "" for field in
+                            ("empreendimento", "cidade", "tipo", "finalidade", "torre", "unidade")]
+    return hashlib.sha256("|".join(normalize(value) for value in identity).encode()).hexdigest()
+
+
 @transaction.atomic
 def commit_unit(unit_id, with_images=True):
     unit = TableUnit.objects.select_for_update().select_related("document").get(pk=unit_id)
@@ -138,8 +145,7 @@ def commit_unit(unit_id, with_images=True):
     # Warnings remain on the draft; publication requires their review.
     # Sem condomínio/cidade/tipo/torre/unidade completos não há identidade segura.
     fields = property_payload(unit)
-    key = hashlib.sha256("|".join(normalize(fields.get(field, "")) for field in
-                         ("empreendimento", "cidade", "tipo", "finalidade", "torre", "unidade")).encode()).hexdigest()
+    key = commercial_unit_key(fields)
     previous = ImportedUnitIdentity.objects.filter(key=key).first()
     if previous:
         # Versões posteriores ficam para revisão; nunca sobrescrever preço ou

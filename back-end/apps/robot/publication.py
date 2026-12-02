@@ -29,7 +29,7 @@ class MGAPublicationPolicy:
         for unit in origins:
             if validation_issues(unit):
                 issues.append("DADOS_DA_TABELA_PENDENTES")
-            if not unit.reviewed and self.review_warnings.intersection(unit.warnings):
+            if "UNIDADE_NAO_DISPONIVEL" in unit.warnings or (not unit.reviewed and self.review_warnings.intersection(unit.warnings)):
                 issues.append("CONFERENCIA_DA_TABELA_PENDENTE")
         if property.valor is not None and property.valor <= 0:
             issues.append("PRECO_INVALIDO")

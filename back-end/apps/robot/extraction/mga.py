@@ -198,7 +198,7 @@ class MGATableParser(DeveloperTableParser):
                 "area_informada": decimal_br(raw.get("area_informada")), "valor": decimal_br(raw.get("valor")),
                 "endereco": raw.get("endereco", ""), "descricao": raw.get("descricao", ""),
                 "tipo": "", "cidade": "", "bairro": "", "uf": "PB", "finalidade": "aluguel" if rental else "venda" if "vendas" in page_text else context.get("document_purpose", ""),
-                "origem_comercial": "MGA Construções", "construtora": context.get("construtora", "")}
+                "origem_comercial": context.get("origem_comercial") or "MGA Construções", "construtora": context.get("construtora", "")}
         description = normalize(data["descricao"] + " " + unit + " " + raw.get("tipologia", ""), metadata=True)
         if re.search(r"\b(loja|lojas|sala comercial)\b", description) or rental or normalize(raw.get("tipologia", ""), metadata=True) == "sala":
             data["tipo"] = "comercial"
@@ -206,10 +206,10 @@ class MGATableParser(DeveloperTableParser):
             data["tipo"] = "cobertura"
         elif re.search(r"\b(lote|quadra|terreno)\b", description):
             data["tipo"] = "terreno"
-        elif re.search(r"\bapartamento\b|\d+\s*(?:quartos?|qts|suites?)\b", description):
-            data["tipo"] = "apartamento"
         elif "studio" in description or "flat" in description:
             data["tipo"] = "flat"
+        elif re.search(r"\bapartamento\b|\d+\s*(?:quartos?|qts|suites?)\b", description):
+            data["tipo"] = "apartamento"
         elif re.fullmatch(r"\d+",unit) and "apartamentos mondo" in page_text:
             data["tipo"] = "apartamento"
             raw["tipo_origem"] = "cabecalho_apartamentos_mondo"

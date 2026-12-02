@@ -130,3 +130,67 @@ class SyncTests(TestCase):
         doc.filename="Tabela de avulsos.pdf"
         doc.save()
         self.assertNotIn(asset.pk,{a.pk for a in scoped_assets(unit)})
+
+    def test_supplier_identity_prevents_cross_source_merge(self):
+        original = extracted()
+        other = deepcopy(original)
+        other["context"]["origem_comercial"] = "Grupo Pirâmide"
+        for row in other["units"]:
+            row["fields"]["origem_comercial"] = "Grupo Pirâmide"
+        with patch("apps.robot.extraction.service.schedule_location"):
+            first, _ = stage_table(original)
+            second, _ = stage_table(other)
+            a, _ = commit_unit(first.units.first().pk, with_images=False)
+            b, created = commit_unit(second.units.first().pk, with_images=False)
+            self.assertTrue(created)
+            self.assertNotEqual(a.pk, b.pk)
+            self.assertNotEqual(a.origem_comercial, b.origem_comercial)
+            again, created = commit_unit(second.units.first().pk, with_images=False)
+            self.assertFalse(created)
+            self.assertEqual(again.pk, b.pk)
+
+    def test_verified_new_version_changes_price_but_stale_and_manual_do_not(self):
+        result = extracted()
+        with patch("apps.robot.extraction.service.schedule_location"):
+            doc, _ = stage_table(result, drive_file_id="stable-file")
+            unit = doc.units.first()
+            prop, _ = commit_unit(unit.pk, with_images=False)
+            prop.status = "publicado"
+            prop.save()
+            self.assertEqual(MGASynchronizer.reconcile_offer(unit.pk, "2026-11-25T12:00:00Z"), "referencia_registrada")
+            changed = deepcopy(result)
+            changed["content_sha256"] = "a" * 64
+            changed["units"][0]["fields"]["valor"] = "3000000.00"
+            doc2, _ = stage_table(changed, drive_file_id="stable-file")
+            newer = doc2.units.first()
+            commit_unit(newer.pk, with_images=False)
+            self.assertEqual(MGASynchronizer.reconcile_offer(newer.pk, "2026-11-26T12:00:00Z"), "preco_atualizado")
+            prop.refresh_from_db()
+            self.assertEqual(prop.valor, 3000000)
+            self.assertEqual(MGASynchronizer.reconcile_offer(unit.pk, "2026-11-25T12:00:00Z"), "versao_repetida_ou_antiga")
+            prop.valor = 3100000
+            prop.save()
+            self.assertEqual(MGASynchronizer.reconcile_offer(newer.pk, "2026-11-27T12:00:00Z"), "preco_manual_preservado")
+            prop.refresh_from_db()
+            self.assertEqual(prop.valor, 3100000)
+
+    def test_explicit_unavailability_with_newer_verified_version_withdraws_public_offer(self):
+        result = extracted()
+        with patch("apps.robot.extraction.service.schedule_location"):
+            doc, _ = stage_table(result, drive_file_id="availability-file")
+            unit = doc.units.first()
+            prop, _ = commit_unit(unit.pk, with_images=False)
+            prop.status = "publicado"
+            prop.save()
+            MGASynchronizer.reconcile_offer(unit.pk, "2026-11-25T12:00:00Z")
+            changed = deepcopy(result)
+            changed["content_sha256"] = "b" * 64
+            changed["units"][0]["fields"]["valor"] = None
+            changed["units"][0]["warnings"] = ["UNIDADE_NAO_DISPONIVEL"]
+            doc2, _ = stage_table(changed, drive_file_id="availability-file")
+            newer = doc2.units.first()
+            commit_unit(newer.pk, with_images=False)
+            self.assertEqual(MGASynchronizer.reconcile_offer(newer.pk, "2026-11-26T12:00:00Z"), "retirado_por_indisponibilidade")
+            prop.refresh_from_db()
+            self.assertEqual(prop.status, "inativo")
+            self.assertEqual(prop.valor, 2820000)

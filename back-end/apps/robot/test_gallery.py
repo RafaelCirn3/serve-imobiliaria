@@ -35,8 +35,7 @@ class GalleryPlanTests(SimpleTestCase):
         for seed in range(30):
             plan = build_plan(assets, seed)
             self.assertEqual(plan, build_plan(assets, seed))
-            self.assertGreaterEqual(plan["target"], 6)
-            self.assertLessEqual(plan["target"], 9)
+            self.assertEqual(plan["target"], 6)
             self.assertEqual(plan["quotas"]["fachada"], 2)
             self.assertTrue(all(plan["quotas"][category] <= cap for category, cap in CAPS.items()))
             signatures.add(tuple(plan["pools"]["lazer"][:4]))

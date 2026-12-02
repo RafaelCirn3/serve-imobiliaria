@@ -18,7 +18,7 @@ from rest_framework.exceptions import ValidationError
 
 from .drive import drive_service, scan_source
 from .extraction.document import DocumentExtractor, ExtractionError, MAX_BYTES
-from .extraction.service import inspect_table, stage_table, commit_unit, validation_issues
+from .extraction.service import inspect_table, stage_table, commit_unit, validation_issues, commercial_unit_key
 from .gallery import index_inventories, attach_images
 from .models import DriveSource, TableImport, TableUnit
 from .profile_defaults import COMPANIES
@@ -88,6 +88,12 @@ class MGASynchronizer:
 
     def refresh(self, result, source_id, file_id):
         document = TableImport.objects.filter(drive_file_id=file_id, content_sha256=result["content_sha256"]).order_by("created_at").first()
+        if document and result["context"].get("origem_comercial"):
+            supplier = normalize(result["context"]["origem_comercial"])
+            prior_supplier = normalize(document.context.get("origem_comercial") or
+                                       (document.units.first().fields.get("origem_comercial", "") if document.units.exists() else ""))
+            if supplier != prior_supplier:
+                document = None
         if not document:
             return stage_table(result,source_folder_id=source_id,drive_file_id=file_id)[0]
         def key(fields):
@@ -121,12 +127,84 @@ class MGASynchronizer:
                         if value is not None and value!="" and (current in (None,"") or str(current)==str(previous_payload.get(field))):
                             setattr(property,field,value)
                     property.save()
-                    stable=hashlib.sha256("|".join(normalize(getattr(property,field)) for field in
-                        ("empreendimento","cidade","tipo","finalidade","torre","unidade")).encode()).hexdigest()
+                    stable= commercial_unit_key({field: getattr(property, field) for field in ("origem_comercial","construtora","empreendimento","cidade","tipo","finalidade","torre","unidade")})
                     ImportedUnitIdentity.objects.filter(property=property).update(key=stable)
             document.extraction = {**document.extraction,"last_sync":{"at":timezone.now().isoformat(),"parser":result["parser_version"],"context":result["context"]}}
             document.save(update_fields=["extraction"])
         return document
+
+    @staticmethod
+    @transaction.atomic
+    def reconcile_offer(unit_id, modified_time):
+        """Only newer, verified observations from the same file may change an offer."""
+        from decimal import Decimal, InvalidOperation
+        from django.utils.dateparse import parse_datetime
+        from apps.properties.models import Property
+        unit = TableUnit.objects.select_related("document").get(pk=unit_id)
+        if not unit.imported_property_id or not unit.document.drive_file_id or not modified_time:
+            return "sem_versao_verificavel"
+        try:
+            stamp = parse_datetime(modified_time)
+        except (ValueError, TypeError):
+            return "sem_versao_verificavel"
+        if not stamp or timezone.is_naive(stamp):
+            return "sem_versao_verificavel"
+        prop = Property.objects.select_for_update().get(pk=unit.imported_property_id)
+        unit = TableUnit.objects.select_for_update().select_related("document").get(pk=unit_id)
+        unsafe = {"OCR_REQUER_CONFERENCIA", "BAIXA_CONFIANCA_OCR", "PRECO_SUSPEITO",
+                  "UNIDADE_DUPLICADA_NO_DOCUMENTO", "CONFLITO_FINALIDADE", "CONFLITO_TIPOLOGIA"}
+        if unit.reviewed or unsafe.intersection(unit.warnings):
+            return "revisao_necessaria"
+        unavailable = "UNIDADE_NAO_DISPONIVEL" in unit.warnings
+        try:
+            price = Decimal(str(unit.fields.get("valor")))
+            if not price.is_finite() or price <= 0:
+                price = None
+        except (InvalidOperation, ValueError, TypeError):
+            price = None
+        if not unavailable and (price is None or validation_issues(unit)):
+            return "dados_insuficientes"
+        observations = []
+        for prior in prop.table_origins.select_related("document"):
+            observation = prior.evidence.get("commercial_observation")
+            if observation:
+                when = parse_datetime(observation["modified_time"])
+                if when and timezone.is_aware(when):
+                    observations.append((when, prior.document.drive_file_id, observation))
+        latest = max(observations, key=lambda item: item[0]) if observations else None
+        if latest and stamp <= latest[0]:
+            return "versao_repetida_ou_antiga"
+        decision = "referencia_registrada"
+        if latest and latest[1] == unit.document.drive_file_id:
+            prior = latest[2]
+            previous_price = Decimal(prior["price"]) if prior.get("price") else None
+            if prop.status not in (Property.Status.PUBLICADO, Property.Status.RASCUNHO):
+                return "status_manual_preservado"
+            elif prop.valor != previous_price:
+                return "preco_manual_preservado"
+            elif unavailable:
+                if prop.status == Property.Status.PUBLICADO:
+                    prop.status = Property.Status.INATIVO
+                    prop.save(update_fields=["status", "atualizado_em"])
+                    decision = "retirado_por_indisponibilidade"
+                else:
+                    decision = "indisponivel_em_revisao"
+            elif prop.valor != price:
+                prop.valor = price
+                prop.save(update_fields=["valor", "atualizado_em"])
+                decision = "preco_atualizado"
+            else:
+                decision = "sem_alteracao"
+        elif latest:
+            decision = "outra_tabela_requer_revisao"
+            return decision
+        unit.evidence = {**unit.evidence, "commercial_observation": {
+            "modified_time": modified_time, "price": str(price) if price is not None else None,
+            "unavailable": unavailable, "decision": decision},
+            "commercial_history": [*unit.evidence.get("commercial_history", []),
+                                   {"at": timezone.now().isoformat(), "decision": decision}]}
+        unit.save(update_fields=["evidence"])
+        return decision
 
     def run(self, snapshot, output, *, apply=False):
         inventories = [(SimpleNamespace(**row["source"]),row["folders"],row["files"]) for row in snapshot["inventories"]]
@@ -151,14 +229,16 @@ class MGASynchronizer:
                 content=self.content(file)
                 identity=file.get("project_identity",{})
                 project=canonical_project(identity.get("name",""))
-                fingerprint=(hashlib.sha256(content).hexdigest(),normalize(project))
+                supplier = "Grupo Pirâmide" if source.perfil.get("origin") == "Grupo Pirâmide" else "MGA Construções"
+                fingerprint=(hashlib.sha256(content).hexdigest(),normalize(project),normalize(supplier))
                 if fingerprint in seen:
                     report["duplicates"].append({"file_id":file["id"],"same_as":seen[fingerprint]})
                     continue
                 seen[fingerprint]=file["id"]
                 context={"empreendimento":project} if project else {}
                 context.update(verified_context(project))
-                shared=project_facts.get(normalize(project),{})
+                context["origem_comercial"] = supplier
+                shared=project_facts.get((normalize(project), normalize(supplier)),{})
                 for key,value in shared.get("fields",{}).items():
                     context.setdefault(key,value)
                 if identity.get("companies"):
@@ -177,7 +257,7 @@ class MGASynchronizer:
                         if len(values)==1 and key=="endereco":
                             facts[key]=values.pop()
                     if facts:
-                        project_facts[normalize(project)]={"fields":facts,"file_id":file["id"]}
+                        project_facts[(normalize(project), normalize(supplier))]={"fields":facts,"file_id":file["id"]}
                 report["documents"].append({"file_id":file["id"],"source_id":source.pasta_id,"filename":file["name"],"units":len(result["units"]),"project":project})
                 if apply:
                     document=self.refresh(result,source.pasta_id,file["id"])
@@ -186,6 +266,8 @@ class MGASynchronizer:
                         try:
                             property,created=commit_unit(unit.pk,with_images=False)
                             report["created" if created else "existing"]+=1
+                            row["commercial_sync"] = self.reconcile_offer(unit.pk, file.get("modified_time"))
+                            property.refresh_from_db()
                             row.update(property_id=property.pk,status=property.status)
                             row["gallery"]=attach_images(unit.pk,progress=self.progress)
                             from .publication import MGAPublicationPolicy
