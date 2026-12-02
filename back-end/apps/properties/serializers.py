@@ -9,7 +9,7 @@ from .publications import PublicationGroups
 class PublicationListSerializer(serializers.ListSerializer):
     def to_representation(self, data):
         items = list(data.all() if hasattr(data, "all") else data)
-        self.context["publication_groups"] = PublicationGroups(items)
+        self.context["publication_groups"] = PublicationGroups(items, self.context)
         return super().to_representation(items)
 
 
@@ -40,7 +40,7 @@ class PublicPropertySerializer(serializers.ModelSerializer):
 
     def group_policy(self, obj):
         if "publication_groups" not in self.context:
-            self.context["publication_groups"] = PublicationGroups([obj])
+            self.context["publication_groups"] = PublicationGroups([obj], self.context)
         return self.context["publication_groups"]
 
     def get_agrupado(self, obj):
