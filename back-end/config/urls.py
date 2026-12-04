@@ -18,6 +18,8 @@ from apps.robot.api import MGAImportViewSet, MGAUnitViewSet
 router = DefaultRouter()
 router.register("admin/robot/mga/extracoes", MGAImportViewSet, basename="robot-mga-extracoes")
 router.register("admin/robot/mga/unidades", MGAUnitViewSet, basename="robot-mga-unidades")
+router.register("admin/robot/extracoes", MGAImportViewSet, basename="robot-extracoes")
+router.register("admin/robot/unidades", MGAUnitViewSet, basename="robot-unidades")
 router.register("localizacao", LocationViewSet, basename="localizacao")
 router.register("imoveis", PublicPropertyViewSet, basename="public-imoveis")
 router.register("leads", PublicLeadViewSet, basename="public-leads")

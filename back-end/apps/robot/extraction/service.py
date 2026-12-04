@@ -14,7 +14,10 @@ from apps.robot.models import ImportedUnitIdentity, TableImport, TableUnit
 from apps.robot.profiles import normalize
 from .document import DocumentExtractor, ExtractionError
 from .mga import MGATableParser
+from .other_sources import AllianceTableParser, BrasconAvulsoParser, HolandaAvulsoParser, GenericTableParser
 from .defaults import CommercialDefaults
+from apps.robot.sources import DEFAULT_SOURCES
+from apps.robot.profile_defaults import PROFILES
 
 
 CONTEXT_FIELDS = {"empreendimento", "cidade", "bairro", "tipo", "finalidade", "construtora", "endereco", "natureza_area", "origem_comercial"}
@@ -23,7 +26,25 @@ EDITABLE_FIELDS |= {"previsao_entrega", "registro_incorporacao"}
 EDITABLE_FIELDS |= {"area_total", "area_privativa", "logradouro", "numero", "complemento", "cep"}
 
 
-def inspect_table(content, filename, context=None, allow_ocr=True, extractor=None):
+SOURCE_PARSERS = {
+    DEFAULT_SOURCES[0][1]: (AllianceTableParser, "alliance"),
+    DEFAULT_SOURCES[9][1]: (BrasconAvulsoParser, "brascon"),
+    DEFAULT_SOURCES[13][1]: (HolandaAvulsoParser, "holanda"),
+}
+
+
+def parser_for_source(source_folder_id):
+    if not source_folder_id or source_folder_id == DEFAULT_SOURCES[1][1]:
+        return MGATableParser, "mga"
+    if source_folder_id in SOURCE_PARSERS:
+        return SOURCE_PARSERS[source_folder_id]
+    for (_, folder_id), profile in zip(DEFAULT_SOURCES, PROFILES):
+        if folder_id == source_folder_id:
+            return GenericTableParser, f"source-{profile['code']}"
+    raise ExtractionError("Fonte do Drive desconhecida.")
+
+
+def inspect_table(content, filename, context=None, allow_ocr=True, extractor=None, source_folder_id=""):
     context = context or {}
     if set(context) - CONTEXT_FIELDS:
         raise ExtractionError("Contexto contém campos desconhecidos.")
@@ -31,9 +52,15 @@ def inspect_table(content, filename, context=None, allow_ocr=True, extractor=Non
         raise ExtractionError("Contexto deve conter textos de até 255 caracteres.")
     if context.get("natureza_area") not in (None, "total", "privativa"):
         raise ExtractionError("Natureza da área deve ser total ou privativa.")
-    pages = (extractor or DocumentExtractor()).extract(content, filename, allow_ocr=allow_ocr)
-    units = MGATableParser().parse(pages, {**context, "avulso": "avulsos" in normalize(filename, metadata=True)})
-    return {"parser_version": MGATableParser.version, "content_sha256": hashlib.sha256(content).hexdigest(),
+    parser_class, developer = parser_for_source(source_folder_id)
+    if source_folder_id and parser_class is GenericTableParser:
+        profile = next(profile for (_, folder_id), profile in zip(DEFAULT_SOURCES, PROFILES) if folder_id == source_folder_id)
+        context = {"origem_comercial": profile["origin"], **context}
+    pages = (extractor or DocumentExtractor()).extract(content, filename, allow_ocr=allow_ocr,
+                                                       prefer_native=parser_class is not MGATableParser)
+    units = parser_class().parse(pages, {**context, "avulso": "avulsos" in normalize(filename, metadata=True)})
+    return {"parser_version": parser_class.version, "developer_profile": developer,
+            "content_sha256": hashlib.sha256(content).hexdigest(),
             "filename": filename, "context": context, "pages": [asdict(page) for page in pages],
             "units": [unit.as_dict() for unit in units], "warnings": [] if units else ["LAYOUT_NAO_RECONHECIDO_OU_SEM_UNIDADES"]}
 
@@ -43,7 +70,8 @@ def stage_table(result, source_folder_id="", drive_file_id=""):
     identity = hashlib.sha256(json.dumps([result["content_sha256"], result["parser_version"], result["context"]], sort_keys=True).encode()).hexdigest()
     document, created = TableImport.objects.get_or_create(identity=identity, defaults={
         "content_sha256": result["content_sha256"], "filename": result["filename"][:255], "source_folder_id": source_folder_id,
-        "drive_file_id": drive_file_id, "parser_version": result["parser_version"], "context": result["context"],
+        "drive_file_id": drive_file_id, "developer_profile": result.get("developer_profile", "mga"),
+        "parser_version": result["parser_version"], "context": result["context"],
         "extraction": {"pages": [{key: page[key] for key in ("number", "method", "text", "width", "height")} for page in result["pages"]], "warnings": result["warnings"]},
     })
     if created:
