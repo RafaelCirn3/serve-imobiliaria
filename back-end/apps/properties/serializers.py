@@ -1,11 +1,10 @@
 from rest_framework import serializers
 from decimal import Decimal
-import re
-from django.utils.text import slugify
 
 from .models import Property, PropertyImage
 from apps.locations.normalization import canonical_city, normalized
 from .publications import PublicationGroups
+from .privacy import commercial_aliases, public_text
 
 
 class PublicationListSerializer(serializers.ListSerializer):
@@ -60,27 +59,16 @@ class PublicPropertySerializer(serializers.ModelSerializer):
         data = policy.apply(instance, super().to_representation(instance))
         # Commercial source and developer are internal metadata, including
         # when an editor has copied their names into public text.
-        names = set()
-        for member in policy.for_property(instance):
-            for value in (member.construtora, member.origem_comercial):
-                names.update(part.strip() for part in re.split(r"\s*/\s*", value or "") if part.strip())
-        aliases = sorted(names, key=len, reverse=True)
-        def redact(value):
-            if not isinstance(value, str):
-                return value
-            for name in aliases:
-                value = re.sub(r"(?<!\w)" + re.escape(name) + r"(?!\w)", "", value, flags=re.IGNORECASE)
-            return re.sub(r"[ \t]{2,}", " ", value).strip(" -–—/·,")
-        for field in ("titulo", "empreendimento", "descricao", "titulo_seo", "descricao_seo", "medidas"):
+        aliases = commercial_aliases(policy.for_property(instance))
+        for field in ("titulo", "empreendimento", "descricao", "titulo_seo", "descricao_seo", "medidas", "torre", "endereco", "logradouro", "complemento"):
             if field in data:
-                data[field] = redact(data[field])
+                data[field] = public_text(data[field], aliases)
         if not data.get("titulo"):
             data["titulo"] = "Imóvel"
         for photo in data.get("imagens", []):
-            photo["legenda"] = redact(photo.get("legenda"))
-        slug = data.get("slug", "")
-        if any(slugify(name) and re.search(r"(?:^|-)" + re.escape(slugify(name)) + r"(?:-|$)", slug, re.IGNORECASE) for name in aliases):
-            data["slug"] = f"imovel-publico-{data['id']}"
+            photo["legenda"] = public_text(photo.get("legenda"), aliases)
+        # Stored slugs may contain identities that were never entered as metadata.
+        data["slug"] = f"imovel-publico-{data['id']}"
         return data
 
     def get_latitude(self, obj):

@@ -5,7 +5,7 @@ from unittest.mock import patch
 from django.test import TestCase, SimpleTestCase
 from rest_framework.test import APIClient
 
-from .models import Property
+from .models import Property, PropertyImage
 from .publications import PublicationPolicy
 
 
@@ -129,6 +129,37 @@ class GroupedPublicationTests(TestCase):
         admin = self.client.get(f"/api/admin/imoveis/{self.a1.pk}/").data
         self.assertEqual(admin["construtora"], "Construtora Exemplo")
         self.assertEqual(admin["origem_comercial"], "Fornecedor Exemplo")
+
+    def test_old_listing_with_names_only_in_public_text_is_redacted_everywhere(self):
+        listing = self.unit("", "201", "900000", agrupar_publicacao=False,
+            titulo="Cabo Branco BEIRA MAR, SETAI Sandro Barros (ALTO PADRÃO)",
+            empreendimento="", construtora="", origem_comercial="",
+            latitude="-7.1200000", longitude="-34.8700000",
+            descricao="Oferta SETAI Sandro Barros à beira mar.",
+            titulo_seo="SETAI Sandro Barros em Cabo Branco",
+            descricao_seo="Conheça a SETAI Sandro Barros.")
+        PropertyImage.objects.create(imovel=listing, imagem="imoveis/foto.jpg",
+                                     legenda="Fachada SETAI Sandro Barros")
+        public = self.client.get(f"/api/imoveis/{listing.slug}/").data
+        self.assertEqual(public["titulo"], "Cabo Branco BEIRA MAR (ALTO PADRÃO)")
+        self.assertEqual(public["slug"], f"imovel-publico-{listing.pk}")
+        self.assertEqual(self.client.get(f"/api/imoveis/{public['slug']}/").status_code, 200)
+        for field in ("titulo", "descricao", "titulo_seo", "descricao_seo"):
+            self.assertNotIn("setai", public[field].lower())
+            self.assertNotIn("sandro barros", public[field].lower())
+        self.assertEqual(public["imagens"][0]["legenda"], "Fachada")
+        catalog = self.client.get("/api/imoveis/").data["results"]
+        self.assertEqual(next(row for row in catalog if row["id"] == listing.pk)["titulo"], public["titulo"])
+        map_cards = self.client.get("/api/imoveis/mapa/").data["results"]
+        self.assertEqual(next(row for row in map_cards if row["id"] == listing.pk)["titulo"], public["titulo"])
+
+    def test_grouped_project_name_cannot_reveal_builder(self):
+        self.a1.empreendimento = "Residencial Setai Sandro Barros"
+        self.a1.save()
+        public = self.client.get(f"/api/imoveis/{self.a1.slug}/").data
+        self.assertEqual(public["titulo"], "Residencial")
+        self.assertEqual(public["empreendimento"], "Residencial")
+        self.assertEqual(public["slug"], f"imovel-publico-{self.a1.pk}")
 
     def test_private_unit_and_floor_remain_in_admin_api(self):
         from django.contrib.auth import get_user_model
