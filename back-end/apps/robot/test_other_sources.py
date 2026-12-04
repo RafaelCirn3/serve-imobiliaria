@@ -3,16 +3,54 @@
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
-from io import BytesIO
+from io import BytesIO, StringIO
+import importlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from django.core.management import call_command
 from openpyxl import Workbook
 
 from .extraction.document import DocumentExtractor, ExtractedPage
-from .extraction.other_sources import AllianceTableParser, BrasconAvulsoParser, HolandaAvulsoParser
+from .extraction.other_sources import AllianceTableParser, BrasconAvulsoParser, HolandaAvulsoParser, DRXTableParser
 from .sources import DEFAULT_SOURCES
 from .models import TableImport
 
 
 class SourceParserTests(SimpleTestCase):
+    def test_preview_records_scan_failure_and_continues_to_empty_source(self):
+        module = importlib.import_module("apps.robot.management.commands.extrair-fontes")
+        with TemporaryDirectory() as directory, patch.object(module, "drive_service"), patch.object(
+            module, "scan_source", side_effect=[RuntimeError("private detail"), ([], [])]
+        ):
+            output = Path(directory) / "report.json"
+            call_command("extrair-fontes", source=["01", "02"], output=output, stdout=StringIO())
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual([row["status"] for row in report["sources"]], ["failed", "complete"])
+        self.assertNotIn("private detail", json.dumps(report))
+
+    def test_drx_preserves_alphanumeric_unit_and_explicit_total(self):
+        table = [["UNIDADE", "ÁREA PRIVATIVA", "TIPOLOGIA", "SITUAÇÃO", "VALOR TOTAL", "SINAL"],
+                 ["HYDE 09", "55,43 m²", "Studio", "Disponível", "R$ 1.212.072,78", "R$ 242.414,56"]]
+        page = ExtractedPage(1, "texto", "", [], [table], 100, 100)
+        unit = DRXTableParser().parse([page], {"empreendimento": "HYDE PARK"})[0]
+        self.assertEqual((unit.fields["unidade"], unit.fields["valor"], unit.fields["area_privativa"]),
+                         ("HYDE 09", "1212072.78", "55.43"))
+        self.assertIn("DRX_REQUER_CONFERENCIA", unit.warnings)
+
+    def test_drx_promotion_preserves_both_prices_and_requires_review(self):
+        table = [["Unidade", "Tipologia", "Área Total", "Tabela", "TABELA ZERO -10 %", "Sinal 10%"],
+                 ["L01", "LOJA", "44,34", "R$ 1.128.207,57", "R$ 1.015.386,81", "R$ 101.538,68"]]
+        page = ExtractedPage(1, "texto", "", [], [table], 100, 100)
+        unit = DRXTableParser().parse([page], {"empreendimento": "PARK SONATTO"})[0]
+        self.assertEqual(unit.fields["valor"], "1015386.81")
+        self.assertEqual(unit.fields["tipo"], "comercial")
+        self.assertIn("R$ 1.128.207,57", unit.raw["celulas"])
+        self.assertIn("DISPONIBILIDADE_PENDENTE", unit.warnings)
+        self.assertIn("PROMOCAO_REQUER_CONFERENCIA", unit.warnings)
+
     def test_xlsx_grid_is_available_to_shared_parser(self):
         book = Workbook()
         sheet = book.active

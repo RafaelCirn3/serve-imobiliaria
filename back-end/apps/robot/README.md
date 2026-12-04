@@ -1,18 +1,46 @@
-# Motor de fontes do Drive V2
+# Motor de fontes do Drive — mapeamento de metadados
 
 Galerias dos imóveis importados: consulte
 [`docs/robot-galerias.md`](../../../docs/robot-galerias.md). O comando
 `vincular-imagens` aplica seleção sortida por categoria e vínculo específico de avulsos.
 
-O MVP de extração MGA adiciona leitura de caracteres, OCR local quando necessário,
-área de conferência e importação de rascunhos por CLI, API e MCP. Consulte
-[`docs/robot-mga-mvp.md`](../../../docs/robot-mga-mvp.md) para execução e resultados.
-No Windows, execute `back-end\mga-demo.cmd` a partir da raiz para demonstrar a
-importação em SQLite isolado. O comando principal é `python manage.py robot-mga`.
+Extração por layout, replay local, conferência e rascunhos estão documentados no
+[manual de extração](../../../docs/robot-extracao.md). Os nomes canônicos e as
+particularidades ficam no [catálogo de referências](../../../docs/robot-referencias.md).
+Este README detalha o scanner/classificador de metadados, que precede a extração.
 
-O mapeamento interpreta metadados de 16 fontes. A extração seletiva e a importação
-MGA são executadas pelo comando `robot-mga`, descrito no guia acima.
+O mapeamento interpreta metadados de 16 fontes. `extrair-fontes` processa essas
+fontes; `robot-mga` mantém a compatibilidade do fluxo seletivo MGA.
 A origem comercial não comprova a construtora responsável.
+
+## Prévia local de todas as fontes
+
+```powershell
+python manage.py extrair-fontes --output reports/fontes/preview-todas.json --settings=config.test_settings
+python manage.py reprocessar-fontes --input-report reports/fontes/preview-todas.json --output reports/fontes/revisao-referencias.json --settings=config.test_settings
+```
+
+Sem `--aplicar`, o comando consulta o Drive e grava arquivos locais, sem enviar
+resultados nem criar imóveis. `--source 02` seleciona DRX; o argumento é repetível.
+O relatório registra início/fim, estado por fonte, arquivos processados, contagem
+de candidatos e avisos por documento. `complete` significa consulta/processamento
+concluído, não aprovação comercial. `partial` indica limite ou falha; `scanning`
+e `extracting` sem término indicam execução em andamento ou interrompida.
+
+Cada documento extraído fica em `<nome-do-relatorio>-documents/<file_id>.json`,
+com hash, páginas, coordenadas, campos, linha original e avisos. Esses arquivos
+contêm evidências comerciais privadas e ficam em `reports/`, ignorado pelo Git.
+No replay, o nome local usa SHA256 do ID Drive; `evidence_file` informa o caminho.
+O catálogo `references` conserva os nomes/variantes e os IDs originais por arquivo;
+`possible_duplicates` registra ocorrências entre fontes sem fundir imóveis.
+`pending_units` conta candidatos com avisos ou sem preço; não substitui a validação
+do serializer administrativo. Documentos sem candidatos têm `zero_units=true`.
+
+DRX usa cabeçalhos explícitos de valor total e preserva unidades alfanuméricas.
+O Sonatto mantém os valores original e promocional na evidência e usa a coluna
+promocional identificada, com conferência obrigatória. Todos os candidatos DRX
+permanecem bloqueados para importação automática até homologação do parser.
+
 As 13 empresas conhecidas e os perfis por `folder_id` ficam em
 `profile_defaults.py`. `DriveSource.perfil` permite personalização no admin.
 `get_profile()` completa campos opcionais de perfis V1 com defaults V2 sem
@@ -130,7 +158,8 @@ contexto de unidade e fonte são campos separados. Pirâmide/compartilhado/avuls
 não herdam indiscriminadamente a construtora da pasta.
 
 Vendido, esgotado e histórico são catalogados, com bloqueio de elegibilidade
-automática. Na fase atual nenhum material autoriza publicação. Tabelas
+automática. O mapeamento de metadados não autoriza publicação; a sincronização
+MGA tem política própria documentada em `docs/robot-mga-sincronizacao.md`. Tabelas
 promocionais, convencionais e históricas são preservadas separadamente, com
 vigência não confirmada. Ausência no Drive não significa unidade vendida.
 

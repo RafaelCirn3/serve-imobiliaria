@@ -62,6 +62,57 @@ class GenericTableParser(MGATableParser):
         return results
 
 
+class DRXTableParser(DeveloperTableParser):
+    """Read explicit total columns, including the distinct Sonatto promotion grid."""
+    version = "drx-1.0"
+
+    def parse(self, pages, context):
+        results, seen = [], set()
+        for page in pages:
+            for table in page.tables:
+                headers = []
+                for row, cells in enumerate(table, 1):
+                    labels = [normalize(text(cell), metadata=True) for cell in cells]
+                    if "unidade" in labels and ("valor total" in labels or "tabela zero 10" in labels):
+                        headers = labels
+                        continue
+                    if not headers:
+                        continue
+                    values = {key: text(value) for key, value in zip(headers, cells) if key}
+                    unit = values.get("unidade", "")
+                    price_key = "valor total" if "valor total" in headers else "tabela zero 10"
+                    price = amount(values.get(price_key, ""))
+                    if not unit or not price:
+                        continue
+                    area_key = "area privativa" if "area privativa" in headers else "area total"
+                    area = area_br(re.sub(r"\s*m[²2]$", "", values.get(area_key, "")))
+                    typology = values.get("tipologia", "")
+                    kind = "comercial" if normalize(typology) == "loja" else "apartamento" if typology else ""
+                    fields = {**{key: context.get(key, "") for key in
+                                  ("empreendimento", "cidade", "bairro", "endereco", "construtora", "origem_comercial")},
+                              "unidade": unit, "valor": price, "tipo": kind, "finalidade": "venda",
+                              "tipologia": typology, "area_informada": area,
+                              "torre": values.get("bloco", "")}
+                    if area:
+                        fields["area_privativa" if area_key == "area privativa" else "area_total"] = area
+                    warnings = ["DRX_REQUER_CONFERENCIA"]
+                    status = normalize(values.get("situacao", ""))
+                    if not status:
+                        warnings.append("DISPONIBILIDADE_PENDENTE")
+                    elif status != "disponivel":
+                        warnings.append("UNIDADE_NAO_DISPONIVEL")
+                    if price_key != "valor total":
+                        warnings.append("PROMOCAO_REQUER_CONFERENCIA")
+                    identity = (fields["empreendimento"], fields["torre"], unit)
+                    if identity in seen:
+                        warnings.append("UNIDADE_DUPLICADA_NO_DOCUMENTO")
+                    seen.add(identity)
+                    results.append(unit_result(fields, {"celulas": cells, "cabecalho": headers,
+                        "coluna_preco_total": price_key, "situacao": values.get("situacao", "")},
+                        page, row, warnings=warnings))
+        return results
+
+
 class AllianceTableParser(DeveloperTableParser):
     version = "alliance-1.0"
     ROW = re.compile(r"^(TERRENO|APTO|APARTAMENTO|CASA|LOJA|SALA)\s+(\S+)\s+(.+)$", re.I)
@@ -168,7 +219,7 @@ class BrasconAvulsoParser(DeveloperTableParser):
 
 
 class HolandaAvulsoParser(DeveloperTableParser):
-    version = "holanda-avulsos-1.0"
+    version = "holanda-avulsos-1.1"
 
     def parse(self, pages, context):
         results = []
@@ -216,7 +267,8 @@ class HolandaAvulsoParser(DeveloperTableParser):
                             if match: fields[key] = int(match.group(1))
                         results.append(unit_result(fields, {"celulas": cells}, page, row))
                         continue
-                    if not (first and body and amount(first)):
+                    exchange_only = "so permuta" in normalize(first, metadata=True)
+                    if not (first and body and (amount(first) or exchange_only)):
                         continue
                     lot = re.search(r"(?:terreno de n[º°o]\s*|lote\s*)(\d+)", body, re.I)
                     quadra = re.search(r"Quadra\s+([\w-]+)", body, re.I)
@@ -231,5 +283,9 @@ class HolandaAvulsoParser(DeveloperTableParser):
                               "origem_comercial": "Grupo Holanda", "construtora": ""}
                     if fields["area_informada"]: fields["area_total"] = fields["area_informada"]
                     warnings = ["IDENTIDADE_UNIDADE_PENDENTE"] if not unit else []
-                    results.append(unit_result(fields, {"celulas": cells}, page, row, warnings=warnings))
+                    raw = {"celulas": cells}
+                    if exchange_only:
+                        warnings.extend(["PERMUTA_REQUER_CONFERENCIA", "PRECO_TOTAL_PENDENTE"])
+                        raw.update(condicao_comercial=first, census_identity=f"permuta-area-{fields['area_informada']}")
+                    results.append(unit_result(fields, raw, page, row, warnings=warnings))
         return results

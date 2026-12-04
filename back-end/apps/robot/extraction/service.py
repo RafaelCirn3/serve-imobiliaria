@@ -14,8 +14,13 @@ from apps.robot.models import ImportedUnitIdentity, TableImport, TableUnit
 from apps.robot.profiles import normalize
 from .document import DocumentExtractor, ExtractionError
 from .mga import MGATableParser
-from .other_sources import AllianceTableParser, BrasconAvulsoParser, HolandaAvulsoParser, GenericTableParser
+from .other_sources import AllianceTableParser, BrasconAvulsoParser, HolandaAvulsoParser, GenericTableParser, DRXTableParser
 from .defaults import CommercialDefaults
+from .layouts import TFTableParser, BautenTableParser, HolandaHotelParser, UrbanPrimeParser, PiramideTableParser, SharedTableParser
+from .references import reference_for
+from .reference_facts import complement_units
+from .moss import MossTableParser
+from .complement_catalog import apply_catalog
 from apps.robot.sources import DEFAULT_SOURCES
 from apps.robot.profile_defaults import PROFILES
 
@@ -27,6 +32,16 @@ EDITABLE_FIELDS |= {"area_total", "area_privativa", "logradouro", "numero", "com
 
 
 SOURCE_PARSERS = {
+    DEFAULT_SOURCES[6][1]: (MossTableParser, "icon"),
+    DEFAULT_SOURCES[4][1]: (UrbanPrimeParser, "source-03"),
+    DEFAULT_SOURCES[5][1]: (PiramideTableParser, "source-04"),
+    DEFAULT_SOURCES[7][1]: (SharedTableParser, "source-06"),
+    DEFAULT_SOURCES[8][1]: (TFTableParser, "tf"),
+    DEFAULT_SOURCES[10][1]: (SharedTableParser, "source-09"),
+    DEFAULT_SOURCES[11][1]: (BautenTableParser, "bauten"),
+    DEFAULT_SOURCES[14][1]: (HolandaHotelParser, "holanda-hotel"),
+    DEFAULT_SOURCES[15][1]: (HolandaHotelParser, "holanda-hotel"),
+    DEFAULT_SOURCES[3][1]: (DRXTableParser, "drx"),
     DEFAULT_SOURCES[0][1]: (AllianceTableParser, "alliance"),
     DEFAULT_SOURCES[9][1]: (BrasconAvulsoParser, "brascon"),
     DEFAULT_SOURCES[13][1]: (HolandaAvulsoParser, "holanda"),
@@ -58,9 +73,27 @@ def inspect_table(content, filename, context=None, allow_ocr=True, extractor=Non
         context = {"origem_comercial": profile["origin"], **context}
     pages = (extractor or DocumentExtractor()).extract(content, filename, allow_ocr=allow_ocr,
                                                        prefer_native=parser_class is not MGATableParser)
-    units = parser_class().parse(pages, {**context, "avulso": "avulsos" in normalize(filename, metadata=True)})
+    return inspect_pages(pages, filename, context, source_folder_id, hashlib.sha256(content).hexdigest())
+
+
+def inspect_pages(pages, filename, context, source_folder_id, content_sha256):
+    """Replay immutable extracted evidence through the current source parser."""
+    parser_class, developer = parser_for_source(source_folder_id)
+    reference = reference_for(source_folder_id, filename, context)
+    parse_context = {**context, "empreendimento": reference["canonical_name"],
+                     "avulso": "avulsos" in normalize(filename, metadata=True)}
+    units = parser_class().parse(pages, parse_context)
+    units = apply_catalog(units, reference)
+    if parser_class in (TFTableParser, BautenTableParser, HolandaHotelParser, UrbanPrimeParser, PiramideTableParser, SharedTableParser, MossTableParser):
+        # Unrelated card catalogs must not inherit the address of a different item.
+        if not (reference["source_code"] == "04" and reference["canonical_name"] in ("", "Terreno Praia Bela", "Pirâmide Intermares")) and "avulsos" not in normalize(reference["canonical_name"], metadata=True):
+            units = complement_units(units, pages)
+    for unit in units:
+        unit.raw["reference_id"] = reference["id"]
+        unit.raw.setdefault("layout_parser", parser_class.version)
     return {"parser_version": parser_class.version, "developer_profile": developer,
-            "content_sha256": hashlib.sha256(content).hexdigest(),
+            "reference": reference,
+            "content_sha256": content_sha256,
             "filename": filename, "context": context, "pages": [asdict(page) for page in pages],
             "units": [unit.as_dict() for unit in units], "warnings": [] if units else ["LAYOUT_NAO_RECONHECIDO_OU_SEM_UNIDADES"]}
 
@@ -72,7 +105,8 @@ def stage_table(result, source_folder_id="", drive_file_id=""):
         "content_sha256": result["content_sha256"], "filename": result["filename"][:255], "source_folder_id": source_folder_id,
         "drive_file_id": drive_file_id, "developer_profile": result.get("developer_profile", "mga"),
         "parser_version": result["parser_version"], "context": result["context"],
-        "extraction": {"pages": [{key: page[key] for key in ("number", "method", "text", "width", "height")} for page in result["pages"]], "warnings": result["warnings"]},
+        "extraction": {"reference": reference_for(source_folder_id, result["filename"], result["context"]),
+                       "pages": [{key: page[key] for key in ("number", "method", "text", "width", "height")} for page in result["pages"]], "warnings": result["warnings"]},
     })
     if created:
         TableUnit.objects.bulk_create([TableUnit(document=document, index=index, fields=unit["fields"], warnings=unit["warnings"],
