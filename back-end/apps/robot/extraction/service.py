@@ -20,7 +20,9 @@ from .layouts import TFTableParser, BautenTableParser, HolandaHotelParser, Urban
 from .references import reference_for
 from .reference_facts import complement_units
 from .moss import MossTableParser
+from .arc import ArcSpaceParser
 from .complement_catalog import apply_catalog
+from .property_values import map_values
 from apps.robot.sources import DEFAULT_SOURCES
 from apps.robot.profile_defaults import PROFILES
 
@@ -29,9 +31,11 @@ CONTEXT_FIELDS = {"empreendimento", "cidade", "bairro", "tipo", "finalidade", "c
 EDITABLE_FIELDS = {"empreendimento", "unidade", "torre", "andar", "tipologia", "valor", "area_informada", "medidas", "cidade", "bairro", "uf", "endereco", "tipo", "finalidade", "descricao", "construtora", "quartos", "suites", "vagas", "mobiliado"}
 EDITABLE_FIELDS |= {"previsao_entrega", "registro_incorporacao"}
 EDITABLE_FIELDS |= {"area_total", "area_privativa", "logradouro", "numero", "complemento", "cep"}
+EDITABLE_FIELDS.add("banheiros")
 
 
 SOURCE_PARSERS = {
+    DEFAULT_SOURCES[2][1]: (ArcSpaceParser, "arc-space"),
     DEFAULT_SOURCES[6][1]: (MossTableParser, "icon"),
     DEFAULT_SOURCES[4][1]: (UrbanPrimeParser, "source-03"),
     DEFAULT_SOURCES[5][1]: (PiramideTableParser, "source-04"),
@@ -89,6 +93,10 @@ def inspect_pages(pages, filename, context, source_folder_id, content_sha256):
         if not (reference["source_code"] == "04" and reference["canonical_name"] in ("", "Terreno Praia Bela", "Pirâmide Intermares")) and "avulsos" not in normalize(reference["canonical_name"], metadata=True):
             units = complement_units(units, pages)
     for unit in units:
+        unit.fields, mapping_warnings, decisions = map_values(unit.fields, area_kind=context.get('natureza_area'))
+        unit.warnings = sorted(set(unit.warnings + mapping_warnings))
+        if decisions:
+            unit.raw['direcionamento_campos'] = decisions
         unit.raw["reference_id"] = reference["id"]
         unit.raw.setdefault("layout_parser", parser_class.version)
     return {"parser_version": parser_class.version, "developer_profile": developer,
@@ -121,7 +129,8 @@ def stage_table(result, source_folder_id="", drive_file_id=""):
 
 
 def property_payload(unit):
-    data = {key: value for key, value in unit.fields.items() if key in EDITABLE_FIELDS | {"origem_comercial"}}
+    mapped, _, _ = map_values(unit.fields, area_kind=getattr(unit.document, 'context', {}).get('natureza_area'))
+    data = {key: value for key, value in mapped.items() if key in EDITABLE_FIELDS | {"origem_comercial"}}
     if not data.get("valor"):
         data["valor"] = None
     name, number = data.get("empreendimento", ""), data.get("unidade", "")
@@ -140,6 +149,9 @@ def validation_issues(unit):
     serializer = AdminPropertySerializer(data=property_payload(unit), context=draft_context(unit))
     serializer.is_valid()
     errors = dict(serializer.errors)
+    _, mapping_warnings, _ = map_values(unit.fields, area_kind=getattr(unit.document, 'context', {}).get('natureza_area'))
+    for warning in mapping_warnings:
+        errors[warning.split(':', 1)[-1]] = ['Valor ou natureza conflitante na origem; confira a evidência.']
     for key in ("empreendimento", "unidade"):
         if not unit.fields.get(key):
             errors[key] = ["Campo obrigatório para identificar a unidade."]

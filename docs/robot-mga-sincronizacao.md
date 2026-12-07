@@ -1,5 +1,43 @@
 # Sincronização MGA
 
+## Prioridade de publicação pela API local
+
+O comando `publicar-mga-prioritarios` aplica o contrato MGA já aprovado aos
+rascunhos Soho/Lumini, usando leitura administrativa atual e tabela comercial
+conferida no Drive por nome, pasta e checksum. Não usa a ausência de uma unidade
+na tabela como aprovação; unidades ausentes permanecem em rascunho.
+
+A política MGA admite `area_informada` positiva sem atribuir natureza total ou
+privativa e usa as linhas da tabela corrente sem marcadores de indisponibilidade.
+Cidade/bairro/logradouro previamente confirmados no cadastro são preservados;
+preço, identidade, tipo, finalidade e área precisam coincidir com a tabela.
+Essa regra existente é específica de MGA; não substitui as regras das demais
+fontes nem ignora OCR, conflitos, indicação de reserva/venda ou preço divergente.
+
+As galerias complementares usam somente áreas comuns do próprio projeto,
+vistoriadas e vinculadas aos hashes dos bytes. Backups conservam todas as imagens
+e metadados anteriores. O comando confere a transformação JPEG do servidor,
+relê o rascunho antes das alterações, não altera preços, e verifica a resposta
+pública após publicar. Falha pública interrompe o lote e tenta retornar a
+rascunho quando a alteração ainda corresponde à operação do robô.
+
+Sem `--aplicar`, apenas prepara a prévia com as adições propostas:
+
+```powershell
+.venv/Scripts/python.exe back-end/manage.py publicar-mga-prioritarios --input-report back-end/reports/fontes/progresso-atual.json --preparacao back-end/reports/fontes/prioridade-mga-2026-12-07 --projeto Soho --projeto Lumini --output back-end/reports/fontes/prioridade-mga-2026-12-07/previa-nova.json --settings=config.test_settings
+```
+
+O diretório de preparação exige `antes.json`, `inventario-atual.json`,
+`revisao-original.json` e `novas-imagens.json`, com vistoria explícita e acervo
+local preservado. O resultado mantém IDs publicados, imagens adicionadas,
+estado anterior e erros; `vistoria-remota.json` registra os hashes/URLs efetivos.
+Anúncios que já saíram de rascunho são preservados numa nova execução.
+
+O motor 2.0.1 reconhece os prefixos MGA `AC_ROOFTOP`, `AC_COBERTURA` e `AC_LOUNGE`,
+entre outros ambientes comuns. Isso classifica candidatos; não equivale a
+vistoria de conteúdo. A atualização de filtros persistidos altera somente a
+lista histórica exata do padrão MGA, preservando listas personalizadas.
+
 ## Regras confirmadas pelo operador
 
 - Bananeiras usa o bairro Centro no cadastro comercial. O endereço original

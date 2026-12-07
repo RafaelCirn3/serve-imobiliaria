@@ -14,13 +14,13 @@ from googleapiclient.errors import HttpError
 import httpx
 
 from apps.robot.drive import drive_service, scan_source
-from apps.robot.extraction.document import ExtractionError, MAX_BYTES
+from apps.robot.extraction.document import DocumentExtractor, ExtractionError, MAX_BYTES, MAX_PDF_BYTES
 from apps.robot.extraction.service import inspect_table
 from apps.robot.profile_defaults import COMPANIES, PROFILES
 from apps.robot.sources import DEFAULT_SOURCES
 from apps.robot.local_api import RobotApiClient, RobotApiError
 from apps.robot.extraction.reporting import audit_result, possible_duplicates, reference_catalog
-from apps.robot.extraction.coverage import source_progress
+from apps.robot.extraction.coverage import source_progress, work_queue
 
 
 BLOCKING_WARNINGS = {"UNIDADE_NAO_DISPONIVEL", "UNIDADE_DUPLICADA_NO_DOCUMENTO",
@@ -29,6 +29,7 @@ BLOCKING_WARNINGS = {"UNIDADE_NAO_DISPONIVEL", "UNIDADE_DUPLICADA_NO_DOCUMENTO",
                      "NATUREZA_AREA_PENDENTE", "VAGA_ROTATIVA_OU_NAO_NUMERICA",
                      "VIGENCIA_EXPIRADA",
                      "VIGENCIA_NAO_CONFIRMADA", "PERMUTA_REQUER_CONFERENCIA",
+                     "PLANTA_DIVERGENTE",
                      "CONDICAO_FINANCIAMENTO_REQUER_CONFERENCIA", "OFERTA_CONJUNTA_REQUER_CONFERENCIA",
                      "DRX_REQUER_CONFERENCIA", "DISPONIBILIDADE_PENDENTE", "PROMOCAO_REQUER_CONFERENCIA",
                      "OCR_REQUER_CONFERENCIA", "FORA_DA_AREA_ATENDIDA", "TIPO_NAO_SUPORTADO",
@@ -72,6 +73,7 @@ class Command(BaseCommand):
         self.write_report(options["output"], report)
         processed = 0
         results = []
+        extractor = DocumentExtractor(cache_dir=options["cache_dir"] / "pages", progress=self.stdout.write)
         try:
             for (source_name, source_id), profile in selected:
                 source = SimpleNamespace(pk=None, nome=source_name, pasta_id=source_id, perfil={})
@@ -112,7 +114,7 @@ class Command(BaseCommand):
                         if item["mime_type"] in ("application/vnd.google-apps.spreadsheet",
                                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") and not Path(filename).suffix:
                             filename += ".xlsx"
-                        result = inspect_table(content, filename, context, source_folder_id=source_id)
+                        result = inspect_table(content, filename, context, source_folder_id=source_id, extractor=extractor)
                         row.update(parser=result["parser_version"], units=len(result["units"]),
                                    warnings=result["warnings"], drive_url=item["url"])
                         evidence_path = options["output"].parent / (options["output"].stem + "-documents") / f"{item['id']}.json"
@@ -147,6 +149,7 @@ class Command(BaseCommand):
         report["finished_at"] = timezone.now().isoformat()
         report["references"] = reference_catalog(results)
         report["possible_duplicates"] = possible_duplicates(results)
+        report["work_queue"] = work_queue(report["sources"])
         self.write_report(options["output"], report)
         self.stdout.write(f"{report['mapped']} unidades mapeadas; {report['staged']} documentos enviados; "
                           f"{report['imported']} rascunhos importados; {len(report['errors'])} falhas. Relatório: {options['output']}")
@@ -162,12 +165,14 @@ class Command(BaseCommand):
                       "text/csv": ".csv", "application/csv": ".csv"}
         if mime not in extensions:
             raise ExtractionError("Formato de tabela ainda não suportado nesta fonte.")
-        if item.get("size") and item["size"] > MAX_BYTES:
-            raise ExtractionError("Tabela acima do limite de 15 MB.")
+        byte_limit = MAX_PDF_BYTES if mime == "application/pdf" else MAX_BYTES
+        if item.get("size") and item["size"] > byte_limit:
+            raise ExtractionError("Tabela acima do limite de bytes do formato.")
         cache_dir.mkdir(parents=True, exist_ok=True)
         version = item.get("md5_checksum") or item.get("modified_time", "").replace(":", "-") or "sem-versao"
         path = cache_dir / f"{item['id']}-{version}{extensions[mime]}"
-        if path.exists(): return path.read_bytes()
+        if path.exists() and 0 < path.stat().st_size <= byte_limit:
+            return path.read_bytes()
         stream = BytesIO()
         request = (service.files().export_media(fileId=item["id"],
                    mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -178,7 +183,7 @@ class Command(BaseCommand):
         try:
             while not done:
                 _, done = downloader.next_chunk(num_retries=2)
-                if stream.tell() > MAX_BYTES: raise ExtractionError("Tabela acima do limite de 15 MB.")
+                if stream.tell() > byte_limit: raise ExtractionError("Tabela acima do limite de bytes do formato.")
             content = stream.getvalue()
         except HttpError as exc:
             if exc.resp.status != 403:
@@ -194,7 +199,7 @@ class Command(BaseCommand):
                 response.raise_for_status()
                 for chunk in response.iter_bytes():
                     size += len(chunk)
-                    if size > MAX_BYTES: raise ExtractionError("Tabela acima do limite de 15 MB.")
+                    if size > byte_limit: raise ExtractionError("Tabela acima do limite de bytes do formato.")
                     chunks.append(chunk)
             content = b"".join(chunks)
         if mime == "application/pdf" and not content.startswith(b"%PDF-"):
@@ -219,7 +224,7 @@ class Command(BaseCommand):
         if not import_drafts: return
         for unit in document["units"]:
             warnings = set(unit["warnings"])
-            if unit["validation_issues"] or any(w in BLOCKING_WARNINGS or w.startswith(("CAMPO_PENDENTE:", "COMPLEMENTO_CONFLITANTE:")) for w in warnings):
+            if unit["validation_issues"] or any(w in BLOCKING_WARNINGS or w.startswith(("CAMPO_PENDENTE:", "COMPLEMENTO_CONFLITANTE:", "VALOR_DESTINO_INVALIDO:")) for w in warnings):
                 report["pending"] += 1
                 continue
             imported = client.post(f"/api/admin/robot/unidades/{unit['id']}/importar/")

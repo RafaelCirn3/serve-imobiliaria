@@ -11,7 +11,9 @@ from django.utils import timezone
 from apps.robot.extraction.document import ExtractedPage
 from apps.robot.extraction.service import inspect_pages
 from apps.robot.extraction.reporting import audit_result, possible_duplicates, reference_catalog
-from apps.robot.extraction.coverage import source_progress
+from apps.robot.extraction.coverage import source_progress, work_queue
+from apps.robot.publication_receipts import apply_receipts
+from apps.robot.extraction.reconciliation import reconcile_eloy
 
 
 def evidence_path(value, report_path):
@@ -33,6 +35,7 @@ class Command(BaseCommand):
         parser.add_argument("--input-report", type=Path, required=True)
         parser.add_argument("--output", type=Path, required=True)
         parser.add_argument("--source", action="append", default=[])
+        parser.add_argument("--publication-receipts", type=Path, help="Comprovantes de conferência de publicação por versão")
 
     def handle(self, *args, **options):
         original = options["input_report"].resolve()
@@ -99,8 +102,20 @@ class Command(BaseCommand):
                 summary.update(status="failed", error=source.get("error", "SOURCE_SCAN_FAILED"))
                 report["errors"].append({"source": code, "error": summary["error"]})
             self.stdout.write(f"Fonte {code}: {summary['units']} candidatos; {summary['failed_documents']} falhas.")
+        report['reference_reconciliation'] = reconcile_eloy(results)
+        for code, file_id, result in results:
+            row = next(row for row in report['documents'] if row['source'] == code and row['file_id'] == file_id)
+            row.update(audit_result(result))
+            write_report(Path(row['evidence_file']), result)
+        for summary in report['sources']:
+            documents = [row for row in report['documents'] if row['source'] == summary['code']]
+            summary['progress'] = source_progress(summary, documents)
+        if options["publication_receipts"]:
+            receipts = json.loads(options["publication_receipts"].read_text(encoding="utf-8"))
+            apply_receipts(report["sources"], report["documents"], receipts)
         report.update(mapped=sum(s["units"] for s in report["sources"]),
                       possible_duplicates=possible_duplicates(results), references=reference_catalog(results),
+                      work_queue=work_queue(report["sources"]),
                       finished_at=timezone.now().isoformat())
         report["status"] = "partial" if any(s["status"] != "complete" for s in report["sources"]) else "complete"
         write_report(output, report)

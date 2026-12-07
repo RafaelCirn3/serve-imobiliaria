@@ -36,6 +36,9 @@ def room_fields(description):
     suites = re.search(r"\b(\d+)\s*suites?\b", normalized)
     if rooms:
         data["quartos"] = int(rooms.group(1))
+    bathrooms = re.search(r"\b(\d+)\s*banheiros?\b", normalized)
+    if bathrooms:
+        data['banheiros'] = int(bathrooms.group(1))
     if suites:
         data["suites"] = int(suites.group(1))
     elif re.search(r"\b(?:com|uma|1) suite\b", normalized):
@@ -237,7 +240,7 @@ class HolandaHotelParser(DeveloperTableParser):
 
 
 class UrbanPrimeParser(DeveloperTableParser):
-    version = "urban-prime-1.0"
+    version = "urban-prime-1.1"
     ROW = re.compile(r"^(\d{2,5})\s+([A-ZÀ-Ú /]+?)\s+(\d+,\d{1,2})\s+R\$\s*([\d.]+,\d{2})(?=\s|$)")
 
     def parse(self, pages, context):
@@ -301,9 +304,10 @@ class RaveoMapParser(DeveloperTableParser):
 
 
 class SharedTableParser(DeveloperTableParser):
-    version = "shared-layouts-1.0"
+    version = "shared-layouts-1.2"
 
     def parse(self, pages, context):
+        from .shared_maps import SharedMapParser, GetAwayParser, GetLikeShopsParser, GetForYouParser
         project = label(context.get("empreendimento", ""))
         if project == "raveo":
             parser = RaveoMapParser()
@@ -311,6 +315,14 @@ class SharedTableParser(DeveloperTableParser):
             parser = MGATableParser()
         elif project == "eloy residence" and any("valor da unidade" in page.text.casefold() for page in pages):
             parser = EloyFinancingParser()
+        elif project == "get like" and any("investimento" in page.text.casefold() and "sinal" in page.text.casefold() for page in pages):
+            parser = GetLikeShopsParser()
+        elif project in SharedMapParser.SPECS:
+            parser = SharedMapParser()
+        elif project == "get a way":
+            parser = GetAwayParser()
+        elif project == "get for you":
+            parser = GetForYouParser()
         elif any("valor de venda" in page.text.casefold() and "imóvel" in page.text.casefold() for page in pages):
             parser = TropicalAvulsoParser()
         else:
@@ -411,7 +423,7 @@ class TropicalAvulsoParser(DeveloperTableParser):
 
 
 class PiramideTableParser(DeveloperTableParser):
-    version = "piramide-layouts-1.0"
+    version = "piramide-layouts-1.1"
     # Confirmed column positions in the corresponding explicit headers.
     GRIDS = {
         "vita manaira": (1, 4, 2, None, None),
@@ -423,6 +435,8 @@ class PiramideTableParser(DeveloperTableParser):
 
     def parse(self, pages, context):
         project = label(context.get("empreendimento", ""))
+        if project == "mirai":
+            return MiraiTableParser().parse(pages, context)
         if project not in self.GRIDS and project != "aqua":
             cards = self.cards(pages, context)
             return cards or GenericTableParser().parse(pages, context)
@@ -472,7 +486,7 @@ class PiramideTableParser(DeveloperTableParser):
                     if project == "mondo" and commercial and len(cells) > 10:
                         rent = money_cell(cells[10])
                         if rent:
-                            results.append(unit_result({**fields, "valor": rent, "finalidade": "locacao"},
+                            results.append(unit_result({**fields, "valor": rent, "finalidade": "aluguel"},
                                 {**raw, "indice_preco_total": 10, "natureza_preco": "locacao mensal"},
                                 page, row, warnings=warnings))
         return deduplicate(results)
@@ -496,7 +510,7 @@ class PiramideTableParser(DeveloperTableParser):
                 number = apt.group(1) if apt else f"lote {lot.group(1)} quadra {lot.group(2)}" if lot else ""
                 fields = {**base_fields(context), "empreendimento": context.get("empreendimento") or re.sub(r"\s*APT\s*\d+", "", title, flags=re.I),
                           "unidade": number, "tipo": "apartamento" if apt else "terreno" if lot else "",
-                          "finalidade": "locacao" if rental else "venda", "valor": price,
+                          "finalidade": "aluguel" if rental else "venda", "valor": price,
                           "endereco": values.get("endereco", ""), **room_fields(description)}
                 area = area_br(values.get("area", values.get("m2", "")))
                 if area:
@@ -507,3 +521,53 @@ class PiramideTableParser(DeveloperTableParser):
                     "condominio_original": values.get("condominio", ""), "pacote_original": values.get("valor total", "")},
                     page, row, warnings=["LAYOUT_REQUER_HOMOLOGACAO", "DISPONIBILIDADE_PENDENTE"]))
         return results
+
+
+class MiraiTableParser(DeveloperTableParser):
+    version = "mirai-1.0"
+
+    def parse(self, pages, context):
+        results = []
+        location = next((line for page in pages for line in page.text.splitlines()
+                         if "ALTIPLANO JOÃO PESSOA" in line.upper()), "")
+        for page in pages:
+            block = re.search(r"BLOCO\s+([A-D])\b", page.text, re.I)
+            if not block:
+                continue
+            for table in page.tables:
+                if not any("DESCRIÇÃO" in text(cell).upper() for row in table for cell in row):
+                    continue
+                for row, cells in enumerate(table, 1):
+                    if len(cells) < 9 or not text(cells[0]).isdigit() or not re.fullmatch(r"\d{2,5}", text(cells[1])):
+                        continue
+                    description = text(cells[6])
+                    raw_status = " ".join(text(c) for c in cells[2:])
+                    status = "Vendido" if "vendido" in label(raw_status) else "Alugado" if "alugado" in label(raw_status) else ""
+                    fields = {**base_fields(context), "unidade": text(cells[1]), "torre": block.group(1).upper(),
+                              "andar": "" if label(cells[2]) in ("vendido", "alugado") else text(cells[2]), "tipo": "apartamento",
+                              "tipologia": description, **room_fields(description)}
+                    if location:
+                        fields.update(cidade="João Pessoa", bairro="Altiplano", endereco=location.split(" - ")[0])
+                    area = area_br(cells[4])
+                    if area:
+                        fields["area_informada"] = area
+                    if text(cells[5]).isdigit():
+                        fields["vagas"] = int(text(cells[5]))
+                    warnings = ["LAYOUT_REQUER_HOMOLOGACAO", "NATUREZA_AREA_PENDENTE", "VIGENCIA_NAO_CONFIRMADA"]
+                    if status:
+                        offers = [("aluguel" if status == "Alugado" else "venda", None, None)]
+                        warnings.append("UNIDADE_NAO_DISPONIVEL")
+                    else:
+                        # Middle columns 'Valor m2' are never total sale prices.
+                        offers = [("venda", money_cell(cells[-1]), len(cells)-1)]
+                        rent = money_cell(cells[7])
+                        if rent:
+                            offers.append(("aluguel", rent, 7))
+                        warnings.append("DISPONIBILIDADE_PENDENTE")
+                    for purpose, price, column in offers:
+                        unit = unit_result({**fields, "finalidade": purpose, "valor": price},
+                            {"celulas": cells, "situacao": status, "indice_preco_total": column,
+                             "localizacao_documentada": location, "layout_parser": self.version},
+                            page, row, warnings=warnings)
+                        results.append(unit)
+        return deduplicate(results)

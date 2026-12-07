@@ -5,10 +5,12 @@ import csv
 import json
 import re
 from pathlib import Path
+from .spatial import spatial_lines
 
 
-EXTRACTOR_VERSION = "mga-1.0"
+EXTRACTOR_VERSION = "document-1.1"
 MAX_BYTES = 15 * 1024 * 1024
+MAX_PDF_BYTES = 32 * 1024 * 1024
 MAX_PAGES = 40
 MAX_PIXELS = 16_000_000
 
@@ -54,8 +56,9 @@ class DocumentExtractor:
         return words
 
     def extract(self, content, filename, allow_ocr=True, prefer_native=False):
-        if not content or len(content) > MAX_BYTES:
-            raise ExtractionError("Arquivo vazio ou maior que 15 MB.")
+        limit = MAX_PDF_BYTES if content.startswith(b"%PDF-") else MAX_BYTES
+        if not content or len(content) > limit:
+            raise ExtractionError("Arquivo vazio ou acima do limite do formato (PDF: 32 MB; demais: 15 MB).")
         digest = hashlib.sha256(content).hexdigest()
         native_suffix = "-native1" if prefer_native else ""
         cache = self.cache_dir / f"{digest}-{EXTRACTOR_VERSION}-ocr{int(allow_ocr)}{native_suffix}.json" if self.cache_dir else None
@@ -139,7 +142,7 @@ class DocumentExtractor:
                                     try:
                                         image = bitmap.to_pil()
                                         words = self.ocr(image)
-                                        pages.append(ExtractedPage(number, "ocr", "\n".join(word["text"] for word in words), words, [], image.width, image.height))
+                                        pages.append(ExtractedPage(number, "ocr", "\n".join(line["text"] for line in spatial_lines(words)), words, [], image.width, image.height))
                                     finally:
                                         bitmap.close()
                                 finally:
@@ -163,7 +166,7 @@ class DocumentExtractor:
                     if image.width * image.height > MAX_PIXELS:
                         raise ExtractionError("Imagem excede limite de pixels.")
                     words = self.ocr(image)
-                    pages.append(ExtractedPage(1, "ocr", "\n".join(word["text"] for word in words), words, [], image.width, image.height))
+                    pages.append(ExtractedPage(1, "ocr", "\n".join(line["text"] for line in spatial_lines(words)), words, [], image.width, image.height))
             except (UnidentifiedImageError, OSError):
                 raise ExtractionError("Formato inválido. Envie PDF, PNG ou JPEG.") from None
         if cache:

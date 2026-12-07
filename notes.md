@@ -1,111 +1,103 @@
 # Andamento do motor imobiliário
 
-Atualizado em 04/12/2026. Etapa 1 executada nas 16 fontes; etapa 2 em desenvolvimento
-e etapa 3 com diagnóstico de duplicações. Nenhum envio, importação ou publicação
-em produção foi executado nesta retomada.
+Atualizado em **07/12/2026**. Prioridade atual: ampliar publicações pelos cadastros mais próximos do padrão aprovado. **33 imóveis publicados nesta rodada: seis Soho e 27 Lumini. Total atual: 279 publicados e 16 rascunhos.** [Comprovante em JSON](docs/publicacoes-2026-12-07.json). O inventário completo de 06/12 permanece como referência; as tabelas MGA usadas nesta rodada foram novamente conferidas no Drive.
 
-## Documentação atual
+## Histórico de publicação MOSS — 06/12/2026
 
-- [Operação, arquitetura, contratos e limites](docs/robot-extracao.md).
-- [Nomes das referências, particularidades e requisitos de cada fonte](docs/robot-referencias.md).
-- [Mapeamento de metadados](back-end/apps/robot/README.md).
-- [Galerias](docs/robot-galerias.md), [sincronização MGA](docs/robot-mga-sincronizacao.md)
-  e [publicações agrupadas](docs/robot-publicacoes-agrupadas.md).
+**21 imóveis MOSS publicados, correspondendo a 21/21 ofertas disponíveis da versão conferida.** A unidade 205, reservada, permaneceu excluída. O catálogo administrativo passou de 225 para **246 publicados**; restam **49 rascunhos**, sem criação de registros duplicados. No site, as 21 unidades aparecem em um anúncio agrupado, representado pelo ID 275.
 
-Os relatórios antigos do MVP/V2 foram substituídos pelo manual atual. Documentos
-de outras funcionalidades, fixtures, migrações, lançadores em uso e evidências
-originais foram preservados.
+A fonte comercial foi consultada novamente e confrontada com o censo de 22/22 ofertas e seu SHA256. Cadastros foram relidos antes das alterações. Após a publicação, consultas anônimas conferiram o agrupamento, privacidade dos dados e bytes das imagens. Os preços foram preservados.
 
-## Artefatos locais
+Três rascunhos já tinham galerias elegíveis. Nos outros 18, foram feitas 26 substituições e 18 remoções de imagens excedentes ou sem vínculo aprovado, com backup dos originais. Cada imóvel ficou com seis fotos revisadas de fachada e áreas comuns do próprio MOSS, acompanhadas de aviso de imagens ilustrativas. Interiores sem equivalência comprovada e imagens com identificação comercial visível não foram liberados.
 
-`back-end/reports/fontes/preview-todas.json` conserva a prévia de entrada com
-2.324 candidatos. `revisao-referencias.json` contém o replay dos parsers atuais,
-catálogo `references`, documentos/evidências e grupos `possible_duplicates`.
-Esses arquivos são privados e ignorados pelo Git. Totais são candidatos, incluindo
-vendidos, ofertas distintas e possíveis repetições; não são anúncios homologados.
+O fechamento é um **retrato da versão auditada e da produção no momento da conferência**, não garantia permanente de estoque. Mudança do documento reabre a homologação. A fonte 05 saiu da fila ativa e passou ao monitoramento de alterações.
 
-O replay atual encontrou **2.861 candidatos em 85 referências documentais**;
-**2.491 têm avisos ou preço pendente**. Foram sinalizados **170 grupos entre fontes**,
-dos quais **120 têm preços diferentes**. A queda de 167 para 161 na Bauten remove
-rodapés indevidamente interpretados como unidades e recupera a leitura de preços
-inteiros/unidades em outros documentos. Raveo inclui 230 âncoras sem preço homologado;
-os totais incluem vendidos e não medem estoque disponível.
+## Evolução de cada fonte
 
-| Fonte | Tabelas tentadas | Candidatos | Com avisos/sem preço | Situação |
-| --- | ---: | ---: | ---: | --- |
-| BASE-01 / Alliance | 19 | 614 | 272 | Parser específico; auditoria pendente. |
-| BASE-02 / MGA | 10 | 299 | 277 | Fluxo existente preservado. |
-| 01 / ARC Space | 1 | 0 | 0 | Bloqueada por tamanho, sem evidência extraída. |
-| 02 / DRX | 8 | 122 | 122 | Específico; promoção/disponibilidade exigem conferência. |
-| 03 / Urban Prime | 1 | 13 | 13 | Linhas nativas; campos de contexto pendentes. |
-| 04 / Pirâmide | 10 | 208 | 208 | Todas retornaram candidatos; Mirai permanece fallback. |
-| 05 / MOSS/Icon | 1 | 18 | 18 | Fallback com revisão. |
-| 06 / Compartilhado | 14 | 645 | 645 | Raveo, Eloy financiado, Elevare e avulsos; sete mapas sem unidades. |
-| 07 / TF | 10 | 73 | 73 | Todas retornaram candidatos; inclui vendidos/preços inválidos. |
-| 08 / Brascon avulsos | 1 | 5 | 4 | Completar campos com evidência. |
-| 09 / Elevare | 1 | 170 | 170 | Parser MGA em perfil separado; conferir versões entre fontes. |
-| 10 / Bauten | 7 | 161 | 161 | Unidades reais separadas de rodapés; homologar áreas/vagas. |
-| 11 / Externas finais | 0 | 0 | 0 | Somente mídia complementar; sem imóvel criado. |
-| 12 / Avulsos Holanda | 1 | 6 | 1 | Garagem segue pendente. |
-| 13 / Hotel Tambaú | 1 | 177 | 177 | Específico; inclui vendidos e tabela vencida. |
-| 14 / Hotel Bessa | 1 | 350 | 350 | Específico; situações vazias exigem conferência. |
+As contagens abaixo são candidatos, incluindo vendidos, ofertas diferentes e possíveis repetições. Percentuais de mapeamento só são declarados quando existe censo independente dos documentos originais.
 
-## Entregue nesta revisão
+| Fonte | Candidatos | Estado e próxima pendência |
+| --- | ---: | --- |
+| BASE-01 / Alliance | 503 | 18 tabelas atuais de dezembro extraídas; 19 tabelas anteriores preservadas como histórico. Conferir estoque, cobertura por unidade e censo. |
+| BASE-02 / MGA | 299 | Fluxo existente preservado; atualizar disponibilidade e reconciliar versões. Mondo não consta na tabela atual: não publicar usando evidência antiga. |
+| 01 / ARC Space | 220 | PDF de 24,7 MB extraído em 14 páginas. Leitor específico separa âncoras de salas/módulos e tabela por coordenadas, descartando preços ocultos da planta. Censo, OCR e disponibilidade pendentes. |
+| 02 / DRX | 122 | Oito tabelas lidas; homologar promoções, preços e disponibilidade. |
+| 03 / Urban Prime | 13 | **13/13 mapeados**. Book complementa cidade/bairro e plantas por unidade + metragem. Faltam logradouro, natureza da área, disponibilidade e imagens. |
+| 04 / Pirâmide | 224 | Dez tabelas com candidatos. Mirai distingue 29 ofertas de 24 imóveis, incluindo venda/aluguel e inativos; conferir demais layouts e condições. |
+| 05 / MOSS/Icon | 22 | **22/22 mapeados; 21/21 disponíveis publicados.** Uma reservada excluída. Versão concluída, em monitoramento. |
+| 06 / Compartilhado | 1.920 | Leitura espacial recuperou mais 197 candidatos: Get For You 191, Get-A-Way 156, Running 160, Summer 97, Eloy geral 324, Get Like torres 337 e lojas 10. Conciliação documentada completou 965 campos em 193 registros Eloy. Escala, disponibilidade e partes de áreas compostas seguem pendentes. |
+| 07 / TF | 73 | Dez tabelas lidas; resolver preços malformados, repetições e situação comercial. |
+| 08 / Brascon avulsos | 5 | **5/5 mapeados**, um estruturalmente completo. Completar localização/tipo dos quatro restantes com evidência. |
+| 09 / Elevare | 170 | Perfil separado; reconciliar documentos também presentes nas fontes BASE-02 e 06. |
+| 10 / Bauten | 161 | Rodapés separados de unidades; homologar área, vagas e disponibilidade nas sete tabelas. |
+| 11 / Externas finais | 0 | Fonte de mídia complementar, sem tabela comercial; vincular imagens apenas a referências comprovadas. |
+| 12 / Avulsos Holanda | 8 | **8/8 mapeados**, cinco estruturalmente completos. Garagem precisa de tipo suportado; duas permutas exigem tratamento próprio, sem inventar preço. |
+| 13 / Hotel Tambaú | 177 | Parser específico; inclui vendidos e tabela vencida. Atualização comercial necessária. |
+| 14 / Hotel Bessa | 350 | Parser específico; situações vazias exigem confirmação, sem presumir disponibilidade. |
 
-- Referências estáveis por fonte, nome canônico e variante; aliases exatos conservam
-  nomes originais. Casas/apartamentos, hotéis, venda/locação e financiamento por
-  torre permanecem separados.
-- Parsers para TF, Urban Prime, Bauten, hotéis, tabelas específicas Pirâmide,
-  financiamento Eloy e catálogo de avulsos compartilhado. DRX permanece específico.
-- Raveo: identificação por coordenadas; preço total bloqueado até confirmar escala.
-- Complementos documentais de endereço, entrega e validade, com evidências e
-  conflitos preservados. Preços malformados e rodapés falsamente lidos como unidades
-  deixaram de virar valores/unidades válidos.
-- Replay local sem rede nem gravação de imóveis; entrada/evidências preservadas.
-  Comparação entre fontes sinaliza duplicações/preços divergentes, sem fusão.
-- Limpeza: removidos os dois relatórios Markdown superados e nove arquivos de
-  diagnóstico DRX duplicados. Os oito JSONs de evidência duplicados foram comparados
-  por SHA256 com as cópias preservadas na baseline antes da remoção.
+Total ativo atual: **4.267 candidatos em 85 tabelas**, com versão conferida por checksum. A queda de 4.378 para 4.267 decorre da substituição das tabelas Alliance atuais, sem remoção de imóveis em produção. Há 170 grupos de possíveis duplicações entre fontes. As 81 tabelas ainda sem censo independente não permitem quantificar unidades que faltam encontrar.
 
-## Próximas etapas e impedimentos
+## Melhorias do motor
 
-1. Concluir layouts ainda pendentes: fonte 01 (PDF 24,7 MB acima do limite de 15 MB),
-   mapas Get e mapa geral Eloy na fonte 06, MOSS e Mirai ainda com fallback.
-2. Homologar os novos leitores e seus campos; confirmar escala Raveo, disponibilidade,
-   vigência, natureza da área, preços inválidos TF e identidade/localização dos avulsos.
-3. Revisar duplicações entre MGA/compartilhado/Elevare; preços diferentes não autorizam
-   atualizar anúncios. Não importar automaticamente candidatos com bloqueios.
-4. Associar imagens/plantas por projeto, unidade, torre/final/tipologia e lote/quadra.
-   Fora da MGA, o fluxo local não agenda galeria automaticamente.
-5. Auditar privacidade nos títulos, descrições e respostas públicas antes de divulgar.
-6. Configurar transporte/autenticação e realizar ensaio de um documento em rascunho;
-   só depois ampliar envio. Endpoint novo ainda precisa de implantação compatível.
+- Publicação com leitura administrativa atual, conferência da fonte e das imagens por URL/SHA256, releitura antes do PATCH e verificação pública posterior. Falha tenta devolver a rascunho sem sobrescrever edição concorrente identificada.
+- Reparo restrito a galerias legadas de rascunhos MOSS importados pelo robô, com identidade/estado conferidos e backup antes de alterações. Não é ferramenta genérica para substituir galerias manuais.
+- Comprovante por versão integra extração, censo, disponibilidade, mídia e publicação; fontes concluídas saem da fila ativa. Alteração do hash impede reaproveitar o fechamento.
+- Urban Prime 1.1: book visualmente conferido nas páginas 4, 17, 20–23; plantas vinculadas somente à unidade e metragem compatíveis. Divergência gera `PLANTA_DIVERGENTE`. Relação com grupo empresarial não é convertida em construtora direta.
+- Complementos por referência conservam arquivo, hash, página, trecho e método. Dados conflitantes permanecem sinalizados; preço, área privativa e disponibilidade não são inventados.
 
-## Transporte para produção
+## Ordem de continuação
 
-Handoff anterior registrou túnel `127.0.0.1:8765 → produção:8000`, depois encerrado,
-e fingerprint SSH `SHA256:XGEjA6dXc8uPCapbvUCCYCdoRKWk3sMNH5iS/DI8U2g`.
-A chave exclusiva e `api-auth.json` não estavam presentes neste checkout na retomada.
-Não reutilizar esse relato como confirmação de conexão ativa ou autorização técnica
-do servidor atual. A rede local apresentou emissor HTTPS corporativo não confiável;
-não enviar credenciais com verificação TLS desativada. Guardar somente JWT/refresh
-em arquivo ignorado; nunca senha em código ou relatório.
+1. Completar automação dos mapas: recuperar fragmentos por coordenadas e interpretar legendas comprovadas, mantendo alertas quando houver ambiguidade.
+2. Automatizar complementos por referência para Brascon, Avulsos Holanda e Urban Prime, reconciliando versões repetidas entre fontes.
+3. Ampliar censos e homologação comercial, revisar mídias e publicar somente novos imóveis que passem por todos os critérios. Nesta rodada foram conferidos os 49 rascunhos e nenhum ficou elegível.
 
-## Retomar e validar
+## Documentação e evidências
 
-Na raiz, com ambiente Python configurado:
+- [Operação, arquitetura e comandos](docs/robot-extracao.md).
+- [Referências e requisitos por fonte](docs/robot-referencias.md).
+- [Metadados](back-end/apps/robot/README.md), [galerias](docs/robot-galerias.md), [MGA](docs/robot-mga-sincronizacao.md) e [agrupamento público](docs/robot-publicacoes-agrupadas.md).
+
+Relatórios privados, ignorados pelo Git, ficam em `back-end/reports/fontes/`: `progresso-fontes.json`, `comprovantes-publicacao-2026-12-06.json`, `admin-final-2026-12-06.json`, `urban-inventario-2026-12-06.json` e evidências do book. Em `publicacao-moss/`, os relatórios `publicacao-2026-12-06.json`, `publicacao-restantes-2026-12-06.json` e `revisao-galerias-2026-12-06.json` documentam os lotes, junto aos backups e à vistoria. Tentativas anteriores sem autenticação são históricas e foram superadas pela execução concluída. A senha não foi gravada; credenciais de sessão ficam somente no arquivo privado ignorado.
+
+Relatórios Markdown superados do MVP/V2 e diagnósticos DRX duplicados foram removidos anteriormente após comparação com as cópias preservadas. Evidências, backups, migrações e arquivos operacionais continuam necessários.
+
+## Reprocessamento e validação
 
 ```powershell
-.venv/Scripts/python.exe back-end/manage.py reprocessar-fontes --input-report back-end/reports/fontes/preview-todas.json --output back-end/reports/fontes/revisao-referencias.json --settings=config.test_settings
+.venv/Scripts/python.exe back-end/manage.py reprocessar-fontes --input-report back-end/reports/fontes/atualizadas-input.json --output back-end/reports/fontes/progresso-atual.json --publication-receipts back-end/reports/fontes/comprovantes-publicacao-2026-12-06.json --settings=config.test_settings
 .venv/Scripts/python.exe back-end/manage.py test apps.robot --settings=config.test_settings
-.venv/Scripts/python.exe back-end/manage.py makemigrations --check --dry-run --settings=config.test_settings
-git diff --check
 ```
 
-O replay não refaz consulta/OCR; mudança no leitor de documentos exige nova extração
-dos bytes originais. Não executar `--aplicar` antes das validações/transporte acima.
+**176 testes do robô aprovados**. Relatório atual: `progresso-atual.json`, baseado em `atualizadas-input.json`. Os relatórios e evidências anteriores permanecem preservados. Melhorias locais, sem implantação de código nesta rodada.
 
-Validação desta revisão: **123 testes do robô aprovados**, compilação Python sem
-erros, nenhuma migração pendente e nenhum link local quebrado nos guias atualizados.
-`git diff --check` não encontrou erros de whitespace. O ensaio real de envio/API em
-produção continua pendente; o replay foi integralmente local.
+## Automação ampliada nesta rodada
+
+`shared_maps.py` reaproveita os validadores de valores, áreas, pendências e duplicidades. A associação é restrita à referência e ao formato observado: não transforma ausência de marcação em disponibilidade. Valores abreviados continuam no campo de evidência, sem multiplicação por mil. Get Like Lojas usa Investimento antes de Sinal; o tipo suportado é comercial, com tipologia Loja.
+
+`arc.py` evita usar textos ocultos de preços nas plantas. Identificações são ancoradas em SALA/MÓDULO e coordenadas; tabela com UNIDADE/POSIÇÃO/M2/VALOR fornece preços apenas em linhas alinhadas, no formato monetário explícito do documento. OCR, disponibilidade e natureza da área continuam exigindo conferência. Âncoras repetidas da mesma unidade ficam reunidas com suas evidências; preços conflitantes são bloqueados.
+
+O download aceita PDF até 32 MB, demais formatos até 15 MB; permanecem 40 páginas e 16 milhões de pixels. O CLI reutiliza o extrator/OCR na execução e páginas em cache por hash e opções. Fonte 05 mantém o fechamento histórico por comprovante. As demais contagens da matriz ficaram iguais; não foram certificadas novas fontes em 100%.
+
+## Escopo total e cadastro — auditoria de 06/12/2026, anterior ao lote prioritário
+
+O Drive atual possui **5.893 arquivos em 730 pastas**. Todos foram inventariados; 1.746 têm categoria, 3.075 aguardam classificação e 1.072 foram excluídos pelas regras. Existem **85 tabelas comerciais selecionadas; 85 extraídas, zero ainda a extrair**. Isso não equivale a cobertura integral das unidades: somente quatro tabelas (48 ofertas) têm censo independente verificado; 81 ainda precisam dessa conferência.
+
+O catálogo continua com **246 publicados e 49 rascunhos**. Foram encontrados **zero novos elegíveis e zero novos publicados** nesta rodada. Todos os 49 rascunhos têm pendência de vistoria vinculada às imagens; 36 também estão fora do intervalo de fotos. Disponibilidade, área e localização continuam bloqueando parte do conjunto. Motivos se sobrepõem; o relatório detalha as contagens sem somá-las como imóveis distintos. O agrupamento MOSS foi novamente verificado publicamente.
+
+`property_values.py` centraliza preço, áreas, contagens e tipos aceitos pelo cadastro. Área informada só é direcionada para total/privativa mediante natureza explícita; valores inválidos e conflitos geram pendências. Banheiros documentados passam ao objeto. Brascon deixou de tratar área total como privativa. Loja/sala usa tipo comercial e mantém tipologia. A descrição não anuncia zero suítes quando o dado está ausente. Cabeçalhos com projeto, rua e cidade na mesma linha complementam a localização com evidência; endereço de sede não é herdado automaticamente.
+
+Os comandos `inventariar-fontes`, `atualizar-extracoes` e `relatorio-escopo` tornam a atualização e a mensuração reproduzíveis. A atualização reutiliza somente evidência existente da mesma versão/nome/projeto e preserva tabelas retiradas como histórico. O comando de publicação verifica também as fontes 03, 08 e 12 quando o censo, versão e tabela única são confirmados; isso não dispensa mídia, disponibilidade e campos completos.
+
+## Publicação prioritária concluída — 07/12/2026
+
+Foram publicados **seis Soho e 27 Lumini**, com verificação pública após cada alteração. O total passou de **246 para 279 publicados** e de 49 para **16 rascunhos**, mantendo os mesmos 295 cadastros. Preços, áreas, identidade e localização foram preservados. As duas publicações agrupadas expõem seis e 27 unidades, respectivamente.
+
+As 33 galerias ficaram com seis imagens revisadas de fachada/áreas comuns do próprio empreendimento. Foram adicionadas 60 imagens: uma por Soho e duas por Lumini. Originais e metadados foram preservados antes da operação; imagens novas têm fonte Drive, hash de origem e hash dos bytes efetivamente servidos. Não foram usados interiores sem equivalência comprovada.
+
+Foi utilizado o contrato MGA previamente aprovado (`mga-publication-1.1`): aceita área informada positiva, sem classificá-la como total/privativa por suposição, e dados de localização já confirmados no cadastro. A tabela atual precisa conter a unidade, com identidade, preço e área coerentes; avisos de indisponibilidade, OCR e conflitos continuam bloqueando. A auditoria geral anterior usava o contrato mais restrito de outras fontes e permanecia como fotografia de sua data; esta execução resolveu mídia e aplicou a política específica MGA já existente.
+
+Pendências atuais: oito SETAI Sandro Barros, cinco Mondo, um Soho (401), um Brisas do Atlântico e um Alteza. Soho 401 está ausente da tabela comercial atual e permaneceu rascunho. Não se presume disponibilidade com base apenas no cadastro antigo. As outras pendências exigem evidência comercial/área ou acervo próprio antes de publicar.
+
+Comando reutilizável: `publicar-mga-prioritarios`, descrito em [robot-mga-sincronizacao.md](docs/robot-mga-sincronizacao.md). O classificador 2.0.1 reconhece prefixos MGA de áreas comuns que antes eram ignorados, mantendo a vistoria visual separada. **176 testes aprovados**. Código local; as publicações foram aplicadas efetivamente pela API de produção.
+
+Evidências privadas em `back-end/reports/fontes/prioridade-mga-2026-12-07/`: `antes.json`, `revisao-original.json`, `novas-imagens.json`, `vistoria-remota.json`, `publicacao-soho.json`, `publicacao-lumini.json` e `verificacao-final.json`. O estoque administrativo final fica em `admin-final-2026-12-07.json`.

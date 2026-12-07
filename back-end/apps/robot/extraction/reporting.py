@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from apps.robot.profiles import normalize
 from .coverage import document_progress
+from .spatial import spatial_lines
 
 
 def audit_result(result):
@@ -16,7 +17,25 @@ def audit_result(result):
         pending += bool(reasons)
     return {"pending_units": pending, "warning_counts": dict(sorted(warnings.items())),
             "zero_units": not result["units"], "reference": result.get("reference", {}),
+            "content_sha256": result["content_sha256"],
+            "table_reading": reading_quality(result.get('pages', [])),
             "progress": document_progress(result)}
+
+
+def reading_quality(pages):
+    rows = []
+    for page in pages:
+        words = page.get('words', [])
+        lines = spatial_lines(words)
+        low = sum(w.get('score', 1) < .8 for w in words)
+        fragmented = sum(len(w.get('text', '')) == 1 for w in words)
+        rows.append({'page': page['number'], 'method': page['method'], 'words': len(words),
+                     'physical_rows': len(lines), 'overlapping_rows': sum(l['ambiguous'] for l in lines),
+                     'low_confidence_words': low, 'fragmented_words': fragmented,
+                     'needs_review': bool(low or any(l['ambiguous'] for l in lines)),
+                     'recommended_action': 'review-ocr' if low else 'review-overlapping-layer' if any(l['ambiguous'] for l in lines)
+                     else 'reconstruct-glyphs' if len(words) and fragmented/len(words) > .25 else 'none'})
+    return rows
 
 
 def possible_duplicates(results):

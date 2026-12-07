@@ -58,11 +58,14 @@ def document_progress(result):
     count_mismatch = bool(census and (
         "declared_available" in census and len(available) != census["declared_available"] or
         "declared_unavailable" in census and len(unavailable) != census["declared_unavailable"]))
-    complete = census is not None and not missing and not unexpected and not count_mismatch
+    pages = {page["number"] for page in result.get("pages", [])}
+    missing_pages = sorted(set(census["pages"]) - pages) if census else []
+    complete = census is not None and not missing and not unexpected and not count_mismatch and not missing_pages
     return {"scope": "offers-in-this-document-version", "verified": complete,
             "expected_offers": len(census["identities"]) if census else None,
-            "matched_offers": matched, "percent": round(100 * matched / len(census["identities"]), 2) if census else None,
+            "matched_offers": matched, "percent": round(100 * matched / len(census["identities"]), 2) if census and not unexpected and not count_mismatch and not missing_pages else None,
             "missing": missing, "unexpected": unexpected, "declared_status_count_mismatch": count_mismatch,
+            "missing_pages": missing_pages,
             "census": census, "fields_complete": sum(fields_complete(unit) for unit in units),
             "available": len(available), "available_fields_complete": sum(fields_complete(unit) for unit in available),
             "unavailable": len(unavailable), "availability_unknown": len(units) - len(available) - len(unavailable),
@@ -74,10 +77,40 @@ def source_progress(summary, documents):
     covered = [value for value in progress if value.get("expected_offers") is not None]
     all_known = len(covered) == summary.get("tables", 0) and len(documents) == summary.get("tables", 0)
     verified = bool(documents) and all_known and all(value.get("verified") for value in progress) and not summary.get("failed_documents")
+    clean_counts = all(not value.get("unexpected") and not value.get("declared_status_count_mismatch") and not value.get("missing_pages") for value in covered)
     return {"mapping_status": "verified" if verified else "not-applicable" if summary.get("tables") == 0 else "pending",
-            "mapping_percent": round(100 * sum(p["matched_offers"] for p in covered) / sum(p["expected_offers"] for p in covered), 2) if covered and all_known else None,
+            "mapping_percent": round(100 * sum(p["matched_offers"] for p in covered) / sum(p["expected_offers"] for p in covered), 2) if covered and all_known and clean_counts else None,
             "documents_with_census": len(covered), "fields_complete": sum(p.get("fields_complete", 0) for p in progress),
             "available": sum(p.get("available", 0) for p in progress),
             "available_fields_complete": sum(p.get("available_fields_complete", 0) for p in progress),
-            "next_queue": "commercial-and-media" if verified else "parser-and-census",
+            "next_queue": "media-only" if summary.get("tables") == 0 else "commercial-and-media" if verified else "parser-and-census",
             "fully_complete": False}
+
+
+def work_queue(sources):
+    """Finish small complete sources first; keep mapping and enrichment separate."""
+    mapping, completion, media = [], [], []
+    for source in sources:
+        progress = source.get("progress", {})
+        if progress.get("fully_complete"):
+            continue
+        item = {"source": source["code"], "documents": source.get("tables", 0),
+                "candidates": source.get("units", 0)}
+        if progress.get("mapping_status") == "not-applicable":
+            media.append({**item, "task": "associate-complementary-media"})
+        elif progress.get("mapping_status") == "verified":
+            gap = max(0, source.get("units", 0) - progress.get("fields_complete", 0))
+            # Unavailable offers remain catalogued, without demanding an invented price.
+            if progress.get("available") and progress.get("available_fields_complete") == progress["available"]:
+                gap = 0
+            completion.append({**item, "field_gaps": gap, "task": "commercial-validity-and-media" if gap == 0 else "complete-evidenced-fields",
+                               "priority_score": gap + source.get("tables", 0)})
+        else:
+            score = (source.get("tables", 1) * 3 + source.get("zero_unit_documents", 0) * 5
+                     + source.get("failed_documents", 0) * 20)
+            mapping.append({**item, "task": "independent-census-and-layout-review", "priority_score": score})
+    key = lambda item: (item["priority_score"], item["candidates"], item["source"])
+    return {"strategy": "finish-one-source-before-opening-another", "completion": sorted(completion, key=key),
+            "mapping": sorted(mapping, key=key), "media_only": media,
+            "verified_mapping_sources": [source["code"] for source in sources if source.get("progress", {}).get("mapping_status") == "verified"],
+            "fully_complete_sources": [source["code"] for source in sources if source.get("progress", {}).get("fully_complete")]}

@@ -1,0 +1,50 @@
+{
+  "checked_at": "2026-12-07T05:21:41.257610+00:00",
+  "published_this_run": 33,
+  "projects": {
+    "Soho": 6,
+    "Lumini": 27
+  },
+  "status_before": {
+    "rascunho": 49,
+    "publicado": 246
+  },
+  "status_after": {
+    "rascunho": 16,
+    "publicado": 279
+  },
+  "photos_added": 60,
+  "public_groups": {
+    "Soho": {
+      "id": 202,
+      "units": 6,
+      "photos": 6,
+      "verified": true
+    },
+    "Lumini": {
+      "id": 149,
+      "units": 27,
+      "photos": 6,
+      "verified": true
+    }
+  },
+  "prices_and_property_fields_preserved": true,
+  "existing_published_preserved": true,
+  "new_records_created": 0,
+  "remaining_drafts_by_project": {
+    "SETAI Sandro Barros": 8,
+    "Mondo": 5,
+    "Soho": 1,
+    "Alteza Condo Resort (Bananeiras PB)": 1,
+    "Edifício Brisas do Atlântico": 1
+  },
+  "excluded": {
+    "id": 203,
+    "project": "Soho",
+    "unit": "401",
+    "reason": "absent-from-current-commercial-table"
+  },
+  "remaining_targets": 0,
+  "policy": "mga-publication-1.1",
+  "robot_tests_passed": 176
+}

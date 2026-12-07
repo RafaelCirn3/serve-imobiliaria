@@ -10,6 +10,7 @@ COMMERCIAL_NAMES = (
     "Lavie Construtora", "Lavie", "Space Incorporadora", "DRX",
     "Icon", "TF Construtora", "Bauten", "Holanda", "Dion",
     "Setai", "Sandro Barros", "Grupo GP Exclusive", "Grupo Pirâmide",
+    "Urbana Construções e Empreendimentos", "Construtora Monteiro",
 )
 
 

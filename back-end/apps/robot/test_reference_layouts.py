@@ -14,6 +14,7 @@ from .extraction.document import ExtractedPage
 from .extraction.layouts import (TFTableParser, BautenTableParser, HolandaHotelParser,
                                 UrbanPrimeParser, PiramideTableParser, RaveoMapParser, money_cell)
 from .extraction.layouts import EloyFinancingParser, TropicalAvulsoParser, status_warnings
+from .extraction.layouts import MiraiTableParser
 from .extraction.reference_facts import document_complements, complement_units, parse_date
 from .extraction.references import reference_for
 from .extraction.service import inspect_pages
@@ -25,6 +26,18 @@ def page(table=None, body="", words=None):
 
 
 class ReferenceLayoutTests(SimpleTestCase):
+    def test_mirai_keeps_blocks_sale_rent_and_does_not_use_price_per_square_meter(self):
+        table = [["", "N° Apto", "ANDAR", "Posição", "Área", "Vaga privativa", "DESCRIÇÃO", "ALUGUEL", "Valor m2", "Valor m2 2025", "VALOR"],
+                 ["1", "103", "TERREO", "Norte", "54,02", "1", "2 Quartos, sendo uma suíte", "R$ 3.000,00", "R$ 6.849,32", "R$ 7.589,78", "R$ 410.000,00"],
+                 ["2", "408", "VENDIDO", None, None, None, None, None, None, None, None]]
+        units = MiraiTableParser().parse([page(table, "BLOCO C\nRUA X - ALTIPLANO JOÃO PESSOA")], {"empreendimento": "Mirai"})
+        self.assertEqual(len(units), 3)
+        self.assertEqual([(u.fields["finalidade"], u.fields["valor"]) for u in units[:2]], [("venda", "410000.00"), ("aluguel", "3000.00")])
+        self.assertTrue(all(u.fields["torre"] == "C" for u in units))
+        self.assertIsNone(units[2].fields["valor"])
+        self.assertIn("UNIDADE_NAO_DISPONIVEL", units[2].warnings)
+        self.assertNotIn("area_privativa", units[0].fields)
+
     def test_price_cell_is_complete_and_does_not_repair_malformed_prices(self):
         self.assertEqual(money_cell("R$ 410.858"), "410858.00")
         self.assertEqual(money_cell("-R$ 469.900,00-"), "469900.00")
@@ -90,7 +103,7 @@ class ReferenceLayoutTests(SimpleTestCase):
         table = [["IMOVEIS", "PIRAMIDE INTERMARES APT 203"], ["CARACTERISTICA", "02 quartos"],
                  ["ALUGUEL", "R$ 2.530,00"], ["CONDOMINIO", "R$ 4 56,91"], ["VALOR TOTAL", "R$ 2.986,91"]]
         unit = PiramideTableParser().parse([page(table)], {})[0]
-        self.assertEqual((unit.fields["valor"], unit.fields["finalidade"]), ("2530.00", "locacao"))
+        self.assertEqual((unit.fields["valor"], unit.fields["finalidade"]), ("2530.00", "aluguel"))
         self.assertEqual(unit.raw["pacote_original"], "R$ 2.986,91")
 
     def test_raveo_coordinates_never_multiply_an_unproven_price_scale(self):

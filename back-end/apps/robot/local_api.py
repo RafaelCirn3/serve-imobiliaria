@@ -49,9 +49,20 @@ class RobotApiClient:
             temporary.write_text(json.dumps(self.tokens), encoding="utf-8")
             temporary.replace(self.auth_file)
 
-    def post(self, path, **kwargs):
-        response = self.client.post(path, headers={"Authorization": f"Bearer {self.tokens['access']}"}, **kwargs)
+    def request(self, method, path, **kwargs):
+        if not path.startswith("/") or path.startswith("//") or urlparse(path).scheme:
+            raise RobotApiError("Use um caminho relativo à API configurada.")
+        response = self.client.request(method, path, headers={"Authorization": f"Bearer {self.tokens['access']}"}, **kwargs)
         if response.status_code == 401 and self.tokens.get("refresh"):
             self._refresh()
-            response = self.client.post(path, headers={"Authorization": f"Bearer {self.tokens['access']}"}, **kwargs)
+            response = self.client.request(method, path, headers={"Authorization": f"Bearer {self.tokens['access']}"}, **kwargs)
         return response
+
+    def post(self, path, **kwargs):
+        return self.request("POST", path, **kwargs)
+
+    def get(self, path, **kwargs):
+        return self.request("GET", path, **kwargs)
+
+    def patch(self, path, **kwargs):
+        return self.request("PATCH", path, **kwargs)

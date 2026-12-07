@@ -26,7 +26,7 @@ def parse_date(value):
     return None
 
 
-def document_complements(pages):
+def document_complements(pages, project=""):
     candidates = {}
     evidence = []
 
@@ -37,6 +37,27 @@ def document_complements(pages):
                              "method": page.method, "excerpt": excerpt})
 
     for page in pages:
+        # A street in a company footer is not the property's address. Require the
+        # exact project title and explicit city on this same physical header line.
+        project_key = normalize(project, metadata=True)
+        if project_key and 'avulsos' not in project_key:
+            for line in page.text.splitlines():
+                if project_key not in normalize(line, metadata=True):
+                    continue
+                street = re.search(r'(?:Av\.|Avenida\s|Rua\s|R\.)\s*[^\n]+', line, re.I)
+                if not street:
+                    continue
+                address = street.group(0).strip()
+                key = normalize(address, metadata=True)
+                cities = [city for city in ('João Pessoa', 'Cabedelo', 'Bananeiras')
+                          if normalize(city, metadata=True) in key]
+                if len(cities) != 1:
+                    continue
+                add('endereco', address, page, line)
+                add('cidade', cities[0], page, line)
+                for district in ('Jardim Oceania', 'Cabo Branco', 'Bessa', 'Tambaú', 'Miramar', 'Intermares'):
+                    if normalize(district, metadata=True) in key:
+                        add('bairro', district, page, line)
         for match in re.finditer(r"Endere[çc]o(?:\s+do\s+(?:Empreendimento|Im[óo]vel))?\s*:\s*([^\n]+)", page.text, re.I):
             address = match.group(1).strip()
             add("endereco", address, page, match.group(0))
@@ -70,7 +91,9 @@ def document_complements(pages):
 
 
 def complement_units(units, pages):
-    facts, evidence, conflicts = document_complements(pages)
+    projects = {unit.fields.get('empreendimento', '') for unit in units}
+    project = next(iter(projects)) if len(projects) == 1 else ''
+    facts, evidence, conflicts = document_complements(pages, project=project)
     for unit in units:
         for key, value in facts.items():
             if key == "valid_until":

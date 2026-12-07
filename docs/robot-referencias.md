@@ -1,6 +1,6 @@
 # Referências das fontes imobiliárias
 
-Catálogo de regras observado nos documentos locais em 04/12/2026. Nomes e códigos
+Catálogo de regras atualizado em 06/12/2026. Nomes e códigos
 são internos. A origem não comprova construtora, localização ou disponibilidade.
 O catálogo completo por arquivo é gerado em `references` no relatório de extração
 ou replay, com ID Drive, nome original, nome canônico, variante, parser e contagens.
@@ -10,18 +10,18 @@ Os IDs de pasta oficiais continuam em `apps/robot/sources.py`, sem duplicar cada
 | --- | --- | --- |
 | BASE-01 | `BASE-01:<projeto>:comercial` / Alliance | Último preço após situação é total; não confundir parcelas. Terrenos usam área total. Cidades fora da cobertura ficam bloqueadas. |
 | BASE-02 | `BASE-02:<projeto>:comercial` / MGA | Tabelas com torres, células mescladas e venda/locação. Elevare usa área total por regra aprovada; Mondo/Mondo 2 têm contexto confirmado. Ausência de preço não prova venda. |
-| 01 | `01:arc-space:comercial` / ARC Space | Responsável Lavie/Space não confirmado. PDF de 24,7 MB bloqueado pelo limite de 15 MB. Obter versão menor ou projetar leitura limitada; layout ainda não homologado. |
+| 01 | `01:arc-space:comercial` / ARC Space | PDF de 24,7 MB extraído em 14 páginas; 220 candidatos com leitor específico. Plantas possuem preços ocultos: somente a tabela alinhada fornece valores. Responsável direto, censo e situação comercial seguem pendentes. |
 | 02 | `02:<projeto>:comercial` / Hyde Park, Marall Park, Ocean Art Park, Park Arbory, Park H2orizon, Park Sonatto, Reef Park, Sand Park | Preço total por cabeçalho. Hyde tem `HYDE 09`; Ocean Art distingue loja. Sonatto mantém preço original/promocional e exige conferência. Não usar entrada/chaves como preço. |
-| 03 | `03:urban-prime:comercial` / Urban Prime | Linhas nativas separam 13 unidades que a grade PDF mescla. Primeiro valor anterior a SINAL é total. Tipo, cidade, bairro e disponibilidade precisam de evidência. |
+| 03 | `03:urban-prime:comercial` / Urban Prime | 13/13 mapeados. Primeiro valor anterior a SINAL é total. Cidade/bairro e tipo/quartos complementados pelo book e plantas compatíveis. Logradouro, natureza da área e disponibilidade seguem pendentes. |
 | 04 | `04:<projeto>:<variante>` / catálogo Pirâmide | Rotas distintas para cada layout, descritas abaixo. Não herdar construtora da pasta. |
-| 05 | `05:moss:comercial` / MOSS, origem Icon | Fallback com revisão obrigatória. Validar natureza da área, tipologia, preço e vínculo com pastas de flats antes de homologar. |
+| 05 | `05:moss:comercial` / MOSS, origem Icon | 22/22 ofertas conferidas: 21 disponíveis publicados e uma reservada excluída. Book fornece localização; mídia e resposta pública verificadas. Versão concluída, sob monitoramento. |
 | 06 | `06:<projeto>:<variante>` / compartilhado | Raveo por coordenadas; Eloy financiado por torre; Elevare com parser MGA; avulsos por item. Mapas Get e mapa Eloy geral ainda precisam de leitores próprios. |
 | 07 | `07:<projeto>:comercial` / TF | TF Breezy 3 Ruas; TF Connect Residence; TF Essenza Residence; TF Ville Design Residence; TF Jardins 3 Ruas; TF Vivant 2 Residence; Casa no Valentina; Flat Quartz; Residencial Dokimos; Terreno Beach Plaza. |
 | 08 | `08:<projeto>:comercial` / Brascon avulsos | Cada imóvel individual; salas 601 e 603 separadas somente pela identificação explícita. Condomínio não é preço de venda. Não completar cidade/bairro por suposição. |
 | 09 | `09:elevare:comercial` / Elevare | Mesmo empreendimento nas fontes MGA/06/09, mas ofertas e versões preservadas. Comparação de preços aponta conflito; não atualiza anúncio automaticamente. |
 | 10 | `10:<projeto>:<variante>` / Bauten Parque, Ceety Miramar, Farol 137, Flow One, Origami, Tekoá | Preço inteiro ou com centavos; travessões decorativos não são sinal negativo. Vagas rotativas permanecem textuais na evidência. Rodapés não são unidades. Tekoá separa casas/apartamentos e torre A/B. |
 | 11 | mídia complementar / Externas finais | Sem tabela e sem criação de imóvel. Exige vínculo manual ao empreendimento/unidade. Não inferir fachada pelo nome genérico. |
-| 12 | `12:<projeto>:comercial` / avulsos Holanda | Garagem não vira terreno; tipo não suportado fica pendente. Lote/quadra identificam terrenos; descrições e preço precisam de revisão individual. Sem procura de imagens nessa fonte. |
+| 12 | `12:<projeto>:comercial` / avulsos Holanda | 8/8 ofertas conferidas, incluindo dois terrenos somente por permuta. Garagem não vira terreno; tipo não suportado fica pendente. Permutas sem preço/cadastro não recebem valores ou unidades inventadas. Sem procura de imagens nessa fonte. |
 | 13 | `13:gold-hotel-tambau:comercial` / Gold Hotel Tambaú | Coluna Valor Total após financiamento; situação Vendido preservada sem preço. Área Privativa explícita. Validade até 30/11/2026 expirada em 04/12. |
 | 14 | `14:gold-hotel-bessa:comercial` / Gold Hotel Bessa | Referência distinta de Tambaú; categorias L/LP/SJ preservadas. Situação vazia não prova disponibilidade. Área Privativa Total exige conferir natureza; entrega textual e validade preservadas. |
 
@@ -33,7 +33,7 @@ Os IDs de pasta oficiais continuam em `apps/robot/sources.py`, sem duplicar cada
 | `04:terreno-praia-bela:comercial` | Nome explícito no arquivo e ficha. Lote 17, quadra 12; área 1.050 m² e preço na ficha. “Chácara de Pitimbu” fica no endereço original, sem inventar cidade. |
 | `04:sandro-barros:comercial` | Unidade e valor na grade própria; área genérica exige conferir natureza. |
 | `04:mondo:comercial` | Colunas separadas de venda e locação das salas; cria candidatos de finalidades distintas sem somar os valores. |
-| `04:mirai:comercial` | Fallback pendente de homologação; blocos A/B e situações Alugado/Vendido precisam ser preservados e auditados. |
+| `04:mirai:comercial` | Leitor específico de blocos A/B/C/D; 24 imóveis em 29 ofertas/ocorrências, incluindo venda e aluguel separados para cinco unidades. Colunas Valor m2 não são preço total. Vendidos/alugados mantêm preço ausente; disponibilidade dos demais, vigência e natureza da área exigem conferência. |
 | `04:arian:comercial` | Cabeçalho UNIDAD/E e áreas interna/acessória/total. Preserva códigos como `003A`; não descarta zeros. |
 | `04:new-wave:comercial` | Descrição e vaga por unidade; área total explícita. Valores de sinal e financiamento não substituem total. |
 | `04:piramide-intermares:venda` | Ficha do apartamento 203, oferta de venda. Endereço e identidade da unidade preservados. |
@@ -52,9 +52,7 @@ Os IDs de pasta oficiais continuam em `apps/robot/sources.py`, sem duplicar cada
 - `06:eloy-residence:comercial`: mapa geral com preços abreviados ainda pendente.
 - `06:get-for-you:comercial`, `06:get-a-way:comercial`,
   `06:get-running:comercial`, `06:get-summer:comercial`,
-  `06:get-like:torres-a-b`, `06:get-like:lojas`: mapas e páginas OCR requerem
-  alinhamento específico de unidade, torre, preço e legenda. Zero candidatos não
-  significa zero estoque; manter os documentos como pendência de layout.
+  `06:get-like:torres-a-b`, `06:get-like:lojas`: leitores de células/faixas agora retornam candidatos. Get For You cruza páginas com contagem de colunas compatível; Eloy preserva torre. Fragmentos, escala de preços e legenda seguem pendentes, sem certificar cobertura integral.
 - `06:elevare:comercial`: preservar todas as versões junto às fontes BASE-02 e 09.
 - `06:avulsos-construtora-tropical:comercial`: catálogo comercial; a empresa no nome
   não se torna construtora de cada item. Edifício, unidade, tipo, situação e preço
@@ -92,3 +90,17 @@ Para quantidade/ordem e preservação de galerias manuais, consulte
 [`robot-galerias.md`](robot-galerias.md). O fluxo multifuente continua sem agendar
 galeria automaticamente; não promover um vínculo de referência a vínculo de imagem
 sem evidência de empreendimento e unidade.
+
+
+## Evolução conferida em 06/12/2026
+
+- `05:moss:comercial`: censo 22/22; 21 disponíveis publicados em produção, uma reservada excluída. Localização vem do book MOSS. Galerias de seis imagens comuns do próprio projeto foram revisadas por URL e SHA256, com backup antes dos ajustes. Referência concluída para a versão auditada, em monitoramento; mudança no documento reabre a conferência.
+- `03:urban-prime:comercial`: censo 13/13. Complemento `Urban Prime - Book de Vendas.pdf`, ID `1hMigMzGpNrs01YT7uLPg7aEDAI65T3ai`, SHA256 `e7de5149710861d598bcce1211727765862fe73c00db5231e05d8e58d48ecb19`, conferido visualmente. Página 4: Jardim Oceania, João Pessoa. Plantas: final 01, pavimentos 1–8, 22,32 m² (p.17); final 07, pavimentos 1–7, 25,66 m² (p.20); final 08, pavimentos 1–7, 19,57 m² (p.21); finais 09/10, pavimentos 1–7, 16,32/16,74 m² (p.22). Só a combinação exata unidade/área autoriza tipo flat e um quarto; a planta não prova área privativa nem disponibilidade.
+- Página 23 do book Urban: Urbana Construções e Empreendimentos é indicada como empreendedora e ligada ao grupo Construtora Monteiro. Isso não comprova a construtora direta das unidades. Sem logradouro documentado, o endereço segue pendente.
+- `08` e `12`: censos 5/5 e 8/8; pendências de campos, garagem e permutas continuam. As demais fontes comerciais ainda precisam de censo independente para medir cobertura; a fonte 11 contém somente mídia.
+
+A matriz atualizada de todas as fontes, suas quantidades e próxima pendência fica em [notes.md](../notes.md). Trechos anteriores descrevem a arquitetura e limitações por layout; esta seção substitui o estado de publicação anterior a 06/12/2026.
+
+As sete referências compartilhadas antes sem candidatos passaram a retornar 1.078 candidatos no total. Isso não atesta estoque disponível: inclui vendidos e registros com campos/identidade pendentes. Quantidades e estado de todas as fontes estão em [notes.md](../notes.md).
+
+Na revisão espacial/OCR posterior, Running passou de 135 para 160 candidatos, Get Like torres de 171 para 337 e Eloy geral de 318 para 324. As seis células térreas Eloy adicionais mantêm áreas compostas/truncadas como evidência, sem inventar soma ou natureza. O replay complementa 193 registros Eloy por identidade e área exatas usando as tabelas de financiamento da mesma torre; mantém preços e condições das referências separados. `table_reading` aponta páginas que precisam de revisão de OCR/sobreposição. Nenhuma dessas métricas certifica disponibilidade ou cobertura integral da fonte.

@@ -171,7 +171,7 @@ class AllianceTableParser(DeveloperTableParser):
 
 
 class BrasconAvulsoParser(DeveloperTableParser):
-    version = "brascon-avulsos-1.0"
+    version = "brascon-avulsos-1.1"
 
     def parse(self, pages, context):
         results = []
@@ -207,7 +207,12 @@ class BrasconAvulsoParser(DeveloperTableParser):
                               "cidade": city, "bairro": district, "uf": "PB", "endereco": address,
                               "origem_comercial": context.get("origem_comercial") or "Brascon",
                               "construtora": context.get("construtora", "")}
-                    if area: fields["area_privativa"] = area
+                    if area:
+                        area_kind = normalize(area_match.group(0), metadata=True)
+                        if 'privativa' in area_kind:
+                            fields['area_privativa'] = area
+                        elif 'total' in area_kind:
+                            fields['area_total'] = area
                     if delivery:
                         month = months.get(normalize(delivery.group(1)))
                         if month: fields["previsao_entrega"] = f"{delivery.group(2)}-{month:02d}"

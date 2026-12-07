@@ -47,7 +47,7 @@ PROFILES = (
     profile(1, "Tabelas MGA", "mga",
         rule("tabela;tabelas", "tabela;tabela de vendas;tabela avulsos"),
         rule("fachada", "fachada;fachada diurna;fachada noite"),
-        rule("areas comuns", "academia;piscina;wellness;gourmet;cinema;coworking"),
+        rule("areas comuns", "academia;piscina;wellness;gourmet;cinema;coworking;ac rooftop;ac cobertura;ac lounge;ac restaurante;ac lavanderia;ac playground;ac pet place;ac brinquedoteca;bicicletario;recepcao"),
         rule("", "apartamento;sala;suite master;cozinha;decorado"), exclude="material de divulgacao;instagram"),
     profile(2, "ARC Space / Lavie / Space Inc.", "lavie;space",
         rule("materiais prioritarios/tabela", "tabela"), rule("", "fachada"),
@@ -128,6 +128,14 @@ def upgrade_profile(config):
     from .profiles import IMAGE_MIMES, ORGANIZATIONAL, TABLE_MIMES
 
     config.setdefault("rules_version", "2.0.0")
+    if config.get('code') == 'BASE-02':
+        leisure = config.get('categories', {}).get('lazer', {})
+        legacy = ['academia', 'piscina', 'wellness', 'gourmet', 'cinema', 'coworking']
+        if leisure.get('keywords') == legacy:
+            # Upgrade only the exact historical default, retaining custom rules.
+            leisure['keywords'] = [*legacy, 'ac rooftop', 'ac cobertura', 'ac lounge', 'ac restaurante',
+                                   'ac lavanderia', 'ac playground', 'ac pet place', 'ac brinquedoteca',
+                                   'bicicletario', 'recepcao']
     config.setdefault("organizational_names", list(ORGANIZATIONAL))
     config.setdefault("thresholds", {"category": 80, "project": 80, "developer": 80})
     config.setdefault("company_roles", {key: "incorporadora" if key == "space" else "construtora" for key in config.get("related_companies", [])})

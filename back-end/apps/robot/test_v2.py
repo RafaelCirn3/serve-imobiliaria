@@ -134,6 +134,14 @@ class ContextRegressionTests(SimpleTestCase):
         self.assertEqual(files[0]["classification"]["categoria"], "fachada")
         self.assertIn("CATEGORY_FOLDER_MATCH", files[0]["classification"]["regras"])
 
+    def test_mga_common_area_prefixes_do_not_make_private_penthouses_leisure(self):
+        for name in ('AC_COBERTURA 01_SOHO_V03.png', 'AC_ROOFTOP 01_LUMINI_V02.png', 'AC_LOUNGE_LUMINI_V03.png'):
+            _, _, files = synthetic(1, 'MGA/Lumini/Imagens', name, 'image/png')
+            self.assertEqual(files[0]['classification']['categoria'], 'lazer')
+            self.assertFalse(files[0]['classification']['elegivel_anuncio'])
+        _, _, files = synthetic(1, 'MGA/Lumini/Imagens', 'APTO_COBERTURA_PRIVATIVA.png', 'image/png')
+        self.assertNotEqual(files[0]['classification']['categoria'], 'lazer')
+
     def test_arc_video_room_is_image_not_video_asset(self):
         for name in ("SALA DE VÍDEO.jpg", "SALA DE PODCAST.jpg", "SALA DE REUNIÃO.jpg", "LOUNGE COZINHA.jpg", "BUSINESS CLUB_LIVING.jpg"):
             _, _, files = synthetic(2, "ARC/IMAGENS/Imagens e Vídeo", name)

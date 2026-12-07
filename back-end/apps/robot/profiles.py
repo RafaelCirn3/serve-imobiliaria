@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "2.0.1"
 TABLE_MIMES = ("application/pdf", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                "application/vnd.ms-excel", "text/csv", "application/csv", "application/vnd.google-apps.spreadsheet")
 IMAGE_MIMES = ("image/jpeg", "image/png", "image/webp", "image/heif", "image/heic", "image/tiff",

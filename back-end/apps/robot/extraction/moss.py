@@ -27,9 +27,10 @@ class MossTableParser(DeveloperTableParser):
                                "area": None, "total_area": None, "price": None, "rooms": None, "suites": None}
                     records.append(current)
                 if current:
-                    current["lines"].append({"page": page.number, "row": row, "text": line})
+                    relevant = bool(identity)
                     area = re.search(r"Área privativa\s+([\d.,]+)m[²2]\s+Área total\s+([\d.,]+)m[²2]\s+R\$\s*([\d.]+,\d{2})", line, re.I)
                     if area:
+                        relevant = True
                         # DWV explicitly uses a dot decimal separator in area cells.
                         try:
                             current["area"] = str(Decimal(area.group(1).replace(",", ".")).quantize(Decimal("0.01")))
@@ -39,9 +40,13 @@ class MossTableParser(DeveloperTableParser):
                         current["price"] = decimal_br(area.group(3))
                     if re.fullmatch(r"Disponível|Reservado|Vendido|Indisponível", line, re.I):
                         current["status"] = line
+                        relevant = True
                     rooms = re.search(r"(\d+)\s*Dormit[óo]rios?\s*sendo\s*(\d+)\s*Su[íi]tes?", line, re.I)
                     if rooms:
                         current["rooms"], current["suites"] = map(int, rooms.groups())
+                        relevant = True
+                    if relevant:
+                        current["lines"].append({"page": page.number, "row": row, "text": line})
         results = []
         for record in records:
             fields = {**context, "empreendimento": "MOSS", "unidade": record["unit"], "tipo": "flat",
