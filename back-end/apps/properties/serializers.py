@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from decimal import Decimal
 
-from .models import Property, PropertyImage
+from .models import Property, PropertyImage, PublicationContent
 from apps.locations.normalization import canonical_city, normalized
 from .publications import PublicationGroups
 from .privacy import commercial_aliases, public_text
@@ -19,6 +19,25 @@ class PropertyImageSerializer(serializers.ModelSerializer):
         model = PropertyImage
         fields = ["id", "imagem", "legenda", "ordem", "imagem_capa", "criado_em", "categoria", "vistoria_pendente"]
         read_only_fields = ["id", "criado_em", "categoria", "vistoria_pendente"]
+
+
+class PublicationContentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PublicationContent
+        exclude = ('id',)
+        read_only_fields = ('grupo_publicacao', 'atualizado_em')
+
+    def validate(self, attrs):
+        from copy import copy
+        from django.core.exceptions import ValidationError
+        candidate = copy(self.instance) if self.instance else PublicationContent()
+        for field, value in attrs.items():
+            setattr(candidate, field, value)
+        try:
+            candidate.clean()
+        except ValidationError as error:
+            raise serializers.ValidationError(error.messages)
+        return attrs
 
 
 class PublicUnitSerializer(serializers.ModelSerializer):
@@ -60,7 +79,7 @@ class PublicPropertySerializer(serializers.ModelSerializer):
         # Commercial source and developer are internal metadata, including
         # when an editor has copied their names into public text.
         aliases = commercial_aliases(policy.for_property(instance))
-        for field in ("titulo", "empreendimento", "descricao", "titulo_seo", "descricao_seo", "medidas", "torre", "endereco", "logradouro", "complemento"):
+        for field in ("titulo", "empreendimento", "descricao", "descricao_empreendimento", "titulo_seo", "descricao_seo", "medidas", "torre", "endereco", "logradouro", "complemento"):
             if field in data:
                 data[field] = public_text(data[field], aliases)
         if not data.get("titulo"):

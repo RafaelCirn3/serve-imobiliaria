@@ -1,4 +1,5 @@
 import { PhotoComponent } from '@shared/components/photo.component';
+import { ProjectContentEditorComponent } from './project-content-editor.component';
 import { ControlHintComponent } from '@shared/components/control-hint.component';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -19,7 +20,7 @@ import { MapProperty } from '@core/models/api.models';
 @Component({
   selector: 'app-property-form',
   standalone: true,
-  imports: [PhotoComponent, ControlHintComponent, RouterLink, ReactiveFormsModule, ImageUploaderComponent, AddressEditorComponent, PropertyMapComponent],
+  imports: [ProjectContentEditorComponent, PhotoComponent, ControlHintComponent, RouterLink, ReactiveFormsModule, ImageUploaderComponent, AddressEditorComponent, PropertyMapComponent],
   template: `
     <div class="admin-page">
       <div class="admin-header">
@@ -129,6 +130,7 @@ import { MapProperty } from '@core/models/api.models';
         <div class="step-actions"><button class="btn btn-secondary" type="button" [disabled]="tab === 'basic'" (click)="moveStep(-1)">← Etapa anterior</button><button class="btn btn-secondary" type="button" [disabled]="tab === 'seo'" (click)="moveStep(1)">Próxima etapa →</button></div>
         </fieldset>
       </form>
+      @if (propertyId) { <app-project-content-editor [propertyId]="propertyId" /> }
       <aside class="card property-preview" aria-label="Resumo do imóvel">
         <div class="preview-heading"><strong>Apresentação do imóvel</strong><span class="admin-badge" [attr.data-status]="form.controls.status.value">{{ form.controls.status.value === 'publicado' ? 'Publicado' : 'Rascunho / gestão' }}</span></div>
         <div class="preview-cover card-media"><app-photo [src]="previewCover" [alt]="form.controls.titulo.value || 'Prévia do imóvel'" [eager]="true" /></div>

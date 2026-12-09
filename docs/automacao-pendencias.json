@@ -1,0 +1,1048 @@
+{
+  "data_local": "2026-12-07",
+  "motor": "2.0.3",
+  "inventario_original_conferido_em": "2026-12-07T02:30:58.985047+00:00",
+  "classificacao_reprocessada_em": "2026-12-07T23:17:31.249627+00:00",
+  "estoque_consultado_em": "2026-12-07T18:34:22.003675+00:00",
+  "classificacao": {
+    "engine": "2.0.3",
+    "classified_at": "2026-12-07T23:17:31.249627+00:00",
+    "before": {
+      "files": 5893,
+      "classified": 2303,
+      "pending_classification": 2516,
+      "excluded": 1074
+    },
+    "network_used": false,
+    "after": {
+      "files": 5893,
+      "classified": 2324,
+      "pending_classification": 2487,
+      "excluded": 1082
+    },
+    "inherited_by_checksum": 84
+  },
+  "filas": {
+    "arquivos_por_etapa": {
+      "visual-review": 1589,
+      "visual-classification": 2274,
+      "technical-complement": 575,
+      "document-review": 52,
+      "excluded": 507,
+      "link-unit-or-typology": 500,
+      "convert-and-review": 276,
+      "identify-project": 32,
+      "commercial-document": 85,
+      "reviewed-source-content": 3
+    },
+    "ocorrencias_em_tarefas": 4726,
+    "tarefas_por_conteudo_e_escopo": 4214,
+    "ocorrencias_duplicadas_agrupadas": 512
+  },
+  "publicacao": {
+    "ofertas_analisadas": 4267,
+    "publicados": 279,
+    "rascunhos": 16,
+    "etapas_dos_rascunhos": {
+      "reconcile-project-reference": 8,
+      "verify-commercial-source": 5,
+      "confirm-source-identity": 3
+    },
+    "estados_de_todos_os_candidatos": {
+      "complete-property-evidence": 34,
+      "reconcile-project-reference": 8,
+      "verify-commercial-source": 3188,
+      "confirm-source-identity": 3,
+      "not-available-in-source": 542
+    },
+    "execution_allowed": false,
+    "scope": "Historical administrative/planning snapshot from previous iteration; not refreshed in this classification audit."
+  },
+  "fontes": [
+    {
+      "fonte": "BASE-01",
+      "antes": {
+        "arquivos": 1230,
+        "com_categoria": 281,
+        "sem_categoria_pendente": 776,
+        "excluidos": 173
+      },
+      "depois": {
+        "arquivos": 1230,
+        "com_categoria": 294,
+        "sem_categoria_pendente": 760,
+        "excluidos": 176
+      }
+    },
+    {
+      "fonte": "BASE-02",
+      "antes": {
+        "arquivos": 588,
+        "com_categoria": 319,
+        "sem_categoria_pendente": 132,
+        "excluidos": 137
+      },
+      "depois": {
+        "arquivos": 588,
+        "com_categoria": 325,
+        "sem_categoria_pendente": 126,
+        "excluidos": 137
+      }
+    },
+    {
+      "fonte": "01",
+      "antes": {
+        "arquivos": 99,
+        "com_categoria": 45,
+        "sem_categoria_pendente": 26,
+        "excluidos": 28
+      },
+      "depois": {
+        "arquivos": 99,
+        "com_categoria": 45,
+        "sem_categoria_pendente": 26,
+        "excluidos": 28
+      }
+    },
+    {
+      "fonte": "02",
+      "antes": {
+        "arquivos": 817,
+        "com_categoria": 565,
+        "sem_categoria_pendente": 132,
+        "excluidos": 120
+      },
+      "depois": {
+        "arquivos": 817,
+        "com_categoria": 565,
+        "sem_categoria_pendente": 132,
+        "excluidos": 120
+      }
+    },
+    {
+      "fonte": "03",
+      "antes": {
+        "arquivos": 25,
+        "com_categoria": 12,
+        "sem_categoria_pendente": 8,
+        "excluidos": 5
+      },
+      "depois": {
+        "arquivos": 25,
+        "com_categoria": 12,
+        "sem_categoria_pendente": 8,
+        "excluidos": 5
+      }
+    },
+    {
+      "fonte": "04",
+      "antes": {
+        "arquivos": 112,
+        "com_categoria": 30,
+        "sem_categoria_pendente": 76,
+        "excluidos": 6
+      },
+      "depois": {
+        "arquivos": 112,
+        "com_categoria": 30,
+        "sem_categoria_pendente": 76,
+        "excluidos": 6
+      }
+    },
+    {
+      "fonte": "05",
+      "antes": {
+        "arquivos": 63,
+        "com_categoria": 39,
+        "sem_categoria_pendente": 15,
+        "excluidos": 9
+      },
+      "depois": {
+        "arquivos": 63,
+        "com_categoria": 39,
+        "sem_categoria_pendente": 15,
+        "excluidos": 9
+      }
+    },
+    {
+      "fonte": "06",
+      "antes": {
+        "arquivos": 1699,
+        "com_categoria": 440,
+        "sem_categoria_pendente": 1034,
+        "excluidos": 225
+      },
+      "depois": {
+        "arquivos": 1699,
+        "com_categoria": 441,
+        "sem_categoria_pendente": 1032,
+        "excluidos": 226
+      }
+    },
+    {
+      "fonte": "07",
+      "antes": {
+        "arquivos": 154,
+        "com_categoria": 93,
+        "sem_categoria_pendente": 31,
+        "excluidos": 30
+      },
+      "depois": {
+        "arquivos": 154,
+        "com_categoria": 93,
+        "sem_categoria_pendente": 31,
+        "excluidos": 30
+      }
+    },
+    {
+      "fonte": "08",
+      "antes": {
+        "arquivos": 87,
+        "com_categoria": 19,
+        "sem_categoria_pendente": 66,
+        "excluidos": 2
+      },
+      "depois": {
+        "arquivos": 87,
+        "com_categoria": 19,
+        "sem_categoria_pendente": 66,
+        "excluidos": 2
+      }
+    },
+    {
+      "fonte": "09",
+      "antes": {
+        "arquivos": 55,
+        "com_categoria": 29,
+        "sem_categoria_pendente": 13,
+        "excluidos": 13
+      },
+      "depois": {
+        "arquivos": 55,
+        "com_categoria": 30,
+        "sem_categoria_pendente": 12,
+        "excluidos": 13
+      }
+    },
+    {
+      "fonte": "10",
+      "antes": {
+        "arquivos": 697,
+        "com_categoria": 276,
+        "sem_categoria_pendente": 154,
+        "excluidos": 267
+      },
+      "depois": {
+        "arquivos": 697,
+        "com_categoria": 276,
+        "sem_categoria_pendente": 150,
+        "excluidos": 271
+      }
+    },
+    {
+      "fonte": "11",
+      "antes": {
+        "arquivos": 20,
+        "com_categoria": 20,
+        "sem_categoria_pendente": 0,
+        "excluidos": 0
+      },
+      "depois": {
+        "arquivos": 20,
+        "com_categoria": 20,
+        "sem_categoria_pendente": 0,
+        "excluidos": 0
+      }
+    },
+    {
+      "fonte": "12",
+      "antes": {
+        "arquivos": 47,
+        "com_categoria": 1,
+        "sem_categoria_pendente": 0,
+        "excluidos": 46
+      },
+      "depois": {
+        "arquivos": 47,
+        "com_categoria": 1,
+        "sem_categoria_pendente": 0,
+        "excluidos": 46
+      }
+    },
+    {
+      "fonte": "13",
+      "antes": {
+        "arquivos": 79,
+        "com_categoria": 75,
+        "sem_categoria_pendente": 0,
+        "excluidos": 4
+      },
+      "depois": {
+        "arquivos": 79,
+        "com_categoria": 75,
+        "sem_categoria_pendente": 0,
+        "excluidos": 4
+      }
+    },
+    {
+      "fonte": "14",
+      "antes": {
+        "arquivos": 121,
+        "com_categoria": 59,
+        "sem_categoria_pendente": 53,
+        "excluidos": 9
+      },
+      "depois": {
+        "arquivos": 121,
+        "com_categoria": 59,
+        "sem_categoria_pendente": 53,
+        "excluidos": 9
+      }
+    }
+  ],
+  "rascunhos": [
+    {
+      "kind": "existing-draft",
+      "id": 267,
+      "project": "SETAI Sandro Barros",
+      "unit": "22",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "22",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 268,
+      "project": "SETAI Sandro Barros",
+      "unit": "23",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "23",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 269,
+      "project": "SETAI Sandro Barros",
+      "unit": "363",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "363",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 270,
+      "project": "SETAI Sandro Barros",
+      "unit": "366",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "366",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 271,
+      "project": "SETAI Sandro Barros",
+      "unit": "367",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "367",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 272,
+      "project": "SETAI Sandro Barros",
+      "unit": "461",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "461",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 273,
+      "project": "SETAI Sandro Barros",
+      "unit": "544",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "544",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 274,
+      "project": "SETAI Sandro Barros",
+      "unit": "553",
+      "stage": "reconcile-project-reference",
+      "priority": 3,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [
+        {
+          "source": "04",
+          "file_id": "1OuEDeciuLh6aBWXMeqoJlprjlhWysRhB",
+          "reference": "04:sandro-barros:comercial",
+          "content_sha256": "75f82a5692d6a82803f83c0ec443573aac93c18b6551a51ac4b5eda4b94196e2",
+          "source_project": "Sandro Barros",
+          "source_unit": "553",
+          "source_issues": [
+            "CAMPO_PENDENTE:cidade",
+            "CAMPO_PENDENTE:tipo",
+            "DISPONIBILIDADE_PENDENTE",
+            "LAYOUT_REQUER_HOMOLOGACAO",
+            "NATUREZA_AREA_PENDENTE"
+          ],
+          "decision": "manual-reference-review-only",
+          "evidence": [
+            "exact-unit",
+            "exact-tower",
+            "exact-price",
+            "matching-area-value",
+            "project-title-contained"
+          ],
+          "differences": [
+            "empreendimento",
+            "tipo",
+            "cidade"
+          ]
+        }
+      ],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 128,
+      "project": "Alteza Condo Resort (Bananeiras PB)",
+      "unit": "Quadra K - lote 190",
+      "stage": "verify-commercial-source",
+      "priority": 4,
+      "issues": [
+        "CAPA_INVALIDA",
+        "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO",
+        "DISPONIBILIDADE_NAO_CONFIRMADA",
+        "NATUREZA_E_VALOR_DA_AREA_NAO_CONFIRMADOS",
+        "QUANTIDADE_DE_FOTOS"
+      ],
+      "issue_families": [
+        "area",
+        "commercial",
+        "media"
+      ],
+      "source_assessments": [
+        {
+          "source": "BASE-02",
+          "file_id": "1w1IIf67RT4BPwVKNSAcz2jiFloAnQgTC",
+          "reference": "BASE-02:nao-identificado:comercial",
+          "issues": [
+            "CAPA_INVALIDA",
+            "DISPONIBILIDADE_NAO_CONFIRMADA",
+            "NATUREZA_E_VALOR_DA_AREA_NAO_CONFIRMADOS",
+            "QUANTIDADE_DE_FOTOS",
+            "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO"
+          ]
+        }
+      ],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 127,
+      "project": "Edifício Brisas do Atlântico",
+      "unit": "2302",
+      "stage": "verify-commercial-source",
+      "priority": 4,
+      "issues": [
+        "CAPA_INVALIDA",
+        "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO",
+        "DISPONIBILIDADE_NAO_CONFIRMADA",
+        "NATUREZA_E_VALOR_DA_AREA_NAO_CONFIRMADOS",
+        "QUANTIDADE_DE_FOTOS",
+        "VISTORIA_DE_IMAGEM_PENDENTE"
+      ],
+      "issue_families": [
+        "area",
+        "commercial",
+        "media"
+      ],
+      "source_assessments": [
+        {
+          "source": "BASE-02",
+          "file_id": "1w1IIf67RT4BPwVKNSAcz2jiFloAnQgTC",
+          "reference": "BASE-02:nao-identificado:comercial",
+          "issues": [
+            "CAPA_INVALIDA",
+            "DISPONIBILIDADE_NAO_CONFIRMADA",
+            "NATUREZA_E_VALOR_DA_AREA_NAO_CONFIRMADOS",
+            "QUANTIDADE_DE_FOTOS",
+            "VISTORIA_DE_IMAGEM_PENDENTE",
+            "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO"
+          ]
+        }
+      ],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 232,
+      "project": "Mondo",
+      "unit": "128",
+      "stage": "verify-commercial-source",
+      "priority": 4,
+      "issues": [
+        "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO",
+        "DADO_DIVERGENTE:area_total",
+        "DADO_DIVERGENTE:bairro",
+        "DADO_DIVERGENTE:cidade",
+        "DISPONIBILIDADE_NAO_CONFIRMADA",
+        "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:bairro",
+        "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:cidade",
+        "PENDENCIA_DA_TABELA:DISPONIBILIDADE_PENDENTE",
+        "PENDENCIA_DA_TABELA:LAYOUT_REQUER_HOMOLOGACAO",
+        "VISTORIA_DE_IMAGEM_PENDENTE"
+      ],
+      "issue_families": [
+        "area",
+        "commercial",
+        "location",
+        "media"
+      ],
+      "source_assessments": [
+        {
+          "source": "04",
+          "file_id": "1BKnAU8SPqCbq5oN5YzddwnRGZPtgAiAA",
+          "reference": "04:mondo:comercial",
+          "issues": [
+            "DADO_DIVERGENTE:area_total",
+            "DADO_DIVERGENTE:bairro",
+            "DADO_DIVERGENTE:cidade",
+            "DISPONIBILIDADE_NAO_CONFIRMADA",
+            "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:bairro",
+            "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:cidade",
+            "PENDENCIA_DA_TABELA:DISPONIBILIDADE_PENDENTE",
+            "PENDENCIA_DA_TABELA:LAYOUT_REQUER_HOMOLOGACAO",
+            "VISTORIA_DE_IMAGEM_PENDENTE",
+            "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO"
+          ]
+        }
+      ],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 247,
+      "project": "Mondo",
+      "unit": "340",
+      "stage": "verify-commercial-source",
+      "priority": 4,
+      "issues": [
+        "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO",
+        "DADO_DIVERGENTE:area_total",
+        "DADO_DIVERGENTE:bairro",
+        "DADO_DIVERGENTE:cidade",
+        "DISPONIBILIDADE_NAO_CONFIRMADA",
+        "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:bairro",
+        "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:cidade",
+        "PENDENCIA_DA_TABELA:DISPONIBILIDADE_PENDENTE",
+        "PENDENCIA_DA_TABELA:LAYOUT_REQUER_HOMOLOGACAO",
+        "VISTORIA_DE_IMAGEM_PENDENTE"
+      ],
+      "issue_families": [
+        "area",
+        "commercial",
+        "location",
+        "media"
+      ],
+      "source_assessments": [
+        {
+          "source": "04",
+          "file_id": "1BKnAU8SPqCbq5oN5YzddwnRGZPtgAiAA",
+          "reference": "04:mondo:comercial",
+          "issues": [
+            "DADO_DIVERGENTE:area_total",
+            "DADO_DIVERGENTE:bairro",
+            "DADO_DIVERGENTE:cidade",
+            "DISPONIBILIDADE_NAO_CONFIRMADA",
+            "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:bairro",
+            "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:cidade",
+            "PENDENCIA_DA_TABELA:DISPONIBILIDADE_PENDENTE",
+            "PENDENCIA_DA_TABELA:LAYOUT_REQUER_HOMOLOGACAO",
+            "VISTORIA_DE_IMAGEM_PENDENTE",
+            "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO"
+          ]
+        }
+      ],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 262,
+      "project": "Mondo",
+      "unit": "535",
+      "stage": "verify-commercial-source",
+      "priority": 4,
+      "issues": [
+        "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO",
+        "DADO_DIVERGENTE:area_total",
+        "DADO_DIVERGENTE:bairro",
+        "DADO_DIVERGENTE:cidade",
+        "DISPONIBILIDADE_NAO_CONFIRMADA",
+        "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:bairro",
+        "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:cidade",
+        "PENDENCIA_DA_TABELA:DISPONIBILIDADE_PENDENTE",
+        "PENDENCIA_DA_TABELA:LAYOUT_REQUER_HOMOLOGACAO",
+        "VISTORIA_DE_IMAGEM_PENDENTE"
+      ],
+      "issue_families": [
+        "area",
+        "commercial",
+        "location",
+        "media"
+      ],
+      "source_assessments": [
+        {
+          "source": "04",
+          "file_id": "1BKnAU8SPqCbq5oN5YzddwnRGZPtgAiAA",
+          "reference": "04:mondo:comercial",
+          "issues": [
+            "DADO_DIVERGENTE:area_total",
+            "DADO_DIVERGENTE:bairro",
+            "DADO_DIVERGENTE:cidade",
+            "DISPONIBILIDADE_NAO_CONFIRMADA",
+            "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:bairro",
+            "PENDENCIA_DA_TABELA:CAMPO_PENDENTE:cidade",
+            "PENDENCIA_DA_TABELA:DISPONIBILIDADE_PENDENTE",
+            "PENDENCIA_DA_TABELA:LAYOUT_REQUER_HOMOLOGACAO",
+            "VISTORIA_DE_IMAGEM_PENDENTE",
+            "CONTRATO_DA_FONTE_REQUER_HOMOLOGACAO"
+          ]
+        }
+      ],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 237,
+      "project": "Mondo",
+      "unit": "222",
+      "stage": "confirm-source-identity",
+      "priority": 5,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 251,
+      "project": "Mondo",
+      "unit": "418",
+      "stage": "confirm-source-identity",
+      "priority": 5,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    },
+    {
+      "kind": "existing-draft",
+      "id": 203,
+      "project": "Soho",
+      "unit": "401",
+      "stage": "confirm-source-identity",
+      "priority": 5,
+      "issues": [
+        "SEM_CORRESPONDENCIA_EXATA_NA_FONTE_ATUAL"
+      ],
+      "issue_families": [
+        "commercial"
+      ],
+      "source_assessments": [],
+      "suggested_references": [],
+      "next_checks": [
+        "CADASTRO_ADMINISTRATIVO_ATUAL_NAO_CONFERIDO",
+        "FONTE_ATUAL_NAO_CONFERIDA"
+      ],
+      "publication_approved": false
+    }
+  ],
+  "testes_aprovados": 191,
+  "limites": [
+    "Reclassificação local do inventário existente, sem nova varredura completa do Drive.",
+    "Categoria reconhecida não equivale a vistoria visual, vínculo ao imóvel ou disponibilidade.",
+    "Correspondências sugeridas não alteram nomes, áreas, preços nem aprovam publicação.",
+    "Nenhuma alteração de imóvel/publicação foi executada nesta rodada."
+  ],
+  "historico_motor_2_0_2": {
+    "classificacao": {
+      "engine": "2.0.2",
+      "classified_at": "2026-12-07T18:32:29.185427+00:00",
+      "before": {
+        "files": 5893,
+        "classified": 1746,
+        "pending_classification": 3075,
+        "excluded": 1072
+      },
+      "network_used": false,
+      "after": {
+        "files": 5893,
+        "classified": 2303,
+        "pending_classification": 2516,
+        "excluded": 1074
+      },
+      "inherited_by_checksum": 84
+    },
+    "filas": {
+      "arquivos_por_etapa": {
+        "visual-review": 1573,
+        "visual-classification": 2297,
+        "technical-complement": 567,
+        "document-review": 52,
+        "excluded": 507,
+        "link-unit-or-typology": 500,
+        "convert-and-review": 277,
+        "identify-project": 32,
+        "commercial-document": 85,
+        "reviewed-source-content": 3
+      },
+      "ocorrencias_em_tarefas": 4734,
+      "tarefas_por_conteudo_e_escopo": 4222,
+      "ocorrencias_duplicadas_agrupadas": 512
+    }
+  },
+  "tests_passed": 200
+}

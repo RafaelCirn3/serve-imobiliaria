@@ -22,7 +22,7 @@ from .sources import DEFAULT_SOURCES
 from .project_context import canonical_project
 
 CATEGORY_ORDER = ("fachada", "lazer", "internos")
-CAPS = {"fachada": 2, "lazer": 4, "internos": 3}
+CAPS = {"fachada": 2, "lazer": 8, "internos": 3}
 MAX_IMAGE_BYTES = 64 * 1024 * 1024
 
 
@@ -142,12 +142,12 @@ def build_plan(assets, seed, peer_sequences=()):
         rng.shuffle(pools[category])
     capacity = {category: min(CAPS[category], len(pools[category])) for category in CATEGORY_ORDER}
     available = sum(capacity.values())
-    target = min(6, available)
+    target = min(10, available)
     quotas = {"fachada": min(capacity["fachada"], target), "lazer": 0, "internos": 0}
     while sum(quotas.values()) < target:
         choices = [category for category in ("lazer", "internos") if quotas[category] < capacity[category]]
-        quotas[rng.choice(choices)] += 1
-    return {"version": "gallery-2.1", "target": target, "quotas": quotas, "pools": pools}
+        quotas[choices[0]] += 1
+    return {"version": "gallery-2.2", "target": target, "quotas": quotas, "pools": pools}
 
 
 def peer_sequences(property):
@@ -244,7 +244,7 @@ def attach_images(unit_id, downloader=None, progress=None):
         if property.construtora:
             list(Property.objects.filter(construtora=property.construtora).order_by("pk").select_for_update().values_list("pk", flat=True))
         selection = PropertyImageSelection.objects.select_for_update().get(pk=selection.pk)
-        if not selection.plan or selection.plan.get("target", 0) < 6 or selection.plan.get("version") not in ("gallery-2.0", "gallery-2.1"):
+        if not selection.plan or selection.plan.get("target", 0) < 6 or selection.plan.get("version") not in ("gallery-2.0", "gallery-2.1", "gallery-2.2"):
             selection.plan = build_plan(assets, selection.seed, peer_sequences(property))
             selection.save(update_fields=["plan", "updated_at"])
     lookup = {asset.pk: asset for asset in assets}

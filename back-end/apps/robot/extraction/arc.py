@@ -13,17 +13,36 @@ from .other_sources import unit_result
 
 
 class ArcSpaceParser(DeveloperTableParser):
-    version = "arc-space-1.0"
+    version = "arc-space-1.1"
 
     def parse(self, pages, context):
         records = {}
         for page in pages:
+            floor = re.search(r'\bpavimento\s+(\d{1,2})\b', label(page.text))
             for row, word in enumerate(page.words, 1):
                 key = label(word['text'])
                 direct = re.fullmatch(r'(sala|modulo)\s*(\d{3,4})', key)
                 kind, number, evidence = '', '', [word]
                 if direct:
                     kind, number = direct.groups()
+                elif (re.fullmatch(r'[a-z0-9]+', key) and
+                      re.sub(r'\d', '', key) == 'modulo' and
+                      re.fullmatch(r'\d{3,4}', re.sub(r'\D', '', key))):
+                    # Native overlapping layers can interleave an identifier
+                    # and its label (MOD5U02LO). Never decode price glyphs.
+                    kind, number = 'modulo', re.sub(r'\D', '', key)
+                elif floor and re.fullmatch(r'\d{4}', key) and key[:-2] == floor[1]:
+                    height = max(1, word['bottom']-word['top'])
+                    center = (word['x0']+word['x1'])/2
+                    areas = [w for w in page.words
+                             if re.fullmatch(r'\d{1,3}[.,]\d{1,2}\s*m[2²]', w['text'].strip(), re.I)
+                             and 0 <= w['top']-word['bottom'] <= height*2
+                             and abs((w['x0']+w['x1'])/2-center) <= height*2]
+                    if len(areas) == 1:
+                        # A floor-plan identity, not a price-table row. The
+                        # adjacent area proves the anchor, not its legal nature.
+                        kind, number = 'sala', key
+                        evidence.append(areas[0])
                 elif key in ('sala', 'modulo', 'modul'):
                     height = max(1, word['bottom']-word['top'])
                     center = (word['x0']+word['x1'])/2

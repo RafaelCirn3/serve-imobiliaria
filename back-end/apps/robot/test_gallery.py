@@ -35,7 +35,7 @@ class GalleryPlanTests(SimpleTestCase):
         for seed in range(30):
             plan = build_plan(assets, seed)
             self.assertEqual(plan, build_plan(assets, seed))
-            self.assertEqual(plan["target"], 6)
+            self.assertEqual(plan["target"], 10)
             self.assertEqual(plan["quotas"]["fachada"], 2)
             self.assertTrue(all(plan["quotas"][category] <= cap for category, cap in CAPS.items()))
             signatures.add(tuple(plan["pools"]["lazer"][:4]))
@@ -110,7 +110,7 @@ class GalleryAttachmentTests(TestCase):
         first = attach_images(self.unit.pk, self.image)
         photos = list(self.property.imagens.all())
         self.assertGreaterEqual(len(photos), 6)
-        self.assertLessEqual(len(photos), 9)
+        self.assertLessEqual(len(photos), 10)
         self.assertEqual([p.categoria for p in photos[:2]], ["fachada", "fachada"])
         self.assertEqual([p.ordem for p in photos], list(range(len(photos))))
         self.assertTrue(photos[0].imagem_capa)

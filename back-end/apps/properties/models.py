@@ -147,6 +147,43 @@ class Property(models.Model):
         return slug
 
 
+class PublicationContent(models.Model):
+    """Reviewed project content, independent of a representative unit."""
+    grupo_publicacao = models.CharField(max_length=64, unique=True)
+    descricao = models.TextField(blank=True)
+    descricao_aprovada = models.BooleanField(default=False)
+    descricao_fonte = models.JSONField(default=dict, blank=True)
+    unidades_disponiveis = models.PositiveIntegerField(null=True, blank=True)
+    estoque_fonte_sha256 = models.CharField(max_length=64, blank=True)
+    estoque_conferido_em = models.DateTimeField(null=True, blank=True)
+    estoque_valido_ate = models.DateTimeField(null=True, blank=True)
+    estoque_aprovado = models.BooleanField(default=False)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        import re
+        if not isinstance(self.descricao_fonte, dict):
+            raise ValidationError('A fonte da descrição deve ser um objeto com arquivo, hash e páginas.')
+        pages = self.descricao_fonte.get('paginas', [])
+        if self.descricao_aprovada and (not self.descricao.strip() or not self.descricao_fonte.get('arquivo_id')
+                or not re.fullmatch(r'[a-f0-9]{64}', str(self.descricao_fonte.get('sha256', '')))
+                or not isinstance(pages, list) or not pages
+                or any(type(p) is not int or p < 1 for p in pages)):
+            raise ValidationError('Descrição aprovada exige texto, arquivo, SHA256 e páginas da fonte.')
+        if self.estoque_aprovado and (self.unidades_disponiveis is None
+                or not re.fullmatch(r'[a-f0-9]{64}', self.estoque_fonte_sha256)
+                or not self.estoque_conferido_em or not self.estoque_valido_ate
+                or self.estoque_valido_ate <= self.estoque_conferido_em):
+            raise ValidationError('Estoque aprovado exige quantidade, SHA256 e período válido de conferência.')
+
+    def confirmed_stock(self):
+        now = timezone.now()
+        return (self.estoque_aprovado and self.unidades_disponiveis is not None
+                and len(self.estoque_fonte_sha256) == 64 and self.estoque_conferido_em is not None
+                and self.estoque_valido_ate is not None
+                and self.estoque_conferido_em <= now < self.estoque_valido_ate)
+
+
 class PropertyImage(models.Model):
     imovel = models.ForeignKey(Property, related_name="imagens", on_delete=models.CASCADE)
     imagem = models.ImageField(upload_to="imoveis/")

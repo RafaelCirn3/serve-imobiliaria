@@ -88,7 +88,7 @@ def inspect_pages(pages, filename, context, source_folder_id, content_sha256):
                      "avulso": "avulsos" in normalize(filename, metadata=True)}
     units = parser_class().parse(pages, parse_context)
     units = apply_catalog(units, reference)
-    if parser_class in (TFTableParser, BautenTableParser, HolandaHotelParser, UrbanPrimeParser, PiramideTableParser, SharedTableParser, MossTableParser):
+    if parser_class in (TFTableParser, BautenTableParser, HolandaHotelParser, UrbanPrimeParser, PiramideTableParser, SharedTableParser, MossTableParser, DRXTableParser):
         # Unrelated card catalogs must not inherit the address of a different item.
         if not (reference["source_code"] == "04" and reference["canonical_name"] in ("", "Terreno Praia Bela", "Pirâmide Intermares")) and "avulsos" not in normalize(reference["canonical_name"], metadata=True):
             units = complement_units(units, pages)

@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix='serve-regression-') as scratch:
                 self.end_headers()
                 try:
                     self.wfile.write(body)
-                except (BrokenPipeError, ConnectionResetError):
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                     pass  # Browser navigation can cancel an in-flight request.
 
         def do_GET(self):
@@ -75,7 +75,9 @@ with tempfile.TemporaryDirectory(prefix='serve-regression-') as scratch:
         def log_message(self, *_): pass
 
     with open(Path(scratch) / 'api.log', 'w') as log:
-        api = subprocess.Popen([sys.executable, '-m', 'gunicorn', 'config.wsgi:application', '--bind', f'127.0.0.1:{api_port}', '--workers', '1', '--threads', '2'],
+        api_command = ([sys.executable, 'manage.py', 'runserver', f'127.0.0.1:{api_port}', '--noreload', '--insecure'] if os.name == 'nt'
+                       else [sys.executable, '-m', 'gunicorn', 'config.wsgi:application', '--bind', f'127.0.0.1:{api_port}', '--workers', '1', '--threads', '2'])
+        api = subprocess.Popen(api_command,
                                cwd=root / 'back-end', env=env, stdout=log, stderr=log)
         server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(assets)))
         thread = threading.Thread(target=server.serve_forever, daemon=True)

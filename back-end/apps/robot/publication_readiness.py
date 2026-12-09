@@ -14,7 +14,7 @@ from .profiles import normalize
 
 DECIMAL_FIELDS = ("valor", "area_privativa", "area_total")
 TEXT_FIELDS = ("empreendimento", "unidade", "torre", "tipo", "finalidade", "cidade", "bairro")
-CAPS = {"fachada": 2, "lazer": 4, "internos": 3}
+CAPS = {"fachada": 2, "lazer": 8, "internos": 3}
 LEGACY_CAPTIONS = {"Fachada": "fachada", "Área de lazer": "lazer", "Ambientes internos": "internos"}
 
 
@@ -97,7 +97,7 @@ def evaluate(unit, remote, *, source_verified=False, media_review=None, current_
         if warning != "VIGENCIA_NAO_CONFIRMADA":
             issues.append(f"PENDENCIA_DA_TABELA:{warning}")
     photos = sorted(remote.get("imagens", []), key=lambda photo: (photo.get("ordem", 0), photo.get("id", 0)))
-    if not 6 <= len(photos) <= 9:
+    if not 6 <= len(photos) <= 10:
         issues.append("QUANTIDADE_DE_FOTOS")
     categories = []
     for photo in photos:

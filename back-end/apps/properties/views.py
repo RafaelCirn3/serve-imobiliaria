@@ -25,6 +25,18 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ["titulo", "descricao", "bairro", "cidade", "logradouro"]
     ordering_fields = ["valor", "publicado_em", "destaque"]
 
+    @action(detail=False, methods=['get'], url_path='resumo-publico')
+    def public_summary(self, request):
+        from .models import PublicationContent
+        publications = self.filter_queryset(self.get_queryset())
+        units = super().filter_queryset(self.get_queryset())
+        keys = list(publications.exclude(grupo_publicacao='').values_list('grupo_publicacao', flat=True))
+        profiles = [p for p in PublicationContent.objects.filter(grupo_publicacao__in=keys) if p.confirmed_stock()]
+        return Response({'anuncios': publications.count(), 'empreendimentos': len(keys),
+            'unidades_catalogadas': units.count(),
+            'unidades_disponiveis_confirmadas': sum(p.unidades_disponiveis for p in profiles) if profiles else None,
+            'empreendimentos_com_estoque_conferido': len(profiles)})
+
     def get_queryset(self):
         return Property.objects.prefetch_related("imagens").filter(status=Property.Status.PUBLICADO)
 
@@ -134,6 +146,61 @@ class AdminPropertyViewSet(viewsets.ModelViewSet):
     filterset_class = PropertyFilter
     search_fields = ["titulo", "descricao", "bairro", "cidade"]
     ordering_fields = ["valor", "publicado_em", "destaque", "criado_em"]
+
+    @action(detail=True, methods=['get', 'patch'], url_path='conteudo-empreendimento')
+    def project_content(self, request, pk=None):
+        from .models import PublicationContent
+        from .serializers import PublicationContentSerializer
+        property = self.get_object()
+        if not property.grupo_publicacao:
+            return Response({'detail': 'Ative e salve o agrupamento por empreendimento primeiro.'}, status=400)
+        content = PublicationContent.objects.filter(grupo_publicacao=property.grupo_publicacao).first()
+        content = content or PublicationContent(grupo_publicacao=property.grupo_publicacao)
+        if request.method == 'PATCH':
+            payload = request.data.copy()
+            if any(k in payload for k in ('descricao', 'descricao_fonte')) and 'descricao_aprovada' not in payload:
+                payload['descricao_aprovada'] = False
+            if any(k in payload for k in ('unidades_disponiveis', 'estoque_fonte_sha256', 'estoque_conferido_em', 'estoque_valido_ate')) and 'estoque_aprovado' not in payload:
+                payload['estoque_aprovado'] = False
+            serializer = PublicationContentSerializer(content, data=payload, partial=True)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+        return Response(PublicationContentSerializer(content).data)
+
+    @action(detail=True, methods=['post'], url_path='extrair-book', parser_classes=[MultiPartParser, FormParser])
+    def extract_book(self, request, pk=None):
+        import hashlib
+        from pathlib import Path
+        from apps.robot.extraction.document import DocumentExtractor, ExtractionError
+        property = self.get_object()
+        upload = request.FILES.get('book')
+        if not property.grupo_publicacao or not upload or upload.size > 32*1024*1024:
+            return Response({'detail': 'Informe um empreendimento agrupado e um PDF de até 32 MB.'}, status=400)
+        try:
+            selected = sorted({int(value.strip()) for value in request.data.get('paginas', '').split(',')})
+            if not selected or len(selected) > 5 or min(selected) < 1:
+                raise ValueError
+        except ValueError:
+            return Response({'detail': 'Informe até cinco páginas, separadas por vírgula.'}, status=400)
+        content = upload.read()
+        if not content.startswith(b'%PDF-'):
+            return Response({'detail': 'O arquivo precisa ser um PDF.'}, status=400)
+        try:
+            pages = DocumentExtractor().extract(content, upload.name, prefer_native=True)
+        except ExtractionError as error:
+            return Response({'detail': str(error)}, status=400)
+        chosen = [p for p in pages if p.number in selected]
+        if len(chosen) != len(selected) or not all(p.text.strip() for p in chosen):
+            return Response({'detail': 'Páginas inexistentes ou sem texto legível. Confira a seleção.'}, status=400)
+        digest = hashlib.sha256(content).hexdigest()
+        archive = Path(settings.BASE_DIR)/'reports'/'robot-books'
+        archive.mkdir(parents=True, exist_ok=True)
+        (archive/(digest+'.pdf')).write_bytes(content)
+        # Return a reviewable proposal. Uploading never approves or publishes text.
+        return Response({'descricao': '\n\n'.join(p.text.strip() for p in chosen),
+            'descricao_aprovada': False, 'descricao_fonte': {'arquivo_id': 'upload:'+digest,
+                'sha256': digest, 'paginas': selected, 'metodos': [p.method for p in chosen]}})
 
     @action(detail=False, methods=["get"], url_path="resumo")
     def summary(self, request):

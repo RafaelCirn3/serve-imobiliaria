@@ -20,15 +20,19 @@ import { propertyFeatures } from '@core/models/property-options';
       <div class="content">
         <p class="location">{{ property.bairro }} · {{ property.cidade }}</p>
         <h3><a [routerLink]="['/imoveis', property.slug]">{{ property.titulo }}</a></h3>
+        @if (property.agrupado) {
+          <p class="unit-count">@if (property.unidades_disponiveis != null) { {{property.unidades_disponiveis}} unidades com disponibilidade conferida } @else { {{property.quantidade_unidades}} unidades no catálogo }</p>
+        }
         <strong class="price">@if (numericPrice !== null) { @if (property.agrupado) { <span>A partir de: </span> }{{ numericPrice | currency:'BRL':'symbol':'1.2-2':'pt-BR' }} } @else { Valor sob consulta }</strong>
         <div class="features">
           @for (feature of features; track $index) { <span>{{ feature }}</span> }
         </div>
-        <a class="consult-link" [routerLink]="['/imoveis', property.slug]">Consultar imóvel</a>
+        <a class="consult-link" [routerLink]="['/imoveis', property.slug]">{{property.agrupado ? 'Conhecer empreendimento' : 'Ver imóvel'}} <span aria-hidden="true">↗</span></a>
       </div>
     </article>
   `,
   styles: [`
+    .unit-count { margin:0; color:#b6bdbb; font-size:.78rem; line-height:1.5; }
     :host {
       display: block;
       min-width: 0;

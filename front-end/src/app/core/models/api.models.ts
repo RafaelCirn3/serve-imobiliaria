@@ -20,6 +20,9 @@ export interface PropertyImage {
 }
 
 export interface Property {
+  descricao_empreendimento?: string;
+  unidades_disponiveis?: number | null;
+  estoque_conferido_em?: string | null;
   empreendimento?: string; construtora?: string; unidade?: string; andar?: string; torre?: string;
   tipologia?: string; area_informada?: string | number | null; agrupar_publicacao?: boolean;
   previsao_entrega?: string; situacao_obra?: string; registro_incorporacao?: string;

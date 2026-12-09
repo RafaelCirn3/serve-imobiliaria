@@ -1,6 +1,7 @@
 // Run against an isolated local database. This script creates test properties and leads.
 import assert from 'node:assert/strict';
 import { customizationFlow } from './customization-flow.mjs';
+import { projectPresentationFlow } from './project-presentation-flow.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 const base = process.env.E2E_BASE_URL || 'http://127.0.0.1:4200';
@@ -38,6 +39,13 @@ for (const [name, engine, options] of [
   const search=await page.locator('.search-section').boundingBox();
   assert(search && before.y+before.height<=search.y);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.equal(await page.locator('.category-shortcuts a').count(),5);
+  await page.locator('.category-shortcuts a').first().click();
+  await page.waitForURL('**/imoveis?tipo=apartamento');
+  await page.goto(base);
+  await page.locator('.catalog-summary').waitFor();
+  await page.locator('app-footer').waitFor();
+  if(process.env.E2E_SCREENSHOTS) { mkdirSync(process.env.E2E_SCREENSHOTS,{recursive:true});await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-home.png`,fullPage:true}); }
   await page.waitForFunction(()=>document.querySelector('app-header .brand-logo')?.naturalWidth>0);
   await cta.click();
   await page.locator('dialog[open]').waitFor();
@@ -114,9 +122,10 @@ for (const [name, engine, options] of [
   const property = await propertyResponse.json();
   assert.equal(property.tipo,'lancamento'); assert.equal(property.vagas_rotativas,true);
   await page.goto(base+'/imoveis');
+  await page.getByRole('button',{name:/\+ Filtros/}).click();
   await field('tipo').selectOption('lancamento'); await field('vagas_rotativas').selectOption('true');
   await field('valor_min').fill('200000'); await field('valor_max').fill('300000');
-  await page.getByRole('button',{name:'Aplicar',exact:true}).click();
+  await page.locator('app-filter-sidebar button[type=submit]').click();
   await page.getByText(property.titulo,{exact:true}).first().waitFor();
   await page.getByText('2 vaga(s) rotativa(s)',{exact:true}).first().waitFor();
   // An old HTTP media URL must be upgraded to this site's media path in the UI.
@@ -124,6 +133,7 @@ for (const [name, engine, options] of [
   await page.goto(`${base}/imoveis/${property.slug}`);
   await page.waitForFunction(() => document.querySelector('.main-image img')?.naturalWidth > 0);
   assert((await page.locator('.main-image img').getAttribute('src')).startsWith('/media/'));
+  if(process.env.E2E_SCREENSHOTS) await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-detail.png`,fullPage:true});
   // Missing files get an explicit placeholder instead of a broken image / empty gallery.
   await page.route('**/media/**', route=>route.fulfill({status:404,body:'missing'}));
   await page.reload();await page.getByRole('img',{name:'Foto indisponível',exact:true}).first().waitFor();
@@ -154,9 +164,14 @@ for (const [name, engine, options] of [
       if(process.env.E2E_SCREENSHOTS) await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-dashboard.png`,fullPage:true});
     }
   }
+  await projectPresentationFlow(page,context,base,fixture,name);
   await customizationFlow(page,context,base,photo,name);
   assert.deepEqual(errors, []);
   results.push({ browser: name, status: 'PASS', checks: ['CTA before/after scroll and stacking', 'public offer with cumulative photos', 'contact links', 'admin navigation', 'validation preserves data/photos', 'create and publish', 'cover JSON update', 'draft reload', 'token refresh then validation', 'real image decoding with DEBUG=False and Gunicorn', 'photo visible in list and edit summary', 'legacy HTTP media URL normalized', 'missing photo placeholder','all admin sections open without horizontal overflow'] });
+ } catch(error) {
+  if(process.env.E2E_SCREENSHOTS) await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-failure.png`,fullPage:true});
+  console.error(name,'page errors:',errors);
+  throw error;
  } finally { await browser.close(); }
 }
 console.log(JSON.stringify(results, null, 2));

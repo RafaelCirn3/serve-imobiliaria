@@ -1,6 +1,22 @@
 # Andamento do motor imobiliário
 
-Atualizado em **07/12/2026**. Prioridade atual: ampliar publicações pelos cadastros mais próximos do padrão aprovado. **33 imóveis publicados nesta rodada: seis Soho e 27 Lumini. Total atual: 279 publicados e 16 rascunhos.** [Comprovante em JSON](docs/publicacoes-2026-12-07.json). O inventário completo de 06/12 permanece como referência; as tabelas MGA usadas nesta rodada foram novamente conferidas no Drive.
+## Conferências e classificação — 07/12/2026
+
+Etapa atual: concluir censos por fonte e tratar categorias com evidência explícita. **DRX: 122/122 ofertas mapeadas em 8/8 tabelas**, censo visual por SHA256; aprovação comercial e mídia seguem separadas. Escopo total: **12/85 tabelas com censo (14,1%)**, 73 ainda a conferir. DRX `drx-1.2` também passou a aproveitar endereços explícitos: 84 campos em 28 candidatos, sem modificar valores ou áreas.
+
+Motor **2.0.3**: 2.324 arquivos categorizados, 1.082 excluídos da galeria e 2.487 pendentes. Nesta revisão, 29 pendências resolvidas. Três vistorias anteriores foram preservadas por SHA256/projeto/categoria compatíveis. Os 4.277 candidatos mantiveram preço, áreas e identidade na comparação de todos os 85 documentos. **200 testes aprovados**. [Conferências](docs/conferencias-2026-12-07.json) e [classificação atual](docs/automacao-pendencias.md).
+
+## Evolução de múltiplas fontes — 07/12/2026
+
+DRX `drx-1.1`: **66 campos completados em 29 candidatos** (28 quartos, 10 suítes, 28 vagas), sem presumir quartos de studios ou vagas rotativas. Novo comando `diagnosticar-fontes` quantifica pendências por fonte e empreendimento, preservando ID, versão e evidência. Indisponíveis ficam fora da complementação; MOSS concluída segue em monitoramento. As 85 tabelas foram reprocessadas sem falhas; total permanece em **4.277 candidatos**. [Quadro completo de construtoras/fontes e prioridades](docs/pendencias-construtoras.md).
+
+## Captura — 07/12/2026
+
+Etapa atual: ampliar a identificação com evidências por unidade. O leitor ARC `arc-space-1.1` recuperou **10 candidatos**: 502 e 648 em rótulos sobrepostos; 1801, 1802, 1807, 1808 e 1812–1815 em plantas com pavimento explícito e área adjacente. ARC passou de **220 para 230**; total de **4.267 para 4.277 candidatos**. As 85 tabelas foram reprocessadas sem falhas. Preços ocultos continuam descartados; os novos candidatos aguardam disponibilidade, preço e demais requisitos de publicação. Cobertura integral da fonte ainda não certificada.
+
+Relatório ativo: `back-end/reports/fontes/progresso-atual.json`; evidência desta revisão: `back-end/reports/fontes/captura-arc-2026-12-07.json`. Validação: **194 testes aprovados**. Produção permanece no último estado conferido: 279 publicados e 16 rascunhos; nenhuma publicação executada nesta revisão de captura.
+
+Atualizado em **07/12/2026**. Etapa atual: automação da classificação e identificação dos bloqueios de publicação. Inventário reclassificado: **2.516 arquivos ainda sem categoria**, ante 3.075 no snapshot original; 512 ocorrências duplicadas agrupadas. Estoque administrativo confirmado em **279 publicados e 16 rascunhos**. [Relatório de automação](docs/automacao-pendencias.md) e [dados JSON](docs/automacao-pendencias.json). As 33 publicações da rodada anterior permanecem preservadas.
 
 ## Histórico de publicação MOSS — 06/12/2026
 
@@ -20,7 +36,7 @@ As contagens abaixo são candidatos, incluindo vendidos, ofertas diferentes e po
 | --- | ---: | --- |
 | BASE-01 / Alliance | 503 | 18 tabelas atuais de dezembro extraídas; 19 tabelas anteriores preservadas como histórico. Conferir estoque, cobertura por unidade e censo. |
 | BASE-02 / MGA | 299 | Fluxo existente preservado; atualizar disponibilidade e reconciliar versões. Mondo não consta na tabela atual: não publicar usando evidência antiga. |
-| 01 / ARC Space | 220 | PDF de 24,7 MB extraído em 14 páginas. Leitor específico separa âncoras de salas/módulos e tabela por coordenadas, descartando preços ocultos da planta. Censo, OCR e disponibilidade pendentes. |
+| 01 / ARC Space | 230 | PDF de 24,7 MB extraído em 14 páginas. Leitor específico separa âncoras de salas/módulos e tabela por coordenadas, descartando preços ocultos da planta. Censo, OCR e disponibilidade pendentes. |
 | 02 / DRX | 122 | Oito tabelas lidas; homologar promoções, preços e disponibilidade. |
 | 03 / Urban Prime | 13 | **13/13 mapeados**. Book complementa cidade/bairro e plantas por unidade + metragem. Faltam logradouro, natureza da área, disponibilidade e imagens. |
 | 04 / Pirâmide | 224 | Dez tabelas com candidatos. Mirai distingue 29 ofertas de 24 imóveis, incluindo venda/aluguel e inativos; conferir demais layouts e condições. |
@@ -35,7 +51,7 @@ As contagens abaixo são candidatos, incluindo vendidos, ofertas diferentes e po
 | 13 / Hotel Tambaú | 177 | Parser específico; inclui vendidos e tabela vencida. Atualização comercial necessária. |
 | 14 / Hotel Bessa | 350 | Parser específico; situações vazias exigem confirmação, sem presumir disponibilidade. |
 
-Total ativo atual: **4.267 candidatos em 85 tabelas**, com versão conferida por checksum. A queda de 4.378 para 4.267 decorre da substituição das tabelas Alliance atuais, sem remoção de imóveis em produção. Há 170 grupos de possíveis duplicações entre fontes. As 81 tabelas ainda sem censo independente não permitem quantificar unidades que faltam encontrar.
+Total ativo atual: **4.277 candidatos em 85 tabelas**, com versão conferida por checksum. A queda de 4.378 para 4.267 decorre da substituição das tabelas Alliance atuais, sem remoção de imóveis em produção. Há 170 grupos de possíveis duplicações entre fontes. As 81 tabelas ainda sem censo independente não permitem quantificar unidades que faltam encontrar.
 
 ## Melhorias do motor
 
@@ -101,3 +117,11 @@ Pendências atuais: oito SETAI Sandro Barros, cinco Mondo, um Soho (401), um Bri
 Comando reutilizável: `publicar-mga-prioritarios`, descrito em [robot-mga-sincronizacao.md](docs/robot-mga-sincronizacao.md). O classificador 2.0.1 reconhece prefixos MGA de áreas comuns que antes eram ignorados, mantendo a vistoria visual separada. **176 testes aprovados**. Código local; as publicações foram aplicadas efetivamente pela API de produção.
 
 Evidências privadas em `back-end/reports/fontes/prioridade-mga-2026-12-07/`: `antes.json`, `revisao-original.json`, `novas-imagens.json`, `vistoria-remota.json`, `publicacao-soho.json`, `publicacao-lumini.json` e `verificacao-final.json`. O estoque administrativo final fica em `admin-final-2026-12-07.json`.
+
+## Classificação e fila de identificação — motor 2.0.2
+
+O replay sobre os 5.893 arquivos preservou o inventário original e ampliou categorias reconhecidas de 1.746 para 2.303. As pendências sem categoria caíram de 3.075 para 2.516; 84 classificações foram recuperadas por checksum e projeto, sem transferir aprovação visual. Foram agrupadas 512 ocorrências duplicadas em tarefas de tratamento, respeitando empreendimento, torre, unidade e contexto. Arquivos genéricos e contextos ambíguos continuam em revisão; nenhum arquivo foi apagado.
+
+`reclassificar-fontes` gera `inventario-classificado.json` e `fila-classificacao.json`. `planejar-publicacoes` gera `plano-publicacao.json`, pode consultar a API administrativa com `--consultar-api` e nunca publica. Os 16 rascunhos foram distribuídos em oito conciliações propostas de referência, cinco conferências comerciais e três confirmações de identidade/fonte. Propostas exigem coincidência de unidade, torre, preço e área e não alteram automaticamente o cadastro. Fonte, cadastro e imagens precisam de conferência atual antes de executar publicação.
+
+Resultados detalhados por fonte, limites e comandos: [automacao-pendencias.md](docs/automacao-pendencias.md) e [robot-extracao.md](docs/robot-extracao.md). **191 testes aprovados**; nenhuma alteração de imóvel/publicação nesta rodada.

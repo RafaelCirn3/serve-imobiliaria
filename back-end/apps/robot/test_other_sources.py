@@ -19,6 +19,30 @@ from .models import TableImport
 
 
 class SourceParserTests(SimpleTestCase):
+    def test_drx_document_location_completes_fields_without_changing_total_or_area(self):
+        from .extraction.service import inspect_pages
+        table = [['UNIDADE', 'ÁREA PRIVATIVA', 'TIPOLOGIA', 'VALOR TOTAL', 'SINAL'],
+                 ['101', '55,43 m²', 'Studio', 'R$ 1.212.072,78', 'R$ 242.414,56']]
+        page = ExtractedPage(1, 'texto', 'Endereço do Imóvel: Rua X, Jardim Oceania, João Pessoa - PB.', [], [table], 100, 100)
+        result = inspect_pages([page], 'Hyde.pdf', {'empreendimento': 'HYDE PARK'}, DEFAULT_SOURCES[3][1], 'a'*64)
+        fields = result['units'][0]['fields']
+        self.assertEqual((fields['cidade'], fields['bairro']), ('João Pessoa', 'Jardim Oceania'))
+        self.assertEqual((fields['valor'], fields['area_privativa']), ('1212072.78', '55.43'))
+        self.assertTrue(result['units'][0]['raw']['complementos_documento']['evidence'])
+
+    def test_drx_maps_explicit_rooms_and_parking_without_guessing_status(self):
+        table = [['UNIDADE', 'TIPOLOGIA', 'GARAGEM', 'SITUACAO', 'VALOR TOTAL'],
+                 ['101', '3 Qts / 2 Suites', '2', 'Consultar', 'R$ 500.000,00'],
+                 ['102', 'Studio', 'VGR', 'Vendido', 'R$ 510.000,00']]
+        units = DRXTableParser().parse([ExtractedPage(1, 'texto', '', [], [table], 100, 100)], {})
+        self.assertEqual((units[0].fields['quartos'], units[0].fields['suites'], units[0].fields['vagas']), (3, 2, 2))
+        self.assertIn('DISPONIBILIDADE_PENDENTE', units[0].warnings)
+        self.assertNotIn('UNIDADE_NAO_DISPONIVEL', units[0].warnings)
+        self.assertNotIn('vagas', units[1].fields)
+        self.assertNotIn('quartos', units[1].fields)
+        self.assertIn('VAGA_ROTATIVA_OU_NAO_NUMERICA', units[1].warnings)
+        self.assertIn('UNIDADE_NAO_DISPONIVEL', units[1].warnings)
+
     def test_preview_records_scan_failure_and_continues_to_empty_source(self):
         module = importlib.import_module("apps.robot.management.commands.extrair-fontes")
         with TemporaryDirectory() as directory, patch.object(module, "drive_service"), patch.object(

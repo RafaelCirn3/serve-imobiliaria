@@ -51,10 +51,11 @@ class PublicationGroups:
 
     def __init__(self, properties, context=None):
         self.context = context or {}
-        from .models import Property
+        from .models import Property, PublicationContent
 
         keys = {p.grupo_publicacao for p in properties if p.grupo_publicacao}
         self.members = defaultdict(list)
+        self.contents = {row.grupo_publicacao: row for row in PublicationContent.objects.filter(grupo_publicacao__in=keys)}
         if keys:
             for member in Property.objects.filter(grupo_publicacao__in=keys, status=Property.Status.PUBLICADO).prefetch_related("imagens").order_by("id"):
                 self.members[member.grupo_publicacao].append(member)
@@ -70,6 +71,11 @@ class PublicationGroups:
         data.update(agrupado=grouped, quantidade_unidades=len(members),
                     valor_exibicao=str(PublicationPolicy.starting_price(minimum) if grouped else minimum)
                     if minimum is not None else None)
+        content = self.contents.get(property.grupo_publicacao)
+        confirmed = bool(content and content.confirmed_stock())
+        data.update(unidades_disponiveis=content.unidades_disponiveis if confirmed else None,
+                    estoque_conferido_em=content.estoque_conferido_em.isoformat() if confirmed else None,
+                    descricao_empreendimento=content.descricao if content and content.descricao_aprovada else '')
         if not grouped:
             return data
         representative = members[0]
@@ -80,8 +86,29 @@ class PublicationGroups:
         if "imagens" in data:
             from .serializers import PropertyImageSerializer
             # Same gallery regardless of which matching unit the filter selected.
-            gallery_member = next((p for p in members if len(p.imagens.all()) >= 6), representative)
-            data["imagens"] = PropertyImageSerializer(list(gallery_member.imagens.all())[:6],
+            gallery_member = max(members, key=lambda p: len(p.imagens.all()))
+            photos = list(gallery_member.imagens.all())
+            # Keep one unit's coherent gallery; never mix private interiors across units.
+            priorities = {'fachada': 0, 'panoramica': 1, 'piscina': 2, 'lazer': 3}
+            def photo_priority(photo):
+                caption = normalized(photo.legenda)
+                rank = priorities.get(photo.categoria, 4)
+                if 'panoram' in caption or 'vista da praia' in caption or 'vista mar' in caption:
+                    rank = min(rank, 1)
+                elif 'piscina' in caption:
+                    rank = min(rank, 2)
+                return not photo.imagem_capa, rank, photo.ordem, photo.pk
+            photos.sort(key=photo_priority)
+            seen, names, gallery = set(), set(), []
+            for photo in photos:
+                identity = photo.conteudo_sha256
+                if photo.imagem.name in names or (identity and identity in seen):
+                    continue
+                if identity:
+                    seen.add(identity)
+                names.add(photo.imagem.name)
+                gallery.append(photo)
+            data["imagens"] = PropertyImageSerializer(gallery[:10],
                                                        many=True, context=self.context).data
         if "unidade" in data:
             data["unidade"] = ""
@@ -120,6 +147,6 @@ class PublicationGroups:
             parts.append(f"Vagas: {min(parking)} a {max(parking)}")
             if minimum is not None:
                 parts.append(f"A partir de R$ {minimum:,.2f}".translate(str.maketrans(",.", ".,")))
-            data["descricao"] = ". ".join(parts) + ". Consulte nossa equipe."
+            data["descricao"] = data['descricao_empreendimento'] or ". ".join(parts) + ". Consulte nossa equipe."
 
         return data

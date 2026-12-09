@@ -1,7 +1,7 @@
 import { SiteContentService } from '@core/services/site-content.service';
 import { SiteSectionDirective } from '@shared/components/site-section.directive';
 import { PhotoComponent } from '@shared/components/photo.component';
-import { CurrencyPipe, Location } from '@angular/common';
+import { CurrencyPipe, DatePipe, Location } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -20,7 +20,7 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
 @Component({
   selector: 'app-property-detail',
   standalone: true,
-  imports: [SiteSectionDirective, PhotoComponent, CurrencyPipe, ReactiveFormsModule, HeaderComponent, FooterComponent, LoadingComponent, PropertyCardComponent, PropertyMapComponent],
+  imports: [SiteSectionDirective, PhotoComponent, DatePipe, CurrencyPipe, ReactiveFormsModule, HeaderComponent, FooterComponent, LoadingComponent, PropertyCardComponent, PropertyMapComponent],
   template: `
     <div class="page-shell">
       <app-header />
@@ -42,7 +42,7 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
             </div>
             <div class="thumbs">
               @for (image of property.imagens; track image.id) {
-                <button type="button" [class.active]="mainImage === image.imagem" (click)="mainImage = image.imagem"><app-photo [src]="image.imagem" [alt]="image.legenda || property.titulo" /></button>
+                <button type="button" [attr.aria-label]="'Ver foto ' + ($index + 1)" [attr.aria-pressed]="mainImage === image.imagem" [class.active]="mainImage === image.imagem" (click)="mainImage = image.imagem"><app-photo [src]="image.imagem" [alt]="image.legenda || property.titulo" /></button>
               }
             </div>
           </section>
@@ -57,9 +57,18 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
                 @if (property.previsao_entrega) { <span>Entrega prevista: {{ property.previsao_entrega.slice(5) }}/{{ property.previsao_entrega.slice(0,4) }}</span> }
               </div>
               @if (property.agrupado) {
-                <p class="description">Conheça as tipologias do empreendimento e consulte nossa equipe para confirmar unidades, valores e condições comerciais.</p>
-                <a class="btn btn-primary" [href]="whatsappLink" target="_blank" rel="noopener noreferrer">Consultar disponibilidade pelo WhatsApp</a>
-              } @else { <p class="description">{{ property.descricao }}</p> }
+                <div class="stock-note">
+                  @if (property.unidades_disponiveis != null) {
+                    <strong>{{ property.unidades_disponiveis }} {{property.unidades_disponiveis === 1 ? 'unidade disponível' : 'unidades disponíveis'}}</strong>
+                    <span>Conferido em {{ property.estoque_conferido_em | date:'dd/MM/yyyy' }} · sujeito a atualização</span>
+                  } @else {
+                    <strong>{{ property.quantidade_unidades }} {{property.quantidade_unidades === 1 ? 'unidade no catálogo' : 'unidades no catálogo'}}</strong>
+                    <span>Consulte a disponibilidade e as condições atuais.</span>
+                  }
+                </div>
+              }
+              <h2 class="description-heading">{{ property.agrupado ? 'Sobre o empreendimento' : 'Sobre o imóvel' }}</h2>
+              <p class="description">{{ property.descricao_empreendimento || property.descricao }}</p>
               @if (property.latitude != null && property.longitude != null) {
                 <h2>Localização {{ property.localizacao_exata ? 'confirmada' : 'aproximada' }}</h2>
                 <app-property-map [properties]="[property]" />
@@ -70,10 +79,10 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
             <aside class="lead-card card" appSiteSection="detail.interest">
               <h2>{{site.text('detail','interest_title')}}</h2>
               <form [formGroup]="leadForm" (ngSubmit)="sendLead()">
-                <input formControlName="nome" placeholder="Nome">
-                <input formControlName="email" placeholder="Email">
-                <input formControlName="telefone" placeholder="Telefone">
-                <textarea formControlName="mensagem" placeholder="Mensagem"></textarea>
+                <label>Seu nome<input formControlName="nome" autocomplete="name" placeholder="Como podemos chamar você?"></label>
+                <label>Email<input formControlName="email" type="email" autocomplete="email" placeholder="voce@email.com"></label>
+                <label>Telefone<input formControlName="telefone" type="tel" autocomplete="tel" placeholder="DDD e número"></label>
+                <label>O que você procura?<textarea formControlName="mensagem" placeholder="Conte suas preferências"></textarea></label>
                 <button class="btn btn-primary" type="submit" [disabled]="leadForm.invalid">{{site.text('detail','interest_button')}}</button>
               </form>
               <a class="btn btn-secondary whatsapp" [href]="whatsappLink" target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp" title="Conversar pelo WhatsApp"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="currentColor"><path d="M16 .8A15.1 15.1 0 0 0 3.04 23.7L.9 31l7.5-2A15.2 15.2 0 1 0 16 .8Zm0 27.6a12.4 12.4 0 0 1-6.3-1.7l-.45-.27-4.45 1.17 1.2-4.34-.3-.47a12.45 12.45 0 1 1 10.3 5.61Zm6.82-9.27c-.37-.19-2.21-1.1-2.55-1.22-.34-.12-.59-.19-.83.19-.25.37-.96 1.22-1.18 1.46-.22.25-.43.28-.8.1-.37-.19-1.57-.58-2.99-1.85-1.1-.99-1.85-2.21-2.07-2.58-.22-.37-.02-.57.16-.75.17-.17.37-.43.56-.65.19-.22.25-.37.37-.62.12-.25.06-.46-.03-.65-.09-.19-.83-2.01-1.14-2.76-.3-.72-.6-.62-.83-.63h-.7c-.25 0-.65.09-.99.46-.34.37-1.3 1.27-1.3 3.1s1.33 3.6 1.51 3.84c.19.25 2.6 3.97 6.3 5.57.88.38 1.57.61 2.11.78.89.28 1.7.24 2.34.15.71-.11 2.21-.9 2.52-1.77.31-.87.31-1.61.22-1.77-.09-.15-.34-.25-.71-.43Z"/></svg></a>
@@ -95,6 +104,13 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
     </div>
   `,
   styles: [`
+    .stock-note { display:grid; gap:6px; padding:18px 0; margin:8px 0 24px; border-block:1px solid #ffffff24; }
+    .stock-note strong { font-size:1rem; font-weight:600; }
+    .stock-note span { color:#aeb7bc; font-size:.85rem; line-height:1.5; }
+    .description-heading { font-size:1.25rem; font-weight:500; }
+    .description { white-space:pre-line; max-width:70ch; }
+    form label { display:grid; gap:7px; font-size:.82rem; color:#d6d8d6; }
+    form input,form textarea { width:100%; min-width:0; }
     .detail[data-site-page] {
       position: relative;
       display: grid;
@@ -193,7 +209,7 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
 
     h1 {
       margin: 10px 0 14px;
-      font-size: clamp(2rem, 5vw, 4rem);
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
       line-height: 1.04;
     }
 
@@ -213,7 +229,7 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
 
     .features span {
       border: 1px solid #30363d;
-      border-radius: 999px;
+      border-radius: 3px;
       color: #b8b8b8;
       padding: 8px 12px;
     }

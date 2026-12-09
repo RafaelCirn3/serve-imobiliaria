@@ -1,5 +1,11 @@
 # Extração imobiliária por referência
 
+Conferência em 07/12/2026: motor 2.0.3 e DRX `drx-1.2`. Os oito censos DRX foram transcritos visualmente dos PDFs originais e vinculados ao SHA256 em `coverage.py`; mudança de bytes, página ausente, unidade faltante/excedente ou contagem de situação incompatível impede reaproveitar a conferência. Mapeamento não aprova preço, estoque atual ou publicação. A DRX agora recebe os mesmos complementos documentais conservadores das demais fontes: endereço explícito do imóvel, evidência por página e conflitos preservados. Três vistorias anteriores sobrevivem ao replay somente com identidade de conteúdo/projeto/categoria e escopo compatíveis. [Relatório atual de classificação e conferências](automacao-pendencias.md).
+
+Revisão DRX em 07/12/2026: `drx-1.1` encaminha quartos, suítes e garagem numérica explicitamente informados ao cadastro. Garagem rotativa e situação desconhecida permanecem pendentes. O novo comando `diagnosticar-fontes --input-report <relatório> --output <outro-arquivo>` produz contagens por fonte/referência, incluindo ID e SHA256 das evidências. Cada motivo conta uma vez por candidato; indisponíveis são excluídos da complementação e versões concluídas por comprovante ficam em monitoramento. Consulte [pendencias-construtoras.md](pendencias-construtoras.md).
+
+Revisão de captura em 07/12/2026: ARC `arc-space-1.1` reconhece identificadores intercalados no rótulo nativo e salas sem rótulo somente quando há pavimento explícito correspondente e uma única área adjacente por coordenadas. A área vizinha serve como evidência de identidade; não define área privativa/total. A planta não fornece preço nem disponibilidade. Cada captura preserva página, método e palavras originais em `raw.ancoras`. Esta revisão recuperou dez candidatos no documento atual e foi validada por 194 testes, incluindo rejeição de área ambígua e pavimento comum sem identificação comercial.
+
 Manual operacional atualizado em 06/12/2026. Este documento substitui os relatórios
 de entrega do MVP MGA e do motor Drive V2. O andamento atual fica em
 [`notes.md`](../notes.md); os detalhes de cada fonte ficam em
@@ -248,7 +254,7 @@ Esta rodada valida regras de captura e a amostra visual; os novos candidatos ain
 
 ## Atualização incremental e relatório do escopo atual
 
-Em 06/12/2026 foram inventariados 5.893 arquivos nas 16 fontes. A comparação com os checksums atuais apontou 18 tabelas Alliance novas, todas extraídas. O escopo ativo tem 85 tabelas lidas e 4.267 candidatos; 19 tabelas Alliance anteriores estão preservadas fora desse total. Consulte [relatorio-fontes.md](relatorio-fontes.md) ou [relatorio-fontes.json](relatorio-fontes.json).
+Em 06/12/2026 foram inventariados 5.893 arquivos nas 16 fontes. A comparação com os checksums atuais apontou 18 tabelas Alliance novas, todas extraídas. O escopo ativo tem 85 tabelas lidas e 4.277 candidatos; 19 tabelas Alliance anteriores estão preservadas fora desse total. Consulte [relatorio-fontes.md](relatorio-fontes.md) ou [relatorio-fontes.json](relatorio-fontes.json).
 
 Use arquivos de saída novos por rodada para preservar as evidências de entrada:
 
@@ -264,3 +270,51 @@ A atualização exige inventário completo e reutiliza somente arquivo com evid�
 `property_values.map_values` é compartilhado pela extração e por `property_payload`: encaminha valores numéricos finitos, áreas de natureza explícita, contagens e tipos comerciais aceitos. Não converte parcelas em preço nem soma áreas parciais. `VALOR_DESTINO_INVALIDO` e conflitos impedem importação automática. A edição permite banheiros documentados. O perfil Brascon 1.1 distingue área total de privativa. A verificação de fonte do publicador aceita os perfis 03, 05, 08 e 12 somente com censo independente e tabela única de versão confirmada; fontes com múltiplas versões seguem pendentes de política específica.
 
 Os totais distinguem inventário de arquivos, classificação de mídia, extração por tabela e cobertura por unidade. Zero tabelas a extrair não significa zero imóveis faltantes: 81 tabelas continuam sem censo independente. A auditoria atual encontrou zero novos elegíveis, 246 publicados e 49 rascunhos. As pendências de dados e imagens foram mantidas. Validação: 172 testes do robô aprovados.
+
+## Classificação e planejamento por causa — 07/12/2026
+
+O estoque posterior à publicação prioritária é de 279 publicados e 16 rascunhos.
+O motor 2.0.2 reclassifica metadados sem nova varredura nem escrita remota e gera
+filas por causa. O resultado e a comparação por fonte ficam em
+[automacao-pendencias.md](automacao-pendencias.md) e [JSON](automacao-pendencias.json).
+
+```powershell
+.venv/Scripts/python.exe back-end/manage.py reclassificar-fontes --inventory back-end/reports/fontes/inventario-atual.json --reviewed-sources back-end/reports/fontes/prioridade-mga-2026-12-07/novas-imagens.json --output back-end/reports/fontes/inventario-classificado.json --queue-output back-end/reports/fontes/fila-classificacao.json --settings=config.test_settings
+.venv/Scripts/python.exe back-end/manage.py planejar-publicacoes --inventory back-end/reports/fontes/inventario-classificado.json --extraction back-end/reports/fontes/progresso-atual.json --consultar-api --media-review back-end/reports/fontes/publicacao-moss/vistoria.json --media-review back-end/reports/fontes/prioridade-mga-2026-12-07/vistoria-remota.json --output back-end/reports/fontes/plano-publicacao.json --settings=config.test_settings
+```
+
+`--reviewed-sources` e `--media-review` são opcionais e repetíveis. Vistorias
+conflitantes de uma mesma imagem são rejeitadas. O planejador aceita também
+`--admin-snapshot caminho.json` no lugar de `--consultar-api`; o instante da
+consulta/snapshot fica no relatório. Nenhum desses comandos publica, importa ou
+altera cadastro. `execution_allowed=false` e `publication_approved=false` são
+invariantes dos planos; uma recomendação de conferir/publicar precisa passar
+pelo preflight operacional com fonte, dados e bytes atuais.
+
+`media_identification.py` reconhece ambientes comuns explícitos e referências
+de unidade/torre. Nomes genéricos exigem pasta específica sob áreas comuns;
+plantas PH_TIPO/PH_ROOFTOP e master plan ficam como complementos técnicos.
+Regras já ambíguas não são sobrescritas por um palpite. O fallback de ambientes
+comuns pode ser desativado por perfil com `common_room_hints=false` e respeita
+categorias desabilitadas. A regra MGA AC_COBERTURA identifica o índice da vista,
+sem confundi-lo com número de apartamento/cobertura privativa.
+
+`classification_workflow.py` reaproveita categoria por checksum, tamanho, MIME
+e projeto confirmados; não transfere a vistoria de imagem por nome parecido.
+Conflitos de categoria no mesmo conteúdo impedem herança. As filas preservam
+as origens e agrupam trabalho apenas dentro do mesmo contexto de projeto,
+torre e unidade. Imagens internas ou privadas continuam exigindo vínculo com
+a unidade/tipologia. Áreas comuns de uma torre não completam a galeria de outra.
+
+`publication_planning.py` distingue pendência comercial, dados do imóvel,
+identidade, descoberta de mídia, vistoria, cadastro e preflight. Ofertas de fontes
+distintas permanecem separadas, inclusive financiamento. A falta de marcação de
+indisponibilidade não vira disponibilidade nas fontes sem contrato homologado.
+Propostas de conciliação exigem unidade, torre, preço e área iguais, além do
+nome de referência contido no nome do cadastro; são sugestões de revisão e não
+aliases aplicados ao imóvel. A ausência de correspondência atual não é resolvida
+copiando valores de uma versão antiga.
+
+O replay do inventário original passou de 3.075 para 2.516 pendências sem categoria.
+O plano dos 16 rascunhos aponta oito conciliações de referência, cinco conferências
+comerciais e três confirmações de identidade/fonte. Validação: 191 testes aprovados.

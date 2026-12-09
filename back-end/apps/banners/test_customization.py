@@ -95,7 +95,11 @@ class CustomizationTests(APITestCase):
         data['config']['general']['logo']=response.data['url']
         saved=self.put(data);self.assertEqual(saved.status_code,200,saved.data)
         self.assertEqual(Banner.objects.count(),2)
-        self.assertEqual(self.client.get(response.data['url']).status_code,200)
+        image_response=self.client.get(response.data['url'])
+        try:
+            self.assertEqual(image_response.status_code,200)
+        finally:
+            image_response.close()
 
     def test_collection_removal_only_happens_on_explicit_save(self):
         data=self.document();data['banners']=[];self.assertTrue(Banner.objects.exists())

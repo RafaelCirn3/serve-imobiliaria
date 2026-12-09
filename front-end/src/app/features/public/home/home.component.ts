@@ -11,11 +11,12 @@ import { LoadingComponent } from '@shared/components/loading.component';
 import { PropertyCardComponent } from '@shared/components/property-card.component';
 import { SearchBarComponent } from '@shared/components/search-bar.component';
 import { SaleDialogService } from '@core/services/sale-dialog.service';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [SiteSectionDirective, HeaderComponent, FooterComponent, SearchBarComponent, PropertyCardComponent, LoadingComponent, EmptyStateComponent],
+  imports: [RouterLink, SiteSectionDirective, HeaderComponent, FooterComponent, SearchBarComponent, PropertyCardComponent, LoadingComponent, EmptyStateComponent],
   template: `
     <div class="page-shell" data-site-page="home">
       <app-header />
@@ -32,7 +33,8 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
             <p>{{ content.hero_subtitle }}</p>
           }
           @if (totalPublicProperties !== null) {
-            <p aria-live="polite">{{ totalPublicProperties }} {{ totalPublicProperties === 1 ? 'imóvel disponível' : 'imóveis disponíveis' }} no catálogo.</p>
+            <p class="catalog-summary" aria-live="polite">{{ totalPublicProperties }} anúncios · {{ totalCatalogUnits }} unidades no catálogo</p>
+            @if (confirmedUnits !== null) { <p class="stock-summary">{{ confirmedUnits }} unidades com disponibilidade conferida em {{ checkedProjects }} empreendimentos</p> }
           }
           <button appSiteSection="general.floating" class="owner-hero-cta" type="button" (click)="saleDialog.open()" aria-haspopup="dialog">{{site.text('general','floating_label')}}</button>
         </div>
@@ -50,6 +52,14 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
           <h2 id="search-section-title">{{site.text('home','search_title')}}</h2>
           <p>{{site.text('home','search_body')}}</p>
           <app-search-bar variant="hero" />
+          <nav class="category-shortcuts" aria-label="Buscar por tipo de imóvel">
+            @for (category of categories; track category.value) {
+              <a [routerLink]="['/imoveis']" [queryParams]="{tipo: category.value}">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path [attr.d]="category.icon" /></svg>
+                <span>{{ category.label }}</span><span class="shortcut-arrow" aria-hidden="true">↗</span>
+              </a>
+            }
+          </nav>
         </div>
       </section>
 
@@ -145,7 +155,7 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
               @for (region of regions; track region.id) {
                 <article class="region-card card">
                   <figure class="card-media"><img [src]="regionImage(region)" [alt]="region.nome"></figure>
-                  <div><h3>{{ region.nome }}</h3><p>{{ region.descricao || 'Região estratégica para morar ou investir em ' + region.cidade + '.' }}</p></div>
+                  <div><h3>{{ region.nome }}</h3><p>{{ region.descricao || 'Ver imóveis neste bairro' }}</p></div>
                 </article>
               }
             </div>
@@ -191,6 +201,20 @@ import { SaleDialogService } from '@core/services/sale-dialog.service';
     </div>
   `,
   styles: [`
+    .category-shortcuts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:28px; border-top:1px solid #ffffff24; border-bottom:1px solid #ffffff24; }
+    .category-shortcuts a { min-height:88px; display:flex; gap:12px; align-items:center; padding:18px 16px; border-right:1px solid #ffffff24; font-size:.9rem; }
+    .category-shortcuts a:last-child { border-right:0; }
+    .category-shortcuts svg { width:30px; height:30px; flex-shrink:0; color:#d2bc8c; }
+    .category-shortcuts a:hover { background:#ffffff08; }
+    .category-shortcuts a:focus-visible { outline:2px solid #d2bc8c; outline-offset:-3px; }
+    .shortcut-arrow { margin-left:auto; color:#c7b38b; }
+    .catalog-summary { font-variant-numeric:tabular-nums; }
+    .stock-summary { font-size:.85rem!important; }
+    @media(max-width:700px) {
+      .category-shortcuts { display:flex; overflow-x:auto; scroll-snap-type:x proximity; }
+      .category-shortcuts a { flex:0 0 145px; min-height:80px; padding:14px 12px; scroll-snap-align:start; }
+      .shortcut-arrow { display:none; }
+    }
     .hero {
       position: relative;
       isolation: isolate;
@@ -460,7 +484,7 @@ export class HomeComponent implements OnInit {
   private readonly propertyService = inject(PropertyService);
 
   readonly mediaUrl = mediaUrl;
-  content: HomeContent = {hero_title:'O Melhor de João Pessoa para o seu novo capítulo.',hero_subtitle:'Encontre os melhores imóveis e investimentos, e realize-se!',featured_label:'Curadoria SERVE',featured_title:'Imóveis em destaque',regions_label:'Localização importa',regions_title:'Regiões mais procuradas',investment_label:'Investir em João Pessoa',investment_title:'Orla, qualidade de vida e valorização em uma capital em movimento.',investment_body:'João Pessoa combina bairros consolidados, novas frentes de desenvolvimento e uma relação rara entre praia, serviços e tranquilidade urbana.',investment_extra:'A SERVE organiza essa leitura para quem quer decidir com segurança: localização, liquidez, padrão do imóvel e momento de mercado.',owner_label:'Para proprietários',owner_title:'Anuncie com apresentação premium e gestão direta.',owner_body:'Seu imóvel merece imagens fortes, texto objetivo e uma jornada de contato sem atrito.',owner_button:'Falar com a SERVE'};
+  content: HomeContent = {hero_title:'Imóveis em João Pessoa e região.',hero_subtitle:'Encontre apartamentos, casas e terrenos por localização e faixa de preço.',featured_label:'Seleção SERVE',featured_title:'Imóveis em destaque',regions_label:'Localização importa',regions_title:'Regiões mais procuradas',investment_label:'Investir em João Pessoa',investment_title:'Orla, qualidade de vida e valorização em uma capital em movimento.',investment_body:'João Pessoa combina bairros consolidados, novas frentes de desenvolvimento e uma relação rara entre praia, serviços e tranquilidade urbana.',investment_extra:'A SERVE organiza essa leitura para quem quer decidir com segurança: localização, liquidez, padrão do imóvel e momento de mercado.',owner_label:'Para proprietários',owner_title:'Quer vender ou alugar seu imóvel?',owner_body:'Envie as informações do imóvel e converse com nossa equipe.',owner_button:'Falar com a SERVE'};
   heroIndex = 0;
   tourismImages: SectionImage[] = [];
   investmentImages: SectionImage[] = [];
@@ -471,6 +495,16 @@ export class HomeComponent implements OnInit {
   extraIndexes: Record<number,number> = {};
   featured: Property[] = [];
   totalPublicProperties: number | null = null;
+  totalCatalogUnits = 0;
+  confirmedUnits: number | null = null;
+  checkedProjects = 0;
+  readonly categories = [
+    {value:'apartamento',label:'Apartamentos',icon:'M7 28V4h18v24M12 9h2m4 0h2m-8 6h2m4 0h2m-8 6h2m4 0h2M4 28h24'},
+    {value:'casa',label:'Casas',icon:'M3 15 16 4l13 11M7 12v16h18V12M13 28V18h6v10'},
+    {value:'terreno',label:'Áreas e lotes',icon:'m3 22 11-14 15 5-10 15L3 22Zm11-14 5 20M3 22l26-9'},
+    {value:'flat',label:'Flats',icon:'M5 28V5h22v23M10 10h4v5h-4zm9 0h3v5h-3zM10 21h12M3 28h26'},
+    {value:'comercial',label:'Comerciais',icon:'M5 28V13h22v15M3 13l3-8h20l3 8H3Zm8 15V18h10v10'},
+  ];
   regions: Region[] = [];
   banners: Banner[] = [];
   loadingFeatured = true;
@@ -513,8 +547,8 @@ export class HomeComponent implements OnInit {
     }
   });}
   ngOnInit(): void {
-    this.propertyService.listPublicProperties().subscribe({
-      next: (response) => (this.totalPublicProperties = response.count),
+    this.propertyService.publicSummary().subscribe({
+      next: (response) => { this.totalPublicProperties = response.anuncios; this.totalCatalogUnits = response.unidades_catalogadas; this.confirmedUnits = response.unidades_disponiveis_confirmadas; this.checkedProjects = response.empreendimentos_com_estoque_conferido; },
       error: () => (this.totalPublicProperties = null),
     });
     this.propertyService.getFeaturedProperties().subscribe({

@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Property, PropertyImage
+from .models import Property, PropertyImage, PublicationContent
+
+
+@admin.register(PublicationContent)
+class PublicationContentAdmin(admin.ModelAdmin):
+    list_display = ('grupo_publicacao', 'descricao_aprovada', 'unidades_disponiveis', 'estoque_valido_ate')
+    search_fields = ('grupo_publicacao', 'descricao')
+    readonly_fields = ('atualizado_em',)
 
 
 class PropertyImageInline(admin.TabularInline):

@@ -1,0 +1,455 @@
+{
+  "data_local": "2026-12-07",
+  "engine": "2.0.3",
+  "parser_drx": "drx-1.2",
+  "classification": {
+    "engine": "2.0.3",
+    "classified_at": "2026-12-07T23:17:31.249627+00:00",
+    "before": {
+      "files": 5893,
+      "classified": 2303,
+      "pending_classification": 2516,
+      "excluded": 1074
+    },
+    "network_used": false,
+    "after": {
+      "files": 5893,
+      "classified": 2324,
+      "pending_classification": 2487,
+      "excluded": 1082
+    },
+    "inherited_by_checksum": 84
+  },
+  "tables_verified": 12,
+  "tables_total": 85,
+  "tables_verified_percent": 14.12,
+  "offers_in_verified_tables": 170,
+  "candidates_preserved": 4277,
+  "protected_fields": [
+    "empreendimento",
+    "unidade",
+    "torre",
+    "tipo",
+    "finalidade",
+    "valor",
+    "area_informada",
+    "area_total",
+    "area_privativa"
+  ],
+  "commercial_values_preserved": true,
+  "inventory_file_metadata_preserved": 5893,
+  "new_fields": {
+    "cidade": 28,
+    "bairro": 28,
+    "endereco": 28
+  },
+  "content_reviews_preserved": 3,
+  "publication_executed": false,
+  "tests_passed": 200,
+  "drx_censuses": [
+    {
+      "file_id": "1sE3jEGUlvbQQ5VJdtrDNm2pWJ7cRU2Io",
+      "project": "HYDE PARK",
+      "content_sha256": "4c30c0826fc268b660812b1a4cd0356dde57045799ed5be96776153158a6a0fa",
+      "units": 1,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 1,
+        "matched_offers": 1,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "declared_available": 1,
+          "declared_unavailable": 0,
+          "identities": [
+            "HYDE 09"
+          ]
+        },
+        "fields_complete": 1,
+        "available": 1,
+        "available_fields_complete": 1,
+        "unavailable": 0,
+        "availability_unknown": 0,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    },
+    {
+      "file_id": "1gKXLjiRHItnKEDCF45mZFYpRN8NDIggo",
+      "project": "MARALL PARK",
+      "content_sha256": "388650267c078956c36e4cef21eb2c29b977f4c68a1210e313713bfba83ebade",
+      "units": 16,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 16,
+        "matched_offers": 16,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "identities": [
+            "108",
+            "110",
+            "111",
+            "204",
+            "205",
+            "207",
+            "301",
+            "304",
+            "305",
+            "306",
+            "307",
+            "314",
+            "408",
+            "506",
+            "513",
+            "612"
+          ]
+        },
+        "fields_complete": 0,
+        "available": 0,
+        "available_fields_complete": 0,
+        "unavailable": 0,
+        "availability_unknown": 16,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    },
+    {
+      "file_id": "1akJ3dOG1CeNNNzHl-RwWIKnqkuBG0PxH",
+      "project": "OCEAN ART PARK",
+      "content_sha256": "6e5bc75bfbe3cab9599a699254c5fae465df02c308b2acc84f228a88791577ca",
+      "units": 2,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 2,
+        "matched_offers": 2,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "declared_available": 2,
+          "declared_unavailable": 0,
+          "identities": [
+            "116 - LOJA",
+            "214"
+          ]
+        },
+        "fields_complete": 2,
+        "available": 2,
+        "available_fields_complete": 2,
+        "unavailable": 0,
+        "availability_unknown": 0,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    },
+    {
+      "file_id": "1YLC8KLZAJjWF6-29ghPqho7QJc5m76hp",
+      "project": "PARK ARBORY",
+      "content_sha256": "599003d9dff9e4848e195bae2358a6426c36a797a0fb3699be88c0b9f9c52786",
+      "units": 9,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 9,
+        "matched_offers": 9,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "declared_available": 9,
+          "declared_unavailable": 0,
+          "identities": [
+            "102",
+            "202",
+            "302",
+            "402",
+            "601",
+            "701",
+            "904",
+            "1002",
+            "1101"
+          ]
+        },
+        "fields_complete": 9,
+        "available": 9,
+        "available_fields_complete": 9,
+        "unavailable": 0,
+        "availability_unknown": 0,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    },
+    {
+      "file_id": "1ExKcIZFDaV8hwjpGdY88CSw1Gc34PE8I",
+      "project": "PARK H2ORIZON",
+      "content_sha256": "377afda4aad9d6c01410529479fb1d4945c1bd287de8278084486dde005efc09",
+      "units": 8,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 8,
+        "matched_offers": 8,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "declared_available": 8,
+          "declared_unavailable": 0,
+          "identities": [
+            "115",
+            "119",
+            "309",
+            "403",
+            "515",
+            "516",
+            "609",
+            "611"
+          ]
+        },
+        "fields_complete": 8,
+        "available": 8,
+        "available_fields_complete": 8,
+        "unavailable": 0,
+        "availability_unknown": 0,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    },
+    {
+      "file_id": "1vjTXaFjQu9fqU1t5zgopUOs6CNpCnFRB",
+      "project": "PARK SONATTO",
+      "content_sha256": "8fc0f86e68a6271fa2e0564dccfd14cbe2b3c095cbfa936b759363f3a2ceac78",
+      "units": 78,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 78,
+        "matched_offers": 78,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "identities": [
+            "L01",
+            "L02",
+            "L03",
+            "101",
+            "102",
+            "103",
+            "104",
+            "105",
+            "106",
+            "107",
+            "108",
+            "109",
+            "110",
+            "111",
+            "112",
+            "114",
+            "126",
+            "205",
+            "206",
+            "207",
+            "208",
+            "209",
+            "210",
+            "211",
+            "212",
+            "215",
+            "216",
+            "217",
+            "221",
+            "225",
+            "304",
+            "305",
+            "306",
+            "307",
+            "308",
+            "309",
+            "310",
+            "311",
+            "312",
+            "314",
+            "315",
+            "317",
+            "318",
+            "319",
+            "320",
+            "325",
+            "407",
+            "413",
+            "414",
+            "417",
+            "501",
+            "503",
+            "508",
+            "509",
+            "512",
+            "515",
+            "517",
+            "518",
+            "521",
+            "522",
+            "711",
+            "803",
+            "806",
+            "808",
+            "809",
+            "901",
+            "902",
+            "903",
+            "904",
+            "906",
+            "909",
+            "910",
+            "1003",
+            "1004",
+            "1007",
+            "1008",
+            "1104",
+            "1105"
+          ]
+        },
+        "fields_complete": 0,
+        "available": 0,
+        "available_fields_complete": 0,
+        "unavailable": 0,
+        "availability_unknown": 78,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    },
+    {
+      "file_id": "1vC-sb_hRhlbkrrmSg6iTgkWREZDJd0QZ",
+      "project": "REEF PARK",
+      "content_sha256": "ddfe99d4ad02ba6a3a3532c72771a60abe54bdf77af6d1a5bde9a671ed10c2fd",
+      "units": 4,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 4,
+        "matched_offers": 4,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "declared_available": 4,
+          "declared_unavailable": 0,
+          "identities": [
+            "105",
+            "311",
+            "313",
+            "408"
+          ]
+        },
+        "fields_complete": 4,
+        "available": 4,
+        "available_fields_complete": 4,
+        "unavailable": 0,
+        "availability_unknown": 0,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    },
+    {
+      "file_id": "1miJyiXC1k__9rj7s7Q0n0F3SJPTO6oIM",
+      "project": "SAND PARK",
+      "content_sha256": "20a213addd7d4c2a610655b4fa43aca535961b27ea5b02d890caf501a05177f9",
+      "units": 4,
+      "progress": {
+        "scope": "offers-in-this-document-version",
+        "verified": true,
+        "expected_offers": 4,
+        "matched_offers": 4,
+        "percent": 100.0,
+        "missing": [],
+        "unexpected": [],
+        "declared_status_count_mismatch": false,
+        "missing_pages": [],
+        "census": {
+          "source": "02",
+          "method": "visual-original-pdf-row-census-2026-12-07",
+          "pages": [
+            1
+          ],
+          "identities": [
+            "101",
+            "108",
+            "509",
+            "510"
+          ]
+        },
+        "fields_complete": 0,
+        "available": 0,
+        "available_fields_complete": 0,
+        "unavailable": 0,
+        "availability_unknown": 4,
+        "commercial_approved": false,
+        "images_approved": false,
+        "publication_approved": false
+      }
+    }
+  ]
+}

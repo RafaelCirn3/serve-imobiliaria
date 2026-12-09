@@ -14,6 +14,30 @@ def page(words, number=1):
 
 
 class ArcTests(SimpleTestCase):
+    def test_interleaved_native_label_recovers_identity_without_price(self):
+        units = ArcSpaceParser().parse([page([word('MOD5U02LO', 10, 10),
+            word('R$195,566.40', 10, 40)])], {})
+        self.assertEqual([u.fields['unidade'] for u in units], ['502'])
+        self.assertIsNone(units[0].fields['valor'])
+
+    def test_plain_floor_plan_identity_requires_floor_and_adjacent_area(self):
+        words = [word('Pavimento 18', 10, 0), word('1801', 10, 40),
+                 word('21,96 m2', 10, 55), word('1812', 200, 40),
+                 word('1701', 300, 40), word('20,00 m2', 300, 55)]
+        units = ArcSpaceParser().parse([page(words)], {})
+        self.assertEqual([u.fields['unidade'] for u in units], ['1801'])
+        self.assertIsNone(units[0].fields['valor'])
+        self.assertFalse(units[0].fields.get('area_informada'))
+        self.assertIn('DISPONIBILIDADE_PENDENTE', units[0].warnings)
+        self.assertEqual(ArcSpaceParser().parse([page(words[1:])], {}), [])
+
+    def test_common_floor_and_ambiguous_area_do_not_create_units(self):
+        common = page([word('Club Arc Space', 10, 0), word('1201', 10, 40),
+                       word('21,96 m²', 10, 55)])
+        ambiguous = page([word('Pavimento 18', 10, 0), word('1801', 10, 40),
+                          word('21,96 m²', 10, 55), word('20,00 m²', 12, 56)])
+        self.assertEqual(ArcSpaceParser().parse([common, ambiguous], {}), [])
+
     def test_plan_labels_do_not_supply_hidden_price_or_area(self):
         p = page([word('MÓDULO', 10, 10, 40), word('501', 20, 23),
                   word('10.06m2', 15, 40), word('R$195,566.40', 15, 55),

@@ -7,6 +7,44 @@ from decimal import Decimal, InvalidOperation
 # Transcribed from the original commercial PDFs, including unavailable offers.
 # A different file version must receive a new census; totals are never inherited.
 CENSUSES = {
+    "388650267c078956c36e4cef21eb2c29b977f4c68a1210e313713bfba83ebade": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "identities": ["108", "110", "111", "204", "205", "207", "301", "304", "305", "306", "307", "314", "408", "506", "513", "612"],
+    },
+    "377afda4aad9d6c01410529479fb1d4945c1bd287de8278084486dde005efc09": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "declared_available": 8, "declared_unavailable": 0,
+        "identities": ["115", "119", "309", "403", "515", "516", "609", "611"],
+    },
+    "20a213addd7d4c2a610655b4fa43aca535961b27ea5b02d890caf501a05177f9": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "identities": ["101", "108", "509", "510"],
+    },
+    "8fc0f86e68a6271fa2e0564dccfd14cbe2b3c095cbfa936b759363f3a2ceac78": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "identities": ["L01", "L02", "L03", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "114", "126",
+                       "205", "206", "207", "208", "209", "210", "211", "212", "215", "216", "217", "221", "225",
+                       "304", "305", "306", "307", "308", "309", "310", "311", "312", "314", "315", "317", "318", "319", "320", "325",
+                       "407", "413", "414", "417", "501", "503", "508", "509", "512", "515", "517", "518", "521", "522", "711",
+                       "803", "806", "808", "809", "901", "902", "903", "904", "906", "909", "910", "1003", "1004", "1007", "1008", "1104", "1105"],
+    },
+    "4c30c0826fc268b660812b1a4cd0356dde57045799ed5be96776153158a6a0fa": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "declared_available": 1, "declared_unavailable": 0, "identities": ["HYDE 09"],
+    },
+    "6e5bc75bfbe3cab9599a699254c5fae465df02c308b2acc84f228a88791577ca": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "declared_available": 2, "declared_unavailable": 0, "identities": ["116 - LOJA", "214"],
+    },
+    "599003d9dff9e4848e195bae2358a6426c36a797a0fb3699be88c0b9f9c52786": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "declared_available": 9, "declared_unavailable": 0,
+        "identities": ["102", "202", "302", "402", "601", "701", "904", "1002", "1101"],
+    },
+    "ddfe99d4ad02ba6a3a3532c72771a60abe54bdf77af6d1a5bde9a671ed10c2fd": {
+        "source": "02", "method": "visual-original-pdf-row-census-2026-12-07", "pages": [1],
+        "declared_available": 4, "declared_unavailable": 0, "identities": ["105", "311", "313", "408"],
+    },
     "16c0ebd66d380973218c852251d2d6168029f5f1032b9654d3229e219a1dfd00": {
         "source": "05", "method": "native-lines-and-declared-totals", "pages": [1, 2, 3, 4],
         "declared_available": 21, "declared_unavailable": 1,

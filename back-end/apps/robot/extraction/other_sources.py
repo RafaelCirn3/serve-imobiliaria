@@ -64,9 +64,11 @@ class GenericTableParser(MGATableParser):
 
 class DRXTableParser(DeveloperTableParser):
     """Read explicit total columns, including the distinct Sonatto promotion grid."""
-    version = "drx-1.0"
+    version = "drx-1.2"
 
     def parse(self, pages, context):
+        from .layouts import room_fields, status_warnings
+
         results, seen = [], set()
         for page in pages:
             for table in page.tables:
@@ -93,14 +95,16 @@ class DRXTableParser(DeveloperTableParser):
                               "unidade": unit, "valor": price, "tipo": kind, "finalidade": "venda",
                               "tipologia": typology, "area_informada": area,
                               "torre": values.get("bloco", "")}
+                    fields.update(room_fields(typology))
                     if area:
                         fields["area_privativa" if area_key == "area privativa" else "area_total"] = area
                     warnings = ["DRX_REQUER_CONFERENCIA"]
-                    status = normalize(values.get("situacao", ""))
-                    if not status:
-                        warnings.append("DISPONIBILIDADE_PENDENTE")
-                    elif status != "disponivel":
-                        warnings.append("UNIDADE_NAO_DISPONIVEL")
+                    warnings.extend(status_warnings(values.get("situacao", "")))
+                    parking = values.get("garagem", values.get("vagas", ""))
+                    if re.fullmatch(r'\d{1,2}', parking):
+                        fields['vagas'] = int(parking)
+                    elif parking:
+                        warnings.append('VAGA_ROTATIVA_OU_NAO_NUMERICA')
                     if price_key != "valor total":
                         warnings.append("PROMOCAO_REQUER_CONFERENCIA")
                     identity = (fields["empreendimento"], fields["torre"], unit)

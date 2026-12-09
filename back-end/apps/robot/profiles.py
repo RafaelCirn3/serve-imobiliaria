@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
-ENGINE_VERSION = "2.0.1"
+ENGINE_VERSION = "2.0.3"
 TABLE_MIMES = ("application/pdf", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                "application/vnd.ms-excel", "text/csv", "application/csv", "application/vnd.google-apps.spreadsheet")
 IMAGE_MIMES = ("image/jpeg", "image/png", "image/webp", "image/heif", "image/heic", "image/tiff",
@@ -116,6 +116,7 @@ class SourceProfile:
                                self.config.get("confidence", "revisao") if companies else "nao_identificada")
 
     def classify(self, item):
+        from .media_identification import amenity_hint, technical_image
         name, mime = item["name"], item["mime_type"]
         segments = item.get("path_segments") or [
             {"name": segment, "role": "raiz" if i == 0 else "subpasta"}
@@ -141,6 +142,8 @@ class SourceProfile:
                                        tuple(config.get("mime_types", []))) for category, config in active.items()}
         if not any(rule.compatible(mime) for rule in rules.values()):
             return reject("UNSUPPORTED_MIME", mime, "mime_type")
+        if mime in IMAGE_MIMES and technical_image(item):
+            return reject('TECHNICAL_DOCUMENT', 'technical-image-notation', name)
 
         local_exceptions = self.config.get("exclusion_exceptions", ["sala de video", "sala de podcast"])
         if not any(contains(name, term) for term in local_exceptions):
@@ -188,6 +191,12 @@ class SourceProfile:
                 evidence("SPECIFIC_EXPRESSION_MATCH", specific[0][0], name)
                 result["tags"].extend([normalize(phrase) for phrase, _ in specific])
 
+        if not matches and 'lazer' in rules and rules['lazer'].compatible(mime) and self.config.get('common_room_hints', True):
+            hint = amenity_hint(item)
+            if hint:
+                evidence(hint['rule'], hint['phrase'], hint['segment'])
+                matches = [(90, 'lazer', [hint['phrase']] if hint['rule']=='EXPLICIT_COMMON_ROOM' else [],
+                            [(hint['phrase'], hint['segment'])] if hint['rule']=='COMMON_AREA_ROOM_CONTEXT' else [])]
         matches.sort(key=lambda match: (-match[0], match[1]))
         if matches:
             score, category, file_terms, folder_terms = matches[0]

@@ -115,6 +115,7 @@ def annotate_inventory(source, folders, files):
         item["project_identity"]["developers"] = [company for company in identity.companies if developer_score and roles.get(company, "construtora") == "construtora"]
         item["project_identity"]["incorporators"] = [company for company in identity.companies if developer_score and roles.get(company) == "incorporadora"]
         item["unit_context"] = [segment["name"] for segment in segments if any(contains(segment["name"], term) for term in ("torre", "bloco", "lojas", "loja", "sala", "apto", "aptos", "apartamento", "final", "unidade"))]
+        item['source_code'] = code
         classification = profile.classify(item)
         historical = next((term for term in config.get("historical_terms", ("100% vendido", "vendido", "esgotado", "indisponivel", "tabela antiga", "arquivo historico")) if contains(item["folder_path"] + "/" + item["name"], term)), None)
         classification["situacao_comercial"] = "historico_ou_indisponivel" if historical else "nao_confirmada"

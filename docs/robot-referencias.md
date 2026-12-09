@@ -1,5 +1,11 @@
 # Referências das fontes imobiliárias
 
+Conferência DRX em 07/12/2026: **8/8 tabelas e 122/122 ofertas mapeadas** na versão auditada. `drx-1.2` completa cidade/bairro/endereço somente com trecho explícito do imóvel, preservando conflitos. Marall, Sand e Sonatto não passam a disponíveis por constarem na tabela: são 98 ofertas sem disponibilidade explícita. Sonatto mantém preço promocional e original separados na evidência. A homologação comercial e a revisão de mídia seguem pendentes.
+
+DRX `drx-1.1` agora extrai quartos/suítes da tipologia e vagas apenas quando a coluna de garagem é numérica. VGR permanece textual na evidência e situação desconhecida continua pendente. [Diagnóstico por construtora e fonte](pendencias-construtoras.md), com detalhamento regenerável pelo comando `diagnosticar-fontes`.
+
+Revisão ARC em 07/12/2026: parser `arc-space-1.1`, referência `01:arc-space:comercial`. Dez identificações recuperadas por rótulo sobreposto ou pavimento + área adjacente; 230 candidatos no total. Valores da planta e disponibilidade permanecem bloqueados. As demais fontes mantêm as contagens anteriores.
+
 Catálogo de regras atualizado em 06/12/2026. Nomes e códigos
 são internos. A origem não comprova construtora, localização ou disponibilidade.
 O catálogo completo por arquivo é gerado em `references` no relatório de extração
@@ -10,7 +16,7 @@ Os IDs de pasta oficiais continuam em `apps/robot/sources.py`, sem duplicar cada
 | --- | --- | --- |
 | BASE-01 | `BASE-01:<projeto>:comercial` / Alliance | Último preço após situação é total; não confundir parcelas. Terrenos usam área total. Cidades fora da cobertura ficam bloqueadas. |
 | BASE-02 | `BASE-02:<projeto>:comercial` / MGA | Tabelas com torres, células mescladas e venda/locação. Elevare usa área total por regra aprovada; Mondo/Mondo 2 têm contexto confirmado. Ausência de preço não prova venda. |
-| 01 | `01:arc-space:comercial` / ARC Space | PDF de 24,7 MB extraído em 14 páginas; 220 candidatos com leitor específico. Plantas possuem preços ocultos: somente a tabela alinhada fornece valores. Responsável direto, censo e situação comercial seguem pendentes. |
+| 01 | `01:arc-space:comercial` / ARC Space | PDF de 24,7 MB extraído em 14 páginas; 230 candidatos com leitor específico. Plantas possuem preços ocultos: somente a tabela alinhada fornece valores. Responsável direto, censo e situação comercial seguem pendentes. |
 | 02 | `02:<projeto>:comercial` / Hyde Park, Marall Park, Ocean Art Park, Park Arbory, Park H2orizon, Park Sonatto, Reef Park, Sand Park | Preço total por cabeçalho. Hyde tem `HYDE 09`; Ocean Art distingue loja. Sonatto mantém preço original/promocional e exige conferência. Não usar entrada/chaves como preço. |
 | 03 | `03:urban-prime:comercial` / Urban Prime | 13/13 mapeados. Primeiro valor anterior a SINAL é total. Cidade/bairro e tipo/quartos complementados pelo book e plantas compatíveis. Logradouro, natureza da área e disponibilidade seguem pendentes. |
 | 04 | `04:<projeto>:<variante>` / catálogo Pirâmide | Rotas distintas para cada layout, descritas abaixo. Não herdar construtora da pasta. |
@@ -104,3 +110,22 @@ A matriz atualizada de todas as fontes, suas quantidades e próxima pendência f
 As sete referências compartilhadas antes sem candidatos passaram a retornar 1.078 candidatos no total. Isso não atesta estoque disponível: inclui vendidos e registros com campos/identidade pendentes. Quantidades e estado de todas as fontes estão em [notes.md](../notes.md).
 
 Na revisão espacial/OCR posterior, Running passou de 135 para 160 candidatos, Get Like torres de 171 para 337 e Eloy geral de 318 para 324. As seis células térreas Eloy adicionais mantêm áreas compostas/truncadas como evidência, sem inventar soma ou natureza. O replay complementa 193 registros Eloy por identidade e área exatas usando as tabelas de financiamento da mesma torre; mantém preços e condições das referências separados. `table_reading` aponta páginas que precisam de revisão de OCR/sobreposição. Nenhuma dessas métricas certifica disponibilidade ou cobertura integral da fonte.
+
+## Escopo das mídias e conciliação de referência
+
+O motor 2.0.2 registra se uma mídia é comum ao empreendimento, de unidade
+explícita, privativa/modelo, ambígua ou técnica. `APTO107`, `Apt 108` e finais
+numerados não viram áreas comuns; referências divergentes em nome/pasta exigem
+revisão. Torre/bloco explícitos são mantidos no escopo e no agrupamento de
+revisão. `Torre A e B` não autoriza escolher uma torre arbitrariamente.
+
+Categorias herdadas por checksum dependem de projeto e contexto compatíveis e
+não aprovam publicação. Vistoria reaproveitada de uma imagem de origem requer
+SHA256, projeto, categoria e escopo iguais. A conversão/upload continua exigindo
+conferência dos bytes efetivamente servidos, como no lote MGA já publicado.
+
+O nome cadastrado `SETAI Sandro Barros` e a referência documental `Sandro Barros`
+produziram oito sugestões com unidade, torre, preço e área coincidentes. O
+planejador não renomeia o empreendimento nem confirma construtora, vigência ou
+disponibilidade com isso. Essas pendências permanecem na revisão comercial.
+Detalhes e filas atuais: [automacao-pendencias.md](automacao-pendencias.md).
