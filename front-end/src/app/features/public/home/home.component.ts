@@ -63,6 +63,7 @@ import { RouterLink } from '@angular/router';
         </div>
       </section>
 
+      @if (loadingFeatured || featured.length || site.preview) {
       <section appSiteSection="home.featured" class="section featured-section">
         <div class="container">
           <span class="eyebrow">{{ content.featured_label }}</span>
@@ -72,7 +73,6 @@ import { RouterLink } from '@angular/router';
           } @else if (featured.length) {
             <div class="carousel-shell" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
               <div class="carousel-head">
-                <p class="muted">{{site.text('home','carousel_hint')}}</p>
                 <div class="carousel-actions">
                   <button class="carousel-btn" type="button" aria-label="Imóveis anteriores" (click)="previousFeatured()">&lsaquo;</button>
                   <button class="carousel-btn" type="button" aria-label="Próximos imóveis" (click)="nextFeatured()">&rsaquo;</button>
@@ -98,6 +98,7 @@ import { RouterLink } from '@angular/router';
           }
         </div>
       </section>
+      }
 
       <div appSiteSection="home.carousels">
       @for (carousel of extraCarousels; track carousel.id) {
@@ -484,7 +485,7 @@ export class HomeComponent implements OnInit {
   private readonly propertyService = inject(PropertyService);
 
   readonly mediaUrl = mediaUrl;
-  content: HomeContent = {hero_title:'Imóveis em João Pessoa e região.',hero_subtitle:'Encontre apartamentos, casas e terrenos por localização e faixa de preço.',featured_label:'Seleção SERVE',featured_title:'Imóveis em destaque',regions_label:'Localização importa',regions_title:'Regiões mais procuradas',investment_label:'Investir em João Pessoa',investment_title:'Orla, qualidade de vida e valorização em uma capital em movimento.',investment_body:'João Pessoa combina bairros consolidados, novas frentes de desenvolvimento e uma relação rara entre praia, serviços e tranquilidade urbana.',investment_extra:'A SERVE organiza essa leitura para quem quer decidir com segurança: localização, liquidez, padrão do imóvel e momento de mercado.',owner_label:'Para proprietários',owner_title:'Quer vender ou alugar seu imóvel?',owner_body:'Envie as informações do imóvel e converse com nossa equipe.',owner_button:'Falar com a SERVE'};
+  content: HomeContent = {hero_title:'Imóveis em João Pessoa e região.',hero_subtitle:'Encontre apartamentos, casas e terrenos por localização e faixa de preço.',featured_label:'Seleção SERVE',featured_title:'Imóveis em destaque',regions_label:'Localização importa',regions_title:'Regiões mais procuradas',investment_label:'Investir em João Pessoa',investment_title:'Escolha primeiro a localização.',investment_body:'Compare bairros, acessos e serviços próximos aos empreendimentos do catálogo.',investment_extra:'Nossa equipe ajuda a conferir as informações e agendar sua visita.',owner_label:'Para proprietários',owner_title:'Quer vender ou alugar seu imóvel?',owner_body:'Envie as informações do imóvel e converse com nossa equipe.',owner_button:'Falar com a SERVE'};
   heroIndex = 0;
   tourismImages: SectionImage[] = [];
   investmentImages: SectionImage[] = [];
