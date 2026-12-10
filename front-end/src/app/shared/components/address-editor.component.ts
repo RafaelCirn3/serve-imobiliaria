@@ -4,7 +4,7 @@ import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, distinctUntilChanged, map, merge, of, switchMap, timer } from 'rxjs';
 import { LocationService, PostalAddress } from '@core/services/location.service';
-import { SERVICE_CITIES } from '@core/models/property-options';
+import { SERVICE_CITIES, normalizedLocation } from '@core/models/property-options';
 
 @Component({
   selector: 'app-address-editor', standalone: true, imports: [ReactiveFormsModule, ControlHintComponent],
