@@ -78,7 +78,11 @@ def create_server():
     def robot_listar_extracoes(pagina:int=1)->dict:
         """Lista extrações de todas as fontes disponíveis no servidor, incluindo as conciliadas pelo robô e enviadas por IA externa."""
         if pagina<1:raise ValueError('Página deve ser positiva.')
-        return request('GET',f'/api/admin/robot/extracoes/?page={pagina}')
+        data=request('GET',f'/api/admin/robot/extracoes/?page={pagina}')
+        for document in data.get('results',[]):
+            units=document.pop('units',[])
+            document['quantidade_unidades']=len(units)
+        return data
 
     @server.tool()
     def robot_obter_contrato()->dict:
@@ -102,9 +106,14 @@ def create_server():
             'unidades':unidades,'referencia_externa':referencia_externa})
 
     @server.tool()
-    def robot_consultar_extracao(extracao_id:str)->dict:
-        """Retorna unidades, evidências, pendências e rascunhos vinculados de qualquer origem."""
-        return request('GET',f'/api/admin/robot/extracoes/{identifier(extracao_id)}/')
+    def robot_consultar_extracao(extracao_id:str,pagina_unidades:int=1)->dict:
+        """Retorna unidades, evidências e pendências de qualquer origem em páginas de 50 unidades, para não exceder o contexto da IA."""
+        if pagina_unidades<1:raise ValueError('Página deve ser positiva.')
+        data=request('GET',f'/api/admin/robot/extracoes/{identifier(extracao_id)}/')
+        units=data.get('units',[]);start=(pagina_unidades-1)*50
+        data['units']=units[start:start+50]
+        data['paginacao_unidades']={'total':len(units),'pagina':pagina_unidades,'proxima':pagina_unidades+1 if start+50<len(units) else None}
+        return data
 
     @server.tool()
     def robot_revisar_unidade(unidade_id:int,campos:dict,aprovar:bool=False)->dict:

@@ -8,6 +8,8 @@ Revisão posterior em produção via MCP: versão `2575b95` implantada, galeria 
 
 MCP geral: implementadas submissão de campos por IA externa, anexos privados com retorno visual, vinculação de fotos a rascunhos e serviço remoto autenticado na API. As ferramentas MGA foram mantidas como compatibilidade. [Contrato e conexão](docs/mcp-geral.md). O comando `enviar-evidencias` transfere a conciliação ao estágio privado do servidor, sem importar ou publicar imóveis.
 
+Implantação posterior concluída em 10/12: código `1daec74`, API/frontend/MCP reconstruídos, 85 tabelas e 4.277 candidatos enviados ao estágio privado com zero erros. MCP público validado com SDK oficial, 16 ferramentas e envio/leitura visual de anexo privado. Mantidos 12 anúncios, 279 unidades publicadas e 16 rascunhos; zero novas importações de imóveis ou publicações. [Comprovante](docs/producao-mcp-2026-12-10.json). As observações de execução local abaixo descrevem a rodada anterior à implantação.
+
 Conciliação em 10/12: removida a limitação às três cidades, preservando cidade/bairro/UF do documento. Reavaliadas 85 tabelas e 4.277 candidatos: **849 campos preenchidos, 20 endereços corrigidos e 19 valores sem suporte retirados**. Os 187 Alliance em RN não são bloqueados por geografia. Rastreados **121 ajustes assistidos por IA**, sem contar regras determinísticas como IA. Preços, áreas, tipos e finalidades preservados. [Funcionamento](docs/localidades-e-revisao-assistida.md), [relatório por fonte](docs/localidades-fontes-2026-12-10.json). Alterações locais, sem publicação ou escrita em produção.
 
 A captura das 85 tabelas selecionadas está concluída; o censo independente cobre 12 delas. A prioridade é concluir os empreendimentos com poucas pendências antes de ampliar os layouts complexos.

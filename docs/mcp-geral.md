@@ -20,7 +20,7 @@ O modo local continua em `back-end/robot-mcp.cmd`, com `SERVE_API_URL` e `SERVE_
 | `robot_listar_extracoes` | Lista paginada de todas as fontes carregadas no servidor |
 | `robot_extrair_tabela` | Leitura nativa/OCR de PDF, imagem, XLSX ou CSV; prévia padrão; perfil genérico ou despacho por fonte |
 | `robot_enviar_resultado` | Campos identificados por IA externa, de qualquer origem, com arquivo original, página e trecho |
-| `robot_consultar_extracao` | Unidades, pendências e vínculos administrativos |
+| `robot_consultar_extracao` | Unidades, pendências e vínculos administrativos, em páginas de 50 unidades |
 | `robot_revisar_unidade` | Correções e revisão explícita de candidato |
 | `robot_importar_rascunho` | Importação idempotente, preservando registros existentes |
 | `robot_enviar_imagem` | Anexo privado para análise; escopo documento, empreendimento ou unidade |
