@@ -14,6 +14,7 @@ from apps.robot.models import ImportedUnitIdentity, TableImport, TableUnit
 from apps.robot.profiles import normalize
 from .document import DocumentExtractor, ExtractionError
 from .mga import MGATableParser
+from .registry import get_parser
 from .other_sources import AllianceTableParser, BrasconAvulsoParser, HolandaAvulsoParser, GenericTableParser, DRXTableParser
 from .defaults import CommercialDefaults
 from .layouts import TFTableParser, BautenTableParser, HolandaHotelParser, UrbanPrimeParser, PiramideTableParser, SharedTableParser
@@ -63,7 +64,7 @@ def parser_for_source(source_folder_id):
     raise ExtractionError("Fonte do Drive desconhecida.")
 
 
-def inspect_table(content, filename, context=None, allow_ocr=True, extractor=None, source_folder_id=""):
+def inspect_table(content, filename, context=None, allow_ocr=True, extractor=None, source_folder_id="", developer_profile=None):
     context = context or {}
     if set(context) - CONTEXT_FIELDS:
         raise ExtractionError("Contexto contém campos desconhecidos.")
@@ -72,17 +73,21 @@ def inspect_table(content, filename, context=None, allow_ocr=True, extractor=Non
     if context.get("natureza_area") not in (None, "total", "privativa"):
         raise ExtractionError("Natureza da área deve ser total ou privativa.")
     parser_class, developer = parser_for_source(source_folder_id)
+    if developer_profile is not None:
+        parser_class = type(get_parser(developer_profile))
     if source_folder_id and parser_class is GenericTableParser:
         profile = next(profile for (_, folder_id), profile in zip(DEFAULT_SOURCES, PROFILES) if folder_id == source_folder_id)
         context = {"origem_comercial": profile["origin"], **context}
     pages = (extractor or DocumentExtractor()).extract(content, filename, allow_ocr=allow_ocr,
                                                        prefer_native=parser_class is not MGATableParser)
-    return inspect_pages(pages, filename, context, source_folder_id, hashlib.sha256(content).hexdigest())
+    return inspect_pages(pages, filename, context, source_folder_id, hashlib.sha256(content).hexdigest(), developer_profile=developer_profile)
 
 
-def inspect_pages(pages, filename, context, source_folder_id, content_sha256):
+def inspect_pages(pages, filename, context, source_folder_id, content_sha256, developer_profile=None):
     """Replay immutable extracted evidence through the current source parser."""
     parser_class, developer = parser_for_source(source_folder_id)
+    if developer_profile is not None:
+        parser_class, developer = type(get_parser(developer_profile)), developer_profile
     reference = reference_for(source_folder_id, filename, context)
     parse_context = {**context, "empreendimento": reference["canonical_name"],
                      "avulso": "avulsos" in normalize(filename, metadata=True)}

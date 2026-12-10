@@ -1,5 +1,11 @@
 # Andamento do motor imobiliário
 
+## Integração da branch robo na main — 10/12/2026
+
+Fetch de `origin` conferido. Integrado o commit `ce0af87` de `origin/robo`, com leitores/comandos ICON e SETAI, mantendo o despacho por fonte e os complementos da main. O construtor de unidades compartilhado conserva o comportamento MGA; os comandos por construtora informam a fonte explicitamente. A política de publicação foi conciliada com os limites de galeria atuais.
+
+Validação: **268 testes aprovados**, build Angular aprovado e nenhuma migração nova a gerar. O replay das **85 tabelas e 4.277 candidatos** preservou empreendimento, unidade, torre, tipo, finalidade, preço e áreas. Ajustes locais de responsividade e exibição foram incluídos na main. Esta integração no Git não executa importações, publicações de imóveis ou implantação em produção.
+
 ## Atualização em produção — 09/12/2026
 
 Via Remote Desktop Commander, o servidor foi atualizado de `c0a3960` para **`9368ba6`**, última versão disponível em `origin/main` nesta conferência. API e frontend recompilados e reiniciados; migrações `properties.0016` e `banners.0006/0007` aplicadas. Backup do banco e imagens anteriores preservados no servidor. Configurações locais de produção foram mantidas.
