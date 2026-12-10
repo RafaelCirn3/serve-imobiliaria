@@ -1,5 +1,17 @@
 # Andamento do motor imobiliário
 
+## Atualização em produção — 09/12/2026
+
+Via Remote Desktop Commander, o servidor foi atualizado de `c0a3960` para **`9368ba6`**, última versão disponível em `origin/main` nesta conferência. API e frontend recompilados e reiniciados; migrações `properties.0016` e `banners.0006/0007` aplicadas. Backup do banco e imagens anteriores preservados no servidor. Configurações locais de produção foram mantidas.
+
+Conferência pública: **12 anúncios, 10 empreendimentos, 279 unidades no catálogo**. O administrativo preservou **279 publicados e 16 rascunhos**. Nenhum estoque foi aprovado automaticamente: a contagem confirmada permanece nula até conferência das fontes. Os ajustes locais posteriores a `9368ba6` continuam pendentes de envio ao Git e não integram esta implantação.
+
+## Apresentação e experiência de uso — 09/12/2026
+
+Implementados conteúdo compartilhado por empreendimento, importação de páginas do book para revisão, estoque comercial com validade explícita e galeria de até dez fotos. A home distingue anúncios/unidades catalogadas de estoque confirmado, com atalhos de busca por tipo. A interface foi revista para computador e celular, preservando preços, áreas e a aprovação comercial. [Operação, limitações e implantação](docs/apresentacao-empreendimentos.md).
+
+Validação: build Angular e 255 testes de propriedades, robô e conteúdo aprovados. Testes de navegador usam banco e mídia temporários. A implantação em produção, as migrações e a aprovação dos conteúdos reais permanecem etapas separadas.
+
 ## Conferências e classificação — 07/12/2026
 
 Etapa atual: concluir censos por fonte e tratar categorias com evidência explícita. **DRX: 122/122 ofertas mapeadas em 8/8 tabelas**, censo visual por SHA256; aprovação comercial e mídia seguem separadas. Escopo total: **12/85 tabelas com censo (14,1%)**, 73 ainda a conferir. DRX `drx-1.2` também passou a aproveitar endereços explícitos: 84 campos em 28 candidatos, sem modificar valores ou áreas.

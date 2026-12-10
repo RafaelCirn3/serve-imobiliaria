@@ -72,6 +72,11 @@ with tempfile.TemporaryDirectory(prefix='serve-regression-') as scratch:
         def do_PATCH(self): self.proxy()
         def do_PUT(self): self.proxy()
         def do_DELETE(self): self.proxy()
+        def copyfile(self, source, outputfile):
+            try:
+                super().copyfile(source, outputfile)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass  # Static asset requests can also be cancelled during navigation.
         def log_message(self, *_): pass
 
     with open(Path(scratch) / 'api.log', 'w') as log:

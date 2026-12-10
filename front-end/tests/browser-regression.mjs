@@ -45,6 +45,11 @@ for (const [name, engine, options] of [
   await page.goto(base);
   await page.locator('.catalog-summary').waitFor();
   await page.locator('app-footer').waitFor();
+  if(name.startsWith('mobile') && await page.locator('.featured-section .carousel-slide').count()) {
+    const card=await page.locator('.featured-section .carousel-slide').first().boundingBox();
+    const viewport=await page.locator('.featured-section .carousel-viewport').boundingBox();
+    assert(card && viewport && card.width>=viewport.width*.95,'Mobile cards must use the available width.');
+  }
   if(process.env.E2E_SCREENSHOTS) { mkdirSync(process.env.E2E_SCREENSHOTS,{recursive:true});await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-home.png`,fullPage:true}); }
   await page.waitForFunction(()=>document.querySelector('app-header .brand-logo')?.naturalWidth>0);
   await cta.click();
@@ -167,7 +172,7 @@ for (const [name, engine, options] of [
   await projectPresentationFlow(page,context,base,fixture,name);
   await customizationFlow(page,context,base,photo,name);
   assert.deepEqual(errors, []);
-  results.push({ browser: name, status: 'PASS', checks: ['CTA before/after scroll and stacking', 'public offer with cumulative photos', 'contact links', 'admin navigation', 'validation preserves data/photos', 'create and publish', 'cover JSON update', 'draft reload', 'token refresh then validation', 'real image decoding with DEBUG=False and Gunicorn', 'photo visible in list and edit summary', 'legacy HTTP media URL normalized', 'missing photo placeholder','all admin sections open without horizontal overflow'] });
+  results.push({ browser: name, status: 'PASS', checks: ['CTA before/after scroll and stacking', 'public offer with cumulative photos', 'contact links', 'admin navigation', 'validation preserves data/photos', 'create and publish', 'cover JSON update', 'draft reload', 'token refresh then validation', 'isolated local API and real image decoding', 'photo visible in list and edit summary', 'legacy HTTP media URL normalized', 'missing photo placeholder','all admin sections open without horizontal overflow', 'category shortcuts and full-width mobile cards', 'approved project description', 'ten-photo gallery', 'expired stock hidden from confirmed availability', 'editing text resets approval', 'no seller overlay on property details'] });
  } catch(error) {
   if(process.env.E2E_SCREENSHOTS) await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-failure.png`,fullPage:true});
   console.error(name,'page errors:',errors);

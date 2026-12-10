@@ -28,6 +28,7 @@ export async function projectPresentationFlow(page, context, base, fixture, name
   await page.getByText('Um endereço no Bessa, com espaços de convivência e arquitetura voltada ao conforto.',{exact:true}).waitFor();
   assert(await page.getByText('12 unidades disponíveis',{exact:true}).isVisible());
   assert.equal(await page.locator('.thumbs button').count(),10);
+  assert.equal(await page.locator('.sale-trigger').count(),0);
   await page.locator('.thumbs button').last().click();
   assert.equal((await page.locator('.gallery-counter').innerText()).trim(),'10 / 10');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));

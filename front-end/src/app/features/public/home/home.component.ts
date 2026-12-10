@@ -471,7 +471,7 @@ import { RouterLink } from '@angular/router';
       .all-properties { font-size:.85rem; }
     }
 
-    @media (max-width: 340px) { .carousel-slide { flex-basis:100%; padding-right:0; } }
+    @media (max-width: 600px) { .carousel-slide { flex-basis:100%; padding-right:0; } }
     @media (min-width: 901px) and (max-width: 1120px) {
       .carousel-slide {
         flex-basis: 50%;
@@ -516,7 +516,7 @@ export class HomeComponent implements OnInit {
     if (typeof window === 'undefined') {
       return 4;
     }
-    if (window.innerWidth <= 340) return 1;
+    if (window.innerWidth <= 600) return 1;
     if (window.innerWidth <= 900) return 2;
     if (window.innerWidth <= 1120) {
       return 2;

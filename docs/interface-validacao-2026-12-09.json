@@ -1,0 +1,40 @@
+{
+  "data_local": "2026-12-09",
+  "ambiente": "local-isolado",
+  "producao_alterada": false,
+  "backend": {
+    "suites": ["apps.properties", "apps.robot", "apps.banners"],
+    "testes_aprovados": 255,
+    "migracoes_sem_alteracoes_pendentes_de_geracao": true
+  },
+  "frontend": {
+    "build": "aprovado",
+    "computador": {"navegador": "Chromium", "viewport": "1440x900", "resultado": "aprovado"},
+    "celular": {"navegador": "Chromium com emulacao movel", "viewport": "390x844", "resultado": "aprovado"},
+    "verificacoes": [
+      "Atalhos por categoria e filtros",
+      "Cards na largura disponivel em celular",
+      "Descricao aprovada exibida no empreendimento",
+      "Galeria de dez fotos e navegacao por miniaturas",
+      "Separacao entre catalogo e disponibilidade conferida",
+      "Estoque vencido deixa de aparecer como confirmado",
+      "Alterar descricao desmarca a aprovacao",
+      "Formulario administrativo preserva dados e fotos",
+      "Personalizacao permite previa, gravacao e descarte",
+      "Ausencia de erros JavaScript nos fluxos executados",
+      "Ausencia de botao flutuante de captacao na pagina do anuncio"
+    ],
+    "limites": "Emulacao de celular; nao substitui testes em dispositivos fisicos ou Safari. Capturas usam dados e fotos de teste."
+  },
+  "evidencias": {
+    "backend_log": "back-end/reports/fontes/testes-interface-2026-12-09.log",
+    "navegadores_log": "back-end/reports/interface-2026-12-09/navegadores.log",
+    "capturas": "back-end/reports/interface-2026-12-09/"
+  },
+  "implantacao": {
+    "necessaria": true,
+    "migracoes": ["properties.0016_publicationcontent", "banners.0006", "banners.0007"],
+    "ordem": ["Aplicar migracoes", "Iniciar API nova", "Publicar build Angular"],
+    "conteudo_real": "Books e estoque reais devem ser conferidos e aprovados no painel. A validacao nao criou aprovacoes em producao."
+  }
+}
