@@ -10,6 +10,7 @@ import { SERVICE_CITIES, normalizedLocation } from '@core/models/property-option
   template: `
     <div class="location-fields" [class.compact]="compact" [formGroup]="form">
       <label>Cidade<select formControlName="cidade" (change)="cityChanged()"><option value="">Todas as cidades</option>
+        @if(currentCity && !cities.includes(currentCity)){<option [value]="currentCity">{{currentCity}}</option>}
         @for (city of cities; track city) { <option [value]="city">{{ city }}</option> }
       </select></label>
       <label>Bairro<select formControlName="bairro" (change)="neighborhoodChanged()"><option value="">{{ loadingNeighborhoods ? 'Carregando…' : 'Todos os bairros' }}</option>
@@ -37,12 +38,14 @@ export class LocationFiltersComponent implements OnInit {
   @Input() compact = false;
   private readonly locations = inject(LocationService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly cities = SERVICE_CITIES;
+  cities: readonly string[] = SERVICE_CITIES;
   neighborhoods: string[] = []; streets: string[] = [];
   loadingNeighborhoods = false; loadingStreets = false; error = '';
   get currentNeighborhood(): string { return this.form.get('bairro')!.value; }
+  get currentCity(): string { return this.form.get('cidade')!.value; }
   get currentStreet(): string { return this.form.get('logradouro')!.value; }
   ngOnInit(): void {
+    this.locations.cities().pipe(catchError(()=>of([...SERVICE_CITIES])), takeUntilDestroyed(this.destroyRef)).subscribe(cities=>{this.cities=[...new Set([...cities, this.currentCity].filter(Boolean))];});
     const city = this.form.get('cidade')!;
     const neighborhood = this.form.get('bairro')!;
     const street = this.form.get('logradouro')!;

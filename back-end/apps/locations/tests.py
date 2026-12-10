@@ -48,7 +48,9 @@ class PostalAddressTests(APITestCase):
         response = self.client.get("/api/localizacao/enderecos/", {"cidade": "joao pessoa", "logradouro": "Rua São João"})
         self.assertEqual(response.status_code, 200)
         self.assertIn("Jo%C3%A3o%20Pessoa/Rua%20S%C3%A3o%20Jo%C3%A3o/json/", fetch.call_args.args[0])
-        self.assertEqual(self.client.get("/api/localizacao/enderecos/", {"cidade": "Recife", "logradouro": "Rua"}).status_code, 400)
+        self.assertEqual(self.client.get("/api/localizacao/enderecos/", {"cidade": "", "logradouro": "Rua"}).status_code, 400)
+        self.assertEqual(self.client.get("/api/localizacao/enderecos/", {"cidade": "Natal", "uf":"RN", "logradouro": "Rua"}).status_code, 200)
+        self.assertIn('/RN/Natal/', fetch.call_args.args[0])
         self.assertEqual(self.client.get("/api/localizacao/enderecos/", {"cidade": "Cabedelo", "logradouro": "ab"}).status_code, 400)
 
     @patch("apps.locations.services.fetch_json", return_value={"cep": "01001-000", "localidade": "São Paulo", "uf": "SP"})
@@ -96,7 +98,7 @@ class LocationFilterTests(APITestCase):
         response = self.client.get("/api/imoveis/", {"cidade": "Joao Pessoa", "logradouro": "Rua da Praia"})
         self.assertEqual(response.data["count"], 1)
 
-    def test_catalogue_admin_rejects_outside_city(self):
+    def test_catalogue_admin_accepts_documented_city_and_state(self):
         from django.contrib.auth import get_user_model
         admin = get_user_model().objects.create_user(username="location-admin", is_staff=True)
         self.client.force_authenticate(user=admin)
@@ -104,8 +106,13 @@ class LocationFilterTests(APITestCase):
             "titulo": "Fora da área", "descricao": "Teste", "tipo": "flat", "finalidade": "venda",
             "cidade": "Recife", "uf": "PE", "bairro": "Centro", "valor": 100000,
         }, format="json")
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("cidade", response.data)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual((response.data['cidade'],response.data['uf']), ('Recife','PE'))
+        response = self.client.patch('/api/admin/imoveis/'+str(response.data['id'])+'/', {'status':'publicado'}, format='json')
+        self.assertEqual(response.status_code,200)
+        self.client.force_authenticate(user=None)
+        self.assertIn('Recife',self.client.get('/api/localizacao/cidades/').data)
+        self.assertIn('Centro',self.client.get('/api/localizacao/bairros/',{'cidade':'Recife'}).data)
 
 
 class GeocodingTests(APITestCase):

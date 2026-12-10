@@ -171,7 +171,7 @@ class AdminPropertySerializer(serializers.ModelSerializer):
         status = data.get("status", getattr(self.instance, "status", "rascunho"))
         self.draft_location_optional = self.context.get("robot_draft") or (grouped and status == "rascunho")
         if self.draft_location_optional:
-            for field in ("cidade", "bairro"):
+            for field in ("cidade", "bairro", "uf"):
                 self.fields[field].allow_blank = True
                 self.fields[field].required = False
 
@@ -184,9 +184,6 @@ class AdminPropertySerializer(serializers.ModelSerializer):
         district = AddressNormalizer.district(attrs.get("bairro", ""), attrs.get("cidade", getattr(self.instance, "cidade", "")))
         if district:
             attrs["bairro"] = district
-            attrs["cidade"] = attrs.get("cidade") or "João Pessoa"
-        if canonical_city(attrs.get("cidade", getattr(self.instance, "cidade", ""))) == "Bananeiras":
-            attrs["bairro"] = "Centro"
         latitude = attrs.get("latitude", getattr(self.instance, "latitude", None))
         longitude = attrs.get("longitude", getattr(self.instance, "longitude", None))
         if (latitude is None) != (longitude is None):
@@ -196,8 +193,11 @@ class AdminPropertySerializer(serializers.ModelSerializer):
         canonical = canonical_city(city)
         state = attrs.get("status", getattr(self.instance, "status", "rascunho"))
         location_pending = self.draft_location_optional and state == "rascunho" and not city
-        if (not canonical and not location_pending) or uf != "PB":
-            raise serializers.ValidationError({"cidade": "Selecione João Pessoa, Cabedelo ou Bananeiras/PB."})
+        from apps.locations.normalization import BRAZIL_STATES
+        if not canonical and not location_pending:
+            raise serializers.ValidationError({"cidade": "Informe a cidade conforme o documento de origem."})
+        if uf not in BRAZIL_STATES and not (not uf and self.draft_location_optional and state == 'rascunho'):
+            raise serializers.ValidationError({"uf": "Informe uma UF brasileira válida."})
         attrs["cidade"] = canonical or ""
         attrs["uf"] = uf
         if state == "publicado" and not attrs.get("bairro", getattr(self.instance, "bairro", "")):

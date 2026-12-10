@@ -40,8 +40,9 @@ lista histórica exata do padrão MGA, preservando listas personalizadas.
 
 ## Regras confirmadas pelo operador
 
-- Bananeiras usa o bairro Centro no cadastro comercial. O endereço original
-  da tabela permanece preservado. Esta é uma regra da aplicação.
+- Desde 10/12/2026, Bananeiras preserva o bairro comprovado pela fonte. A
+  substituição automática por Centro foi revogada. Outras cidades e UFs também
+  são aceitas; veja [localidades e revisão assistida](localidades-e-revisao-assistida.md).
 - Avulsos sem finalidade explícita: preço positivo inferior a R$ 100.000
   recebe Aluguel; a partir desse valor recebe Venda. A finalidade explícita
   prevalece. Sem preço, a finalidade padrão é Venda; preço informado inválido

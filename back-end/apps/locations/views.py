@@ -38,7 +38,11 @@ class LocationViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=["get"], url_path="enderecos")
     def addresses(self, request):
-        return Response(search_address(request.query_params.get("cidade", ""), request.query_params.get("logradouro", "")))
+        return Response(search_address(request.query_params.get("cidade", ""), request.query_params.get("logradouro", ""), request.query_params.get('uf', 'PB')))
+
+    @action(detail=False, methods=['get'], url_path='cidades')
+    def cities(self, request):
+        return Response(self.options(Property.objects.filter(status='publicado'), 'cidade'))
 
     @action(detail=False, methods=["post"], url_path="geocodificar", permission_classes=[IsAdminUserOnly])
     def geocode(self, request):
@@ -55,7 +59,7 @@ class LocationViewSet(viewsets.ViewSet):
     def published_in_city(self, request):
         city = canonical_city(request.query_params.get("cidade", ""))
         if not city:
-            raise ValidationError({"cidade": "Selecione uma cidade atendida."})
+            raise ValidationError({"cidade": "Informe uma cidade válida."})
         return Property.objects.filter(status="publicado", cidade_busca=normalized(city))
 
     @action(detail=False, methods=["get"], url_path="bairros")

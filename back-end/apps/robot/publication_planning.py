@@ -161,7 +161,7 @@ def build_plan(inventory, documents, admin, media_review, *, admin_checked_at=No
             unresolved = any(w.startswith(('COMPLEMENTO_CONFLITANTE:', 'VALOR_DESTINO_INVALIDO:')) or w in (
                 'OCR_REQUER_CONFERENCIA','UNIDADE_DUPLICADA_NO_DOCUMENTO','VIGENCIA_EXPIRADA',
                 'PRECO_ESCALA_NAO_CONFIRMADA','PRECO_TOTAL_INVALIDO','DISPONIBILIDADE_PENDENTE',
-                'LAYOUT_REQUER_HOMOLOGACAO','NATUREZA_AREA_PENDENTE','FORA_DA_AREA_ATENDIDA') for w in warnings)
+                'LAYOUT_REQUER_HOMOLOGACAO','NATUREZA_AREA_PENDENTE') for w in warnings)
             if not mga and status != 'disponivel':
                 unresolved = True
             complete = bool(complete and (f.get('endereco') or f.get('logradouro')) and

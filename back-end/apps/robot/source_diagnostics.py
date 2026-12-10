@@ -27,6 +27,7 @@ def diagnose_sources(sources, documents):
                 'reference': key, 'project': reference.get('canonical_name', document.get('project', '')),
                 'candidates': 0, 'unavailable': 0, 'fields_complete': 0,
                 'developer_labels_in_fields': Counter(), 'blockers': Counter(), 'documents': [],
+                'resolutions_by_assistance': Counter(), 'resolutions_by_field': Counter(), 'ai_assisted_candidates': 0,
                 'census_verified_documents': 0,
             })
             row['documents'].append({'file_id': document['file_id'],
@@ -36,6 +37,10 @@ def diagnose_sources(sources, documents):
                 fields = unit['fields']
                 row['candidates'] += 1
                 row['fields_complete'] += fields_complete(unit)
+                resolutions = [e for e in unit.get('raw', {}).get('resolucoes_localidade', []) if e.get('status')=='applied']
+                row['resolutions_by_assistance'].update(e['assistance'] for e in resolutions)
+                row['resolutions_by_field'].update(e['field'] for e in resolutions)
+                row['ai_assisted_candidates'] += any(e['assistance']=='ai-assisted' for e in resolutions)
                 if fields.get('construtora'):
                     row['developer_labels_in_fields'][fields['construtora']] += 1
                 warnings = set(unit.get('warnings', [])) | set(evidence.get('warnings', []))
@@ -55,6 +60,8 @@ def diagnose_sources(sources, documents):
             blockers.update(row['blockers'])
             row['blockers'] = dict(sorted(row['blockers'].items(), key=lambda item: (-item[1], item[0])))
             row['developer_labels_in_fields'] = dict(row['developer_labels_in_fields'])
+            row['resolutions_by_assistance'] = dict(row['resolutions_by_assistance'])
+            row['resolutions_by_field'] = dict(row['resolutions_by_field'])
         closed = source.get('progress', {}).get('fully_complete', False)
         rows.append({'source': source['code'], 'source_name': SOURCE_NAMES.get(source['code'], source['code']),
             'tables': source.get('tables', 0), 'candidates': sum(r['candidates'] for r in refs.values()),

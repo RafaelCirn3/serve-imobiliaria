@@ -10,7 +10,7 @@ from django.core.cache import cache
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.exceptions import Throttled
 
-from .normalization import canonical_city
+from .normalization import canonical_city, BRAZIL_STATES
 from .addressing import AddressNormalizer
 
 
@@ -54,12 +54,13 @@ def lookup_cep(value):
     return normalize_postal(data)
 
 
-def search_address(city, street):
+def search_address(city, street, uf='PB'):
     city = canonical_city(city)
     street = " ".join(str(street).split())
-    if not city or len(street) < 3 or len(street) > 255:
-        raise ValidationError("Selecione uma cidade atendida e informe ao menos três caracteres da rua.")
-    data = cached_json(f"https://viacep.com.br/ws/PB/{quote(city, safe='')}/{quote(street, safe='')}/json/")
+    uf = str(uf).upper()
+    if not city or uf not in BRAZIL_STATES or len(street) < 3 or len(street) > 255:
+        raise ValidationError("Informe cidade, UF válida e ao menos três caracteres da rua.")
+    data = cached_json(f"https://viacep.com.br/ws/{uf}/{quote(city, safe='')}/{quote(street, safe='')}/json/")
     if not isinstance(data, list):
         raise LocationUnavailable()
     return [normalize_postal(item) for item in data[:50]]
@@ -67,7 +68,7 @@ def search_address(city, street):
 
 def normalize_postal(data):
     data = dict(data)
-    district = "Centro" if canonical_city(data.get("localidade", "")) == "Bananeiras" else AddressNormalizer.district(data.get("bairro", ""), data.get("localidade", ""))
+    district = AddressNormalizer.district(data.get("bairro", ""), data.get("localidade", ""))
     if district and district != data.get("bairro"):
         data["bairro_original"] = data.get("bairro", "")
         data["bairro"] = district
@@ -77,10 +78,11 @@ def normalize_postal(data):
 def geocode_address(data):
     city = canonical_city(data.get("cidade", ""))
     street = " ".join(str(data.get("logradouro", "")).split())
-    if not city or len(street) < 3 or len(street) > 255:
-        raise ValidationError("Informe cidade atendida e rua com ao menos três caracteres.")
+    uf = str(data.get('uf') or ('PB' if city in ('João Pessoa', 'Cabedelo', 'Bananeiras') else '')).upper()
+    if not city or uf not in BRAZIL_STATES or len(street) < 3 or len(street) > 255:
+        raise ValidationError("Informe cidade, UF válida e rua com ao menos três caracteres.")
     number = str(data.get("numero", "")).strip()[:30]
-    query = ", ".join(part for part in (street, number, str(data.get("bairro", "")).strip()[:120], city, "Paraíba", "Brasil") if part)
+    query = ", ".join(part for part in (street, number, str(data.get("bairro", "")).strip()[:120], city, uf, "Brasil") if part)
     key = "geocode:" + hashlib.sha256(query.encode()).hexdigest()
     cached = cache.get(key)
     if cached is not None:

@@ -101,13 +101,14 @@ class SourceParserTests(SimpleTestCase):
         self.assertEqual(fields["previsao_entrega"], "2030-01")
         self.assertEqual(units[0].raw["valores_financiamento"][-1], "147.068,90")
 
-    def test_alliance_outside_pb_is_pending(self):
+    def test_alliance_outside_pb_preserves_documented_location(self):
         page = ExtractedPage(1, "texto", "Endereço do Empreendimento: RUA X - TIROL, NATAL-RN\n"
             "APTO 501 3Q+1S+DCE 2 104,97 Disponível 252.035,07 0,00 588.081,83 840.116,90",
             [], [], 100, 100)
         unit = AllianceTableParser().parse([page], {"empreendimento": "Terraço das Dunas"})[0]
         self.assertEqual(unit.fields["cidade"], "Natal")
-        self.assertIn("FORA_DA_AREA_ATENDIDA", unit.warnings)
+        self.assertNotIn("FORA_DA_AREA_ATENDIDA", unit.warnings)
+        self.assertEqual(unit.fields['uf'], 'RN')
 
     def test_brascon_splits_two_suites_and_ignores_condominium_as_sale_price(self):
         table = [

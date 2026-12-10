@@ -7,6 +7,7 @@ import re
 from decimal import Decimal
 
 from apps.robot.profiles import normalize
+from apps.locations.normalization import location_from_address
 from .mga import DeveloperTableParser, ExtractedUnit, MGATableParser, decimal_br, text
 
 
@@ -129,9 +130,11 @@ class AllianceTableParser(DeveloperTableParser):
             address_match = re.search(r"(?im)^Endere[cç]o do Empreendimento:\s*(.+)$", page.text)
             address = text(address_match.group(1)) if address_match else context.get("endereco", "")
             location = normalize(address, metadata=True)
-            city = "João Pessoa" if "joao pessoa" in location else "Cabedelo" if "cabedelo" in location else "Bananeiras" if "bananeiras" in location else "Natal" if "natal" in location else "Tibau do Sul" if "tibau do sul" in location else ""
+            from apps.locations.normalization import location_from_address
+            documented = location_from_address(address)
+            city = documented.get('cidade', '')
             district_match = re.search(r"-\s*([^,-]+),\s*(?:JOAO PESSOA|JOÃO PESSOA|CABEDELO|BANANEIRAS|NATAL|TIBAU DO SUL)\s*-", address, re.I)
-            district = district_match.group(1).strip().title() if district_match else context.get("bairro", "")
+            district = documented.get('bairro') or (district_match.group(1).strip().title() if district_match else context.get("bairro", ""))
             delivery = re.search(r"Previs[aã]o de Entrega:\s*(\d{2})/(\d{2})/(\d{4})", page.text, re.I)
             for row, line in enumerate(page.text.splitlines(), 1):
                 match = self.ROW.match(line.strip())
@@ -153,7 +156,7 @@ class AllianceTableParser(DeveloperTableParser):
                 fields = {"empreendimento": context.get("empreendimento", ""), "unidade": unit,
                           "tipo": property_type, "finalidade": "venda", "valor": price,
                           "area_informada": area, "cidade": city, "bairro": district,
-                          "uf": "PB" if city in ("João Pessoa", "Cabedelo", "Bananeiras") else "RN" if city in ("Natal", "Tibau do Sul") else "",
+                          "uf": documented.get('uf', ''),
                           "endereco": address, "origem_comercial": context.get("origem_comercial") or "Alliance",
                           "construtora": context.get("construtora") or "Alliance"}
                 if area:
@@ -167,7 +170,6 @@ class AllianceTableParser(DeveloperTableParser):
                     if suites: fields["suites"] = int(suites.group(1))
                 warnings = []
                 if normalize(status.group(1)) != "disponivel": warnings.append("UNIDADE_NAO_DISPONIVEL")
-                if city not in ("João Pessoa", "Cabedelo", "Bananeiras"): warnings.append("FORA_DA_AREA_ATENDIDA")
                 results.append(unit_result(fields, {"linha_original": line, "situacao": status.group(1),
                                              "valores_financiamento": prices[:-1], "valor_total": prices[-1]},
                                            page, row, warnings=warnings))
@@ -208,7 +210,7 @@ class BrasconAvulsoParser(DeveloperTableParser):
                 for unit in units:
                     fields = {"empreendimento": project, "unidade": unit, "tipo": kind,
                               "finalidade": "venda", "valor": last_amount(values), "area_informada": area,
-                              "cidade": city, "bairro": district, "uf": "PB", "endereco": address,
+                              "cidade": city, "bairro": district, "uf": location_from_address(address).get('uf', ''), "endereco": address,
                               "origem_comercial": context.get("origem_comercial") or "Brascon",
                               "construtora": context.get("construtora", "")}
                     if area:
@@ -297,4 +299,12 @@ class HolandaAvulsoParser(DeveloperTableParser):
                         warnings.extend(["PERMUTA_REQUER_CONFERENCIA", "PRECO_TOTAL_PENDENTE"])
                         raw.update(condicao_comercial=first, census_identity=f"permuta-area-{fields['area_informada']}")
                     results.append(unit_result(fields, raw, page, row, warnings=warnings))
+        # A neighborhood or the developer's headquarters does not prove the city.
+        from apps.locations.normalization import location_from_address
+        for unit in results:
+            documented = location_from_address(str(unit.raw.get('celulas', '')))
+            unit.fields['cidade'] = documented.get('cidade', context.get('cidade', ''))
+            unit.fields['uf'] = documented.get('uf', context.get('uf', ''))
+            if unit.fields.get('empreendimento') == "Holanda's Prime Shopping e Residence":
+                unit.fields['bairro'] = documented.get('bairro', '')
         return results

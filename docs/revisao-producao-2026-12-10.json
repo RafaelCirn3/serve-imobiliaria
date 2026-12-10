@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-10",
+  "environment": "production",
+  "access": "Remote Desktop Commander MCP",
+  "deployed_revision": "2575b95",
+  "backup_directory": "/home/ec2-user/serve-backups/client-review-20261210",
+  "changes": {
+    "moss_public_gallery": {"before": 6, "after": 10, "private_interiors_added": false},
+    "setai_manual_public_gallery": {"before": 18, "after": 10, "original_files_preserved": true},
+    "building_descriptions_reviewed": ["MOSS", "SETAI Sandro Barros"],
+    "setai_manual_description_updated": true,
+    "draft_grouping_enabled": ["Edifício Brisas do Atlântico", "Alteza Condo Resort (Bananeiras PB)"]
+  },
+  "commercial_fields_preserved": true,
+  "properties_compared_with_backup": 295,
+  "public_images_checked": 82,
+  "public_image_failures": 0,
+  "properties_published": 279,
+  "properties_draft": 16,
+  "public_announcements": 12,
+  "grouped_public_projects": 10,
+  "new_publications": 0,
+  "confirmed_availability": null,
+  "browser_checks": {
+    "engine": "Chromium",
+    "viewports": ["1440x900", "390x844"],
+    "properties": [1, 275],
+    "status": "PASS",
+    "horizontal_overflow": false,
+    "photos_per_gallery": 10
+  },
+  "remaining": [
+    "SETAI: oito rascunhos com descrição preparada; tabela de abril exige reconferência de preço, vigência e disponibilidade.",
+    "A oferta manual SETAI tem preço diferente dos rascunhos; não foi fundida à origem comercial sem conciliação.",
+    "Mondo: cinco rascunhos exigem correspondência atual com a fonte, área e disponibilidade.",
+    "Soho: um rascunho exige fonte atual, natureza da área, disponibilidade e galeria suficiente.",
+    "Brisas do Atlântico e Alteza: um rascunho de cada, ainda com área, fonte e mídia pendentes.",
+    "Demais empreendimentos publicados: resumo estrutural preservado; descrição de book e estoque vigente continuam pendentes.",
+    "A casa avulsa publicada permanece com três fotos; não recebeu imagens de outro imóvel."
+  ],
+  "evidence": "Backups, plano, resultado e verificações detalhadas no diretório privado do servidor; capturas locais em back-end/reports/client-review-20261210/."
+}

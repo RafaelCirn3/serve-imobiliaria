@@ -19,6 +19,13 @@ for final, floors, area, page, bedroom in ((1, 8, "22.32", 17, "integrado"), (7,
 
 
 CATALOG = {
+    "04:sandro-barros:comercial": {
+        "fields": {"cidade": "João Pessoa"},
+        "file_id": "1gxhEebYP9FVOlcIOs5-lhaKRT7i8DFFf", "filename": "Book SETAI Sandro Barros.pdf",
+        "content_sha256": "35450793195b4529e0ef03e297850a7d8fcf72c32b1cb83d0326d2e025ab1e06",
+        "verification_method": "rendered-page-visual-review",
+        "excerpts": [{"page": 10, "text": "O SETAI SANDRO BARROS, na orla do bairro do Cabo Branco, em João Pessoa"}],
+    },
     "03:urban-prime:comercial": {
         "fields": {"cidade": "João Pessoa", "bairro": "Jardim Oceania"},
         "file_id": "1hMigMzGpNrs01YT7uLPg7aEDAI65T3ai", "filename": "Urban Prime - Book de Vendas.pdf",

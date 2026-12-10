@@ -16,6 +16,8 @@ class PublicationPolicy:
             return ""
         identity = [supplier, normalized(property.empreendimento),
                     normalized(property.cidade), normalized(property.finalidade)]
+        if property.uf and property.uf != 'PB':
+            identity.append(property.uf.upper())
         return hashlib.sha256("|".join(identity).encode()).hexdigest()
 
     @staticmethod

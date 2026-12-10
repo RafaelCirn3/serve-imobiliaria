@@ -1,0 +1,382 @@
+{
+  "date": "2026-12-10",
+  "scope": "85 saved tables; 4277 candidate offers, including versions and unavailable offers",
+  "live_source_refresh": false,
+  "production_changed": false,
+  "publication_approved": false,
+  "tables": 85,
+  "candidates": 4277,
+  "commercial_fields_unchanged": true,
+  "protected_fields": [
+    "unidade",
+    "torre",
+    "valor",
+    "area_informada",
+    "area_privativa",
+    "area_total",
+    "tipo",
+    "finalidade"
+  ],
+  "filled": {
+    "uf": 746,
+    "cidade": 28,
+    "bairro": 35,
+    "logradouro": 20,
+    "numero": 20
+  },
+  "corrected": {
+    "endereco": 20
+  },
+  "unsupported_values_cleared": {
+    "uf": 9,
+    "cidade": 8,
+    "bairro": 2
+  },
+  "geographic_blocks": {
+    "before": 189,
+    "after": 0
+  },
+  "reviewed_ai_complements": {
+    "resolved_fields": 121,
+    "fields_filled": 101,
+    "fields_corrected": 20,
+    "by_assistance": {
+      "ai-assisted": 121
+    },
+    "by_field": {
+      "bairro": 21,
+      "cidade": 20,
+      "uf": 20,
+      "logradouro": 20,
+      "numero": 20,
+      "endereco": 20
+    },
+    "rejected": {},
+    "publication_approved": false
+  },
+  "sources": [
+    {
+      "source": "BASE-01",
+      "candidates": 503,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 0
+      },
+      "missing_after": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 0
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Alliance"
+    },
+    {
+      "source": "BASE-02",
+      "candidates": 299,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 277,
+        "bairro": 107,
+        "uf": 0
+      },
+      "missing_after": {
+        "cidade": 277,
+        "bairro": 107,
+        "uf": 0
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "MGA"
+    },
+    {
+      "source": "01",
+      "candidates": 230,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 230,
+        "bairro": 230,
+        "uf": 230
+      },
+      "missing_after": {
+        "cidade": 230,
+        "bairro": 230,
+        "uf": 230
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "ARC Space"
+    },
+    {
+      "source": "02",
+      "candidates": 122,
+      "filled": {
+        "uf": 28
+      },
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 94,
+        "bairro": 94,
+        "uf": 122
+      },
+      "missing_after": {
+        "cidade": 94,
+        "bairro": 94,
+        "uf": 94
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "DRX"
+    },
+    {
+      "source": "03",
+      "candidates": 13,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 13
+      },
+      "missing_after": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 13
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Urban Prime"
+    },
+    {
+      "source": "04",
+      "candidates": 224,
+      "filled": {
+        "cidade": 8,
+        "bairro": 14,
+        "uf": 14
+      },
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 181,
+        "bairro": 171,
+        "uf": 224
+      },
+      "missing_after": {
+        "cidade": 173,
+        "bairro": 157,
+        "uf": 210
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Pirâmide"
+    },
+    {
+      "source": "05",
+      "candidates": 22,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 22
+      },
+      "missing_after": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 22
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "MOSS / Icon"
+    },
+    {
+      "source": "06",
+      "candidates": 1920,
+      "filled": {
+        "uf": 507
+      },
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 1406,
+        "bairro": 1200,
+        "uf": 1750
+      },
+      "missing_after": {
+        "cidade": 1406,
+        "bairro": 1200,
+        "uf": 1243
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Compartilhado"
+    },
+    {
+      "source": "07",
+      "candidates": 73,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 71,
+        "bairro": 47,
+        "uf": 73
+      },
+      "missing_after": {
+        "cidade": 71,
+        "bairro": 47,
+        "uf": 73
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "TF"
+    },
+    {
+      "source": "08",
+      "candidates": 5,
+      "filled": {
+        "bairro": 1
+      },
+      "corrected": {},
+      "unsupported_values_cleared": {
+        "uf": 1
+      },
+      "missing_before": {
+        "cidade": 1,
+        "bairro": 3,
+        "uf": 0
+      },
+      "missing_after": {
+        "cidade": 1,
+        "bairro": 2,
+        "uf": 1
+      },
+      "ai_assisted_fields": 1,
+      "source_name": "Brascon avulsos"
+    },
+    {
+      "source": "09",
+      "candidates": 170,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 170,
+        "bairro": 0,
+        "uf": 0
+      },
+      "missing_after": {
+        "cidade": 170,
+        "bairro": 0,
+        "uf": 0
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Elevare"
+    },
+    {
+      "source": "10",
+      "candidates": 161,
+      "filled": {
+        "cidade": 20,
+        "bairro": 20,
+        "uf": 20,
+        "logradouro": 20,
+        "numero": 20
+      },
+      "corrected": {
+        "endereco": 20
+      },
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 161,
+        "bairro": 88,
+        "uf": 161
+      },
+      "missing_after": {
+        "cidade": 141,
+        "bairro": 68,
+        "uf": 141
+      },
+      "ai_assisted_fields": 120,
+      "source_name": "Bauten"
+    },
+    {
+      "source": "11",
+      "candidates": 0,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {},
+      "missing_after": {},
+      "ai_assisted_fields": 0,
+      "source_name": "Mídia complementar"
+    },
+    {
+      "source": "12",
+      "candidates": 8,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {
+        "cidade": 8,
+        "uf": 8,
+        "bairro": 2
+      },
+      "missing_before": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 0
+      },
+      "missing_after": {
+        "cidade": 8,
+        "bairro": 2,
+        "uf": 8
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Avulsos Holanda"
+    },
+    {
+      "source": "13",
+      "candidates": 177,
+      "filled": {
+        "uf": 177
+      },
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 177
+      },
+      "missing_after": {
+        "cidade": 0,
+        "bairro": 0,
+        "uf": 0
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Gold Hotel Tambaú"
+    },
+    {
+      "source": "14",
+      "candidates": 350,
+      "filled": {},
+      "corrected": {},
+      "unsupported_values_cleared": {},
+      "missing_before": {
+        "cidade": 350,
+        "bairro": 0,
+        "uf": 350
+      },
+      "missing_after": {
+        "cidade": 350,
+        "bairro": 0,
+        "uf": 350
+      },
+      "ai_assisted_fields": 0,
+      "source_name": "Gold Hotel Bessa"
+    }
+  ],
+  "evidence": "Immutable input and reconciled files under back-end/reports/fontes/; reviewed manifest in apps/robot/fixtures/location-reviews.json. Missing values stay pending; candidate counts do not establish availability."
+}

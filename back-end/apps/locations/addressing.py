@@ -2,7 +2,7 @@
 
 import re
 
-from .normalization import canonical_city, normalized
+from .normalization import canonical_city, normalized, location_from_address
 
 # Names confirmed in the municipal neighborhood map and present in our sources.
 JOAO_PESSOA_DISTRICTS = ("Altiplano", "Cabo Branco", "Jardim Oceania", "Tambaú", "Brisamar", "Bessa")
@@ -26,6 +26,10 @@ class AddressNormalizer:
         result = {key: data.get(key, "") or "" for key in
                   ("endereco", "logradouro", "numero", "complemento", "cidade", "bairro", "uf", "cep")}
         raw = re.sub(r"^\s*Endere[çc]o\s*:\s*", "", result["endereco"], flags=re.I).strip()
+        documented = location_from_address(raw)
+        for field, value in documented.items():
+            if not result[field]:
+                result[field] = value
         parts = [part.strip() for part in raw.split(",")]
         first = parts[0] if parts else ""
         street_and_district = re.split(r"\s+[-–]\s+", first, maxsplit=1)
@@ -43,13 +47,9 @@ class AddressNormalizer:
                                      if re.search(r"\s*".join(map(re.escape, normalized(city).split())), normalized(tail))), "")
         district = cls.district(result["bairro"] or tail, result["cidade"])
         if district:
-            result["bairro"], result["cidade"] = district, "João Pessoa"
+            result["bairro"] = district
         result["cidade"] = canonical_city(result["cidade"]) or result["cidade"]
-        if result["cidade"] == "Bananeiras":
-            # Business catalog rule supplied by the operator; retain the raw
-            # locality in endereco and postal evidence, not in the main bairro.
-            result["bairro"] = "Centro"
-        if result["cidade"]:
+        if result["cidade"] in ("João Pessoa", "Cabedelo", "Bananeiras"):
             result["uf"] = result["uf"] or "PB"
         return result
 

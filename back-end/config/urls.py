@@ -14,12 +14,14 @@ from apps.locations.views import AdminRegionViewSet, PublicRegionViewSet
 from apps.locations.views import LocationViewSet
 from apps.properties.views import AdminPropertyViewSet, PublicPropertyViewSet
 from apps.robot.api import MGAImportViewSet, MGAUnitViewSet
+from apps.robot.external_api import RobotImportViewSet, RobotUnitViewSet
+from apps.robot.mcp_proxy import RemoteMCPView
 
 router = DefaultRouter()
 router.register("admin/robot/mga/extracoes", MGAImportViewSet, basename="robot-mga-extracoes")
 router.register("admin/robot/mga/unidades", MGAUnitViewSet, basename="robot-mga-unidades")
-router.register("admin/robot/extracoes", MGAImportViewSet, basename="robot-extracoes")
-router.register("admin/robot/unidades", MGAUnitViewSet, basename="robot-unidades")
+router.register("admin/robot/extracoes", RobotImportViewSet, basename="robot-extracoes")
+router.register("admin/robot/unidades", RobotUnitViewSet, basename="robot-unidades")
 router.register("localizacao", LocationViewSet, basename="localizacao")
 router.register("imoveis", PublicPropertyViewSet, basename="public-imoveis")
 router.register("leads", PublicLeadViewSet, basename="public-leads")
@@ -35,6 +37,7 @@ router.register("admin/regioes", AdminRegionViewSet, basename="admin-regioes")
 router.register("admin/banners", AdminBannerViewSet, basename="admin-banners")
 
 urlpatterns = [
+    path('api/admin/robot/mcp/',RemoteMCPView.as_view(),name='robot-mcp'),
     path("api/site-content/", PublicSiteContent.as_view()),
     path("api/admin/customizacao/", AdminCustomization.as_view()),
     path("api/admin/customizacao/imagens/", AdminCustomizationUpload.as_view()),

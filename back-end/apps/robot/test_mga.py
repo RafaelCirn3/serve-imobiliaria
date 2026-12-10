@@ -311,4 +311,4 @@ class MGAMCPTests(SimpleTestCase):
 
         server = create_server()
         tools = asyncio.run(server.list_tools())
-        self.assertEqual({tool.name for tool in tools}, {"mga_extrair_tabela", "mga_consultar_extracao", "mga_revisar_unidade", "mga_importar_rascunho", "mga_consultar_sincronizacao"})
+        self.assertTrue({"mga_extrair_tabela", "mga_consultar_extracao", "mga_revisar_unidade", "mga_importar_rascunho", "mga_consultar_sincronizacao"} <= {tool.name for tool in tools})

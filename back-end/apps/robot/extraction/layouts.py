@@ -413,8 +413,6 @@ class TropicalAvulsoParser(DeveloperTableParser):
                             fields["area_informada"] = fields["area_privativa"] = area
                     if re.search(r"\bLotes\b", description, re.I):
                         warnings.append("OFERTA_CONJUNTA_REQUER_CONFERENCIA")
-                    if fields["cidade"] in ("Campina Grande", "Conde", "Bayeux"):
-                        warnings.append("FORA_DA_AREA_ATENDIDA")
                     if not fields["valor"]:
                         warnings.append("PRECO_TOTAL_PENDENTE")
                     results.append(unit_result(fields, {"celulas": cells, "situacao": status,

@@ -10,3 +10,4 @@ front-end/dist/
 front-end/.angular/
 __pycache__/
 *.pyc
+back-end/robot-documents/

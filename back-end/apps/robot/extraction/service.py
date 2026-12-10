@@ -28,7 +28,7 @@ from apps.robot.sources import DEFAULT_SOURCES
 from apps.robot.profile_defaults import PROFILES
 
 
-CONTEXT_FIELDS = {"empreendimento", "cidade", "bairro", "tipo", "finalidade", "construtora", "endereco", "natureza_area", "origem_comercial"}
+CONTEXT_FIELDS = {"empreendimento", "cidade", "bairro", "uf", "tipo", "finalidade", "construtora", "endereco", "natureza_area", "origem_comercial"}
 EDITABLE_FIELDS = {"empreendimento", "unidade", "torre", "andar", "tipologia", "valor", "area_informada", "medidas", "cidade", "bairro", "uf", "endereco", "tipo", "finalidade", "descricao", "construtora", "quartos", "suites", "vagas", "mobiliado"}
 EDITABLE_FIELDS |= {"previsao_entrega", "registro_incorporacao"}
 EDITABLE_FIELDS |= {"area_total", "area_privativa", "logradouro", "numero", "complemento", "cep"}
@@ -72,12 +72,11 @@ def inspect_table(content, filename, context=None, allow_ocr=True, extractor=Non
         raise ExtractionError("Contexto deve conter textos de até 255 caracteres.")
     if context.get("natureza_area") not in (None, "total", "privativa"):
         raise ExtractionError("Natureza da área deve ser total ou privativa.")
-    parser_class, developer = parser_for_source(source_folder_id)
-    if developer_profile is not None:
-        parser_class = type(get_parser(developer_profile))
+    parser_class, developer = (type(get_parser(developer_profile)),developer_profile) if developer_profile is not None else parser_for_source(source_folder_id)
     if source_folder_id and parser_class is GenericTableParser:
-        profile = next(profile for (_, folder_id), profile in zip(DEFAULT_SOURCES, PROFILES) if folder_id == source_folder_id)
-        context = {"origem_comercial": profile["origin"], **context}
+        profile = next((profile for (_, folder_id), profile in zip(DEFAULT_SOURCES, PROFILES) if folder_id == source_folder_id),None)
+        if profile:
+            context = {"origem_comercial": profile["origin"], **context}
     pages = (extractor or DocumentExtractor()).extract(content, filename, allow_ocr=allow_ocr,
                                                        prefer_native=parser_class is not MGATableParser)
     return inspect_pages(pages, filename, context, source_folder_id, hashlib.sha256(content).hexdigest(), developer_profile=developer_profile)
@@ -85,10 +84,11 @@ def inspect_table(content, filename, context=None, allow_ocr=True, extractor=Non
 
 def inspect_pages(pages, filename, context, source_folder_id, content_sha256, developer_profile=None):
     """Replay immutable extracted evidence through the current source parser."""
-    parser_class, developer = parser_for_source(source_folder_id)
-    if developer_profile is not None:
-        parser_class, developer = type(get_parser(developer_profile)), developer_profile
+    parser_class, developer = (type(get_parser(developer_profile)),developer_profile) if developer_profile is not None else parser_for_source(source_folder_id)
     reference = reference_for(source_folder_id, filename, context)
+    if developer_profile=='generico' and source_folder_id not in {folder for _,folder in DEFAULT_SOURCES}:
+        reference={**reference,'id':'external:'+hashlib.sha256((context.get('origem_comercial','')+'|'+context.get('empreendimento','')).encode()).hexdigest(),
+            'source_code':'external','source_folder_id':source_folder_id,'layout':'generic','identity_pending':not bool(context.get('empreendimento'))}
     parse_context = {**context, "empreendimento": reference["canonical_name"],
                      "avulso": "avulsos" in normalize(filename, metadata=True)}
     units = parser_class().parse(pages, parse_context)
@@ -98,13 +98,15 @@ def inspect_pages(pages, filename, context, source_folder_id, content_sha256, de
         if not (reference["source_code"] == "04" and reference["canonical_name"] in ("", "Terreno Praia Bela", "Pirâmide Intermares")) and "avulsos" not in normalize(reference["canonical_name"], metadata=True):
             units = complement_units(units, pages)
     for unit in units:
+        for resolution in unit.raw.get('resolucoes_localidade', []):
+            resolution.update(source_sha256=content_sha256, reference=reference['id'])
         unit.fields, mapping_warnings, decisions = map_values(unit.fields, area_kind=context.get('natureza_area'))
         unit.warnings = sorted(set(unit.warnings + mapping_warnings))
         if decisions:
             unit.raw['direcionamento_campos'] = decisions
         unit.raw["reference_id"] = reference["id"]
         unit.raw.setdefault("layout_parser", parser_class.version)
-    return {"parser_version": parser_class.version, "developer_profile": developer,
+    return {"parser_version": parser_class.version, "developer_profile": developer, 'location_policy_version':'document-locality-2',
             "reference": reference,
             "content_sha256": content_sha256,
             "filename": filename, "context": context, "pages": [asdict(page) for page in pages],
@@ -113,12 +115,12 @@ def inspect_pages(pages, filename, context, source_folder_id, content_sha256, de
 
 @transaction.atomic
 def stage_table(result, source_folder_id="", drive_file_id=""):
-    identity = hashlib.sha256(json.dumps([result["content_sha256"], result["parser_version"], result["context"]], sort_keys=True).encode()).hexdigest()
+    identity = hashlib.sha256(json.dumps([result["content_sha256"], result["parser_version"], result["context"], result.get('location_policy_version','legacy'), result.get('submission_digest')], sort_keys=True).encode()).hexdigest()
     document, created = TableImport.objects.get_or_create(identity=identity, defaults={
         "content_sha256": result["content_sha256"], "filename": result["filename"][:255], "source_folder_id": source_folder_id,
         "drive_file_id": drive_file_id, "developer_profile": result.get("developer_profile", "mga"),
         "parser_version": result["parser_version"], "context": result["context"],
-        "extraction": {"reference": reference_for(source_folder_id, result["filename"], result["context"]),
+        "extraction": {'location_policy_version':result.get('location_policy_version','legacy'), "reference": result.get('reference') or reference_for(source_folder_id, result["filename"], result["context"]),
                        "pages": [{key: page[key] for key in ("number", "method", "text", "width", "height")} for page in result["pages"]], "warnings": result["warnings"]},
     })
     if created:
@@ -207,6 +209,8 @@ def commercial_unit_key(fields):
     supplier = fields.get("origem_comercial") or fields.get("construtora") or ""
     identity = [supplier] + [fields.get(field, "") or "" for field in
                             ("empreendimento", "cidade", "tipo", "finalidade", "torre", "unidade")]
+    if fields.get('uf') and fields['uf'].upper() != 'PB':
+        identity.append(fields['uf'].upper())
     return hashlib.sha256("|".join(normalize(value) for value in identity).encode()).hexdigest()
 
 

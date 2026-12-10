@@ -33,10 +33,11 @@ services:
     command: >-
       sh -c "python manage.py migrate --noinput &&
       python manage.py collectstatic --noinput &&
-      gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 2 --timeout 60"
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 2 --timeout 180"
     volumes:
       - media_data:/app/media
       - static_data:/app/staticfiles
+      - robot_documents:/app/robot-documents
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -50,6 +51,22 @@ services:
       dockerfile: Dockerfile.production
     ports:
       - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  mcp:
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    env_file:
+      - ./back-end/.env.production
+    environment:
+      SERVE_API_URL: http://api:8000
+      SERVE_MCP_HOSTS: "mcp:* 127.0.0.1:* localhost:* servenegociosimobiliarios.com.br"
+    command: python -m apps.robot.mcp_server --http
+    ports:
+      - "127.0.0.1:8001:8001"
     depends_on:
       - api
     restart: unless-stopped
@@ -94,3 +111,4 @@ volumes:
   static_data:
   redis_data:
   beat_data:
+  robot_documents:

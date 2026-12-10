@@ -4,6 +4,7 @@ import re
 from datetime import date
 from django.utils import timezone
 from apps.robot.profiles import normalize
+from apps.locations.normalization import location_from_address
 
 
 MONTHS = {name: index for index, name in enumerate(("janeiro", "fevereiro", "marco", "abril", "maio", "junho",
@@ -48,6 +49,12 @@ def document_complements(pages, project=""):
                 if not street:
                     continue
                 address = street.group(0).strip()
+                documented = location_from_address(address)
+                if documented:
+                    add('endereco', address, page, line)
+                    for field, value in documented.items():
+                        add(field, value, page, line)
+                    continue
                 key = normalize(address, metadata=True)
                 cities = [city for city in ('João Pessoa', 'Cabedelo', 'Bananeiras')
                           if normalize(city, metadata=True) in key]
@@ -61,6 +68,8 @@ def document_complements(pages, project=""):
         for match in re.finditer(r"Endere[çc]o(?:\s+do\s+(?:Empreendimento|Im[óo]vel))?\s*:\s*([^\n]+)", page.text, re.I):
             address = match.group(1).strip()
             add("endereco", address, page, match.group(0))
+            for field, value in location_from_address(address).items():
+                add(field, value, page, match.group(0))
             address_key = normalize(address, metadata=True)
             for city in ("João Pessoa", "Cabedelo", "Bananeiras", "Lucena", "Conde", "Pitimbu", "Natal"):
                 if re.search(r"\b" + re.escape(normalize(city, metadata=True)) + r"\b", address_key):
@@ -101,13 +110,16 @@ def complement_units(units, pages):
             current = unit.fields.get(key)
             if not current:
                 unit.fields[key] = value
+                if key in ('cidade', 'bairro', 'uf', 'endereco'):
+                    proof = next(e for e in evidence if e['field'] == key and e['value'] == value)
+                    unit.raw.setdefault('resolucoes_localidade', []).append({
+                        'field': key, 'before': current, 'after': value, 'method': 'document-rule',
+                        'assistance': 'deterministic', 'page': proof['page'], 'excerpt': proof['excerpt'], 'status': 'applied'})
             elif normalize(current, metadata=True) != normalize(value, metadata=True):
                 unit.warnings.append(f"COMPLEMENTO_CONFLITANTE:{key}")
         unit.warnings.extend(f"COMPLEMENTO_CONFLITANTE:{key}" for key in conflicts)
         if facts.get("valid_until") and date.fromisoformat(facts["valid_until"]) < timezone.localdate():
             unit.warnings.append("VIGENCIA_EXPIRADA")
-        if unit.fields.get("cidade") in ("Lucena", "Conde", "Pitimbu", "Natal"):
-            unit.warnings.append("FORA_DA_AREA_ATENDIDA")
         unit.raw["complementos_documento"] = {"facts": facts, "evidence": evidence, "conflicts": conflicts}
         unit.warnings = sorted({warning for warning in unit.warnings if not
             (warning.startswith("CAMPO_PENDENTE:") and unit.fields.get(warning.split(":", 1)[1]))})

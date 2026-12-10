@@ -2,7 +2,13 @@
 
 Atualizado em 10/12/2026. Este arquivo concentra decisões, estado conhecido e próximas tarefas. Os manuais em `docs/` explicam os contratos; os JSONs preservam as evidências. Contagens históricas não substituem consulta atual às fontes.
 
+Revisão posterior em produção via MCP: versão `2575b95` implantada, galeria MOSS ampliada de seis para dez fotos, galeria manual SETAI selecionada de 18 para dez e descrições de book conferidas para os dois empreendimentos. Os oito rascunhos SETAI receberam descrição compartilhada, mas ainda exigem reconferência de preço/vigência e disponibilidade. Brisas e Alteza receberam agrupamento. Permanecem 279 unidades publicadas e 16 rascunhos, sem nova publicação ou aprovação de estoque. [Comprovante resumido](docs/revisao-producao-2026-12-10.json).
+
 ## Etapa atual: preparação por empreendimento
+
+MCP geral: implementadas submissão de campos por IA externa, anexos privados com retorno visual, vinculação de fotos a rascunhos e serviço remoto autenticado na API. As ferramentas MGA foram mantidas como compatibilidade. [Contrato e conexão](docs/mcp-geral.md). O comando `enviar-evidencias` transfere a conciliação ao estágio privado do servidor, sem importar ou publicar imóveis.
+
+Conciliação em 10/12: removida a limitação às três cidades, preservando cidade/bairro/UF do documento. Reavaliadas 85 tabelas e 4.277 candidatos: **849 campos preenchidos, 20 endereços corrigidos e 19 valores sem suporte retirados**. Os 187 Alliance em RN não são bloqueados por geografia. Rastreados **121 ajustes assistidos por IA**, sem contar regras determinísticas como IA. Preços, áreas, tipos e finalidades preservados. [Funcionamento](docs/localidades-e-revisao-assistida.md), [relatório por fonte](docs/localidades-fontes-2026-12-10.json). Alterações locais, sem publicação ou escrita em produção.
 
 A captura das 85 tabelas selecionadas está concluída; o censo independente cobre 12 delas. A prioridade é concluir os empreendimentos com poucas pendências antes de ampliar os layouts complexos.
 
@@ -46,7 +52,7 @@ Não apagar unidades para reduzir a fila. A prévia não aprova conteúdo, mídi
 
 ## Escopo conhecido e limites
 
-Inventário/extração/classificação: evidências de 06–07/12/2026. Última conferência de implantação em 10/12: revisão `d8e0781`, 279 registros publicados e 16 rascunhos; apresentação pública com 12 anúncios, dez empreendimentos e 279 unidades de catálogo. Nenhum estoque confirmado aprovado nessa conferência. Esta revisão de código não altera produção.
+Inventário/extração/classificação: evidências de 06–07/12/2026. Última conferência de produção em 10/12: revisão `2575b95`, 279 registros publicados e 16 rascunhos; apresentação pública com 12 anúncios, dez grupos de empreendimento e 279 unidades de catálogo. Nenhum estoque confirmado aprovado nessa conferência. Comparados os 295 cadastros ao backup e verificadas as 82 imagens dos 12 anúncios, sem divergências comerciais ou falhas de carregamento.
 
 | Indicador | Quantidade |
 | --- | ---: |
@@ -68,20 +74,20 @@ Extração de 100% das tabelas selecionadas não significa 100% dos imóveis enc
 
 | Fonte comercial | Candidatos | Principais pendências e próximo trabalho |
 | --- | ---: | --- |
-| Alliance | 503 | 187 fora da área atendida; 13 conflitos entre quartos e suítes. Conferir tipologias conflitantes e censo das 18 tabelas. |
+| Alliance | 503 | Geografia liberada: 180 Ibiá Pipa em Tibau do Sul/RN e sete Aura em Natal/RN. Restam 13 conflitos quartos/suítes, censo das 18 tabelas e conferências comerciais/mídia. |
 | MGA | 299 | Cidade ausente em 277; natureza da área pendente em 129; preço pendente em 50. Complementar por empreendimento e conciliar versões. |
 | ARC Space | 230 | Localização, natureza de área e disponibilidade pendentes nos 230. Censo e revisão das plantas; preços ocultos não são valores comerciais atuais. |
 | DRX | 122 | Cidade/bairro ausentes em 94; disponibilidade pendente em 98 e promoção a conferir em 78. O enriquecimento de quartos/suítes/vagas já foi implementado. |
 | Urban Prime | 13 | Censo 13/13; natureza da área e disponibilidade pendentes nos 13. Confirmar logradouro e condições comerciais, depois mídia. |
-| Pirâmide | 224 | 19 indisponíveis fora da fila de complementação. Nos demais, disponibilidade pendente em 205, cidade em 181 e bairro em 171. Tratar cada layout separadamente. |
+| Pirâmide | 224 | 19 indisponíveis fora da fila de complementação. Cidade dos oito Sandro Barros documentada pelo book; restam 173 sem cidade. Disponibilidade, tipologia e demais campos continuam por referência. |
 | MOSS / Icon | 22 | Versão concluída: 21 disponíveis publicados e uma reservada excluída. Monitorar alteração do documento; não reabrir tarefas por alertas históricos do parser. |
 | Compartilhado | 1.920 | 352 indisponíveis fora da complementação. Restam 1.187 com preço pendente, 1.359 com natureza de área pendente e 1.363 sem disponibilidade comprovada. Priorizar escala/legenda por referência Get, Raveo e Eloy. |
 | TF | 73 | 30 indisponíveis fora da complementação. Nos 43 restantes, natureza de área e disponibilidade pendentes; cidade ausente em 41. Preservar preços malformados para conferência. |
-| Brascon avulsos | 5 | Censo 5/5; bairro ausente em três, tipo em dois e cidade em um. Completar fichas individuais com evidência. |
+| Brascon avulsos | 5 | Censo 5/5; bairro The Diamond recuperado do título da ficha. Restam bairro em dois, tipo em dois e cidade em um; não presumir João Pessoa pelo bairro. |
 | Elevare | 170 | Conflitos de endereço/bairro nos 170; cidade ausente nos 170 e preço em 48. Conciliar versões MGA/06/09 sem escolher preço arbitrariamente. |
-| Bauten | 161 | Cidade ausente nos 161; vigência expirada e natureza da área pendente em 127; bairro ausente em 88. Solicitar/conferir versão comercial atual e completar localização por projeto. |
+| Bauten | 161 | Farol 137: localização dos 20 candidatos recuperada da página 2. Restam 141 sem cidade; vigência, área e versão comercial exigem conferência. Detalhes no relatório de localidades. |
 | Mídia complementar | 0 | Vincular arquivos apenas a referências comprovadas; não cria ofertas comerciais. |
-| Avulsos Holanda | 8 | Censo 8/8; duas permutas sem identidade/preço de venda e uma pendência de natureza da área. Tratar permuta e garagem conforme tipos suportados. |
+| Avulsos Holanda | 8 | Censo 8/8. Retiradas cidade/UF presumidas e bairro herdado das duas fichas Prime; confirmar localidade por documento. Permutas e garagem continuam exigindo tratamento próprio. |
 | Gold Hotel Tambaú | 177 | 112 indisponíveis fora da complementação; 65 com vigência expirada e layout a homologar. Obter tabela atual antes de liberar ofertas. |
 | Gold Hotel Bessa | 350 | 28 indisponíveis fora da complementação; 322 com vigência expirada, disponibilidade e natureza de área pendentes. Conferir cidade e nova versão. |
 
@@ -95,6 +101,17 @@ Captação de proprietários, persistência/idempotência de leads, ViaCEP, ende
 - [ ] Revisar ruas, números, complementos e coordenadas do catálogo legado sem inferir precisão ausente.
 - [ ] Conferir filtros, mapas e cobertura do geocodificador no catálogo real de João Pessoa, Cabedelo e Bananeiras.
 - [ ] Validar dispositivo físico e Safari; a regressão cobre Chromium desktop e celular emulado.
+
+## Continuação das localidades
+
+- [x] Aceitar municípios e UFs brasileiras documentados no extrator, cadastro, busca, ViaCEP e geocodificação.
+- [x] Preservar o bairro de Bananeiras em vez de forçar Centro.
+- [x] Identificar complementos assistidos por IA com hash, página, trecho, campo, valor anterior e revisão.
+- [x] Conferir invariantes comerciais nos 4.277 candidatos e bloquear reaproveitamento de revisão quando muda a fonte.
+- [ ] Obter documentos complementares que identifiquem os municípios ausentes: MGA 277, ARC 230, DRX 94, Pirâmide 173, Compartilhado 1.406, TF 71, Brascon um, Elevare 170, Bauten 141, Holanda oito e Hotel Bessa 350. Essas contagens incluem indisponíveis e versões; não equivalem a imóveis únicos.
+- [ ] Conciliar os cadastros já importados com a nova evidência antes de sincronizar produção. Esta rodada não altera os 295 registros em produção.
+
+Validação das localidades: 299 testes de propriedades, robô, localizações e conteúdo aprovados; build Angular aprovado e sem migrações novas. Regressão Chromium desktop/celular aprovada, incluindo cadastro em Recife/PE, cidade dinâmica e bairros correspondentes. Relatórios detalhados ficam em `back-end/reports/fontes/localidades-conferidas-2026-12-10*.json` e o resumo versionado em [localidades-fontes-2026-12-10.json](docs/localidades-fontes-2026-12-10.json).
 
 ## Referências e validação
 

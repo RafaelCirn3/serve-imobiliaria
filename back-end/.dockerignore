@@ -6,3 +6,7 @@ media/
 staticfiles/
 .venv/
 venv/
+robot-documents/
+reports/
+.env.production
+.env.*

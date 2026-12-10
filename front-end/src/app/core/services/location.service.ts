@@ -11,8 +11,9 @@ export class LocationService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/localizacao`;
   cep(cep: string): Observable<PostalAddress> { return this.http.get<PostalAddress>(`${this.url}/cep/`, { params: { cep } }); }
-  addresses(cidade: string, logradouro: string): Observable<PostalAddress[]> {
-    return this.http.get<PostalAddress[]>(`${this.url}/enderecos/`, { params: { cidade, logradouro } });
+  cities(): Observable<string[]> { return this.http.get<string[]>(`${this.url}/cidades/`); }
+  addresses(cidade: string, logradouro: string, uf='PB'): Observable<PostalAddress[]> {
+    return this.http.get<PostalAddress[]>(`${this.url}/enderecos/`, { params: { cidade, logradouro, uf } });
   }
   neighborhoods(cidade: string): Observable<string[]> { return this.http.get<string[]>(`${this.url}/bairros/`, { params: { cidade } }); }
   streets(cidade: string, bairro: string): Observable<string[]> { return this.http.get<string[]>(`${this.url}/ruas/`, { params: { cidade, bairro } }); }

@@ -4,7 +4,7 @@ import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, distinctUntilChanged, map, merge, of, switchMap, timer } from 'rxjs';
 import { LocationService, PostalAddress } from '@core/services/location.service';
-import { SERVICE_CITIES, normalizedLocation } from '@core/models/property-options';
+import { SERVICE_CITIES } from '@core/models/property-options';
 
 @Component({
   selector: 'app-address-editor', standalone: true, imports: [ReactiveFormsModule, ControlHintComponent],
@@ -25,7 +25,7 @@ import { SERVICE_CITIES, normalizedLocation } from '@core/models/property-option
       <label>Número<input formControlName="numero" maxlength="30"></label>
       <label>Complemento<input formControlName="complemento" maxlength="120"></label>
       @if (message) { <p class="full hint" role="status">{{ message }}</p> }
-      @if (outsideArea) { <p class="full hint">A SERVE atende João Pessoa, Cabedelo e Bananeiras/PB. Este endereço está fora da área de atendimento.</p> }
+      <p class="full hint">Informe cidade, bairro e UF conforme a fonte. O cadastro aceita localidades de todo o Brasil.</p>
     </div>
   `,
   styles: [`
@@ -45,12 +45,6 @@ export class AddressEditorComponent implements OnInit {
   addresses: PostalAddress[] = [];
   message = '';
   private addressRevision = 0;
-
-  get outsideArea(): boolean {
-    const city = String(this.form.get('cidade')?.value || '').trim();
-    const uf = String(this.form.get('uf')?.value || '').toUpperCase();
-    return Boolean(city && (!this.cities.some((item) => normalizedLocation(item) === normalizedLocation(city)) || (uf && uf !== 'PB')));
-  }
 
   required(field: string): boolean { return this.form.get(field)?.hasValidator(Validators.required) ?? false; }
 
@@ -93,8 +87,8 @@ export class AddressEditorComponent implements OnInit {
       switchMap(({ city, street, uf }) => {
         this.addresses = [];
         const revision = this.addressRevision;
-        if (this.outsideArea || String(uf).toUpperCase() !== 'PB' || !city || String(street).trim().length < 3) return of({ addresses: [] as PostalAddress[], city, street, uf, revision });
-        return timer(500).pipe(switchMap(() => this.locations.addresses(city, street)), map((addresses) => ({ addresses, city, street, uf, revision })), catchError(() => of({ addresses: [] as PostalAddress[], city, street, uf, revision })));
+        if (!/^[a-z]{2}$/i.test(String(uf)) || !city || String(street).trim().length < 3) return of({ addresses: [] as PostalAddress[], city, street, uf, revision });
+        return timer(500).pipe(switchMap(() => this.locations.addresses(city, street, uf)), map((addresses) => ({ addresses, city, street, uf, revision })), catchError(() => of({ addresses: [] as PostalAddress[], city, street, uf, revision })));
       }), takeUntilDestroyed(this.destroyRef),
     ).subscribe(({ addresses, city, street, uf, revision }) => {
       if (revision !== this.addressRevision) return;

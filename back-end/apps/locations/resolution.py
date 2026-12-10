@@ -3,7 +3,7 @@
 from rest_framework.exceptions import APIException
 
 from .addressing import AddressNormalizer
-from .normalization import canonical_city
+from .normalization import canonical_city, BRAZIL_STATES
 from .services import search_address, geocode_address
 from .models import Region
 
@@ -16,11 +16,11 @@ class AddressResolver:
             region = Region.objects.filter(cidade=fields["cidade"], nome=fields["bairro"], ativo=True).first()
             if region:
                 fields["regiao"] = region.pk
-        if not canonical_city(fields["cidade"]) or not fields["logradouro"]:
+        if not canonical_city(fields["cidade"]) or not fields["logradouro"] or fields['uf'] not in BRAZIL_STATES:
             return {"fields": fields, "warnings": ["ENDERECO_INSUFICIENTE"], "evidence": evidence}
         if not fields["cep"]:
             try:
-                matches = [item for item in search_address(fields["cidade"], fields["logradouro"])
+                matches = [item for item in search_address(fields["cidade"], fields["logradouro"], fields['uf'])
                            if canonical_city(item.get("localidade", "")) == fields["cidade"] and item.get("uf") == fields["uf"]
                            and AddressNormalizer.street_key(item.get("logradouro", "")) == AddressNormalizer.street_key(fields["logradouro"])
                            and (not fields["bairro"] or AddressNormalizer.district(item.get("bairro", ""), fields["cidade"]) == fields["bairro"]

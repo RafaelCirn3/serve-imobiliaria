@@ -8,7 +8,7 @@ from drf_spectacular.utils import extend_schema
 from drf_spectacular.types import OpenApiTypes
 
 from apps.common.permissions import IsAdminUserOnly
-from .extraction.document import MAX_BYTES, ExtractionError
+from .extraction.document import MAX_BYTES, MAX_PDF_BYTES, ExtractionError
 from .extraction.service import commit_unit, inspect_table, review_unit, stage_table, validation_issues
 from .extraction.service import CONTEXT_FIELDS, parser_for_source
 from .sources import DEFAULT_SOURCES
@@ -51,10 +51,11 @@ class UploadSerializer(serializers.Serializer):
     drive_file_id = serializers.CharField(required=False, default="", max_length=128)
     preview = serializers.BooleanField(required=False, default=False)
     ocr = serializers.BooleanField(required=False, default=True)
+    perfil = serializers.ChoiceField(choices=['generico','mga','setai','icon'],required=False)
 
     def validate_arquivo(self, value):
-        if value.size > MAX_BYTES:
-            raise serializers.ValidationError("Arquivo maior que 15 MB.")
+        if value.size > (MAX_PDF_BYTES if value.name.lower().endswith('.pdf') else MAX_BYTES):
+            raise serializers.ValidationError("PDF: até 32 MB; outros formatos: até 15 MB.")
         return value
 
     def validate_contexto(self, value):
@@ -98,7 +99,7 @@ class LocalResultSerializer(serializers.Serializer):
                 and isinstance(unit.get("page"), int) and isinstance(unit.get("row"), int)
                 and isinstance(unit.get("method"), str) for unit in result["units"]):
             raise serializers.ValidationError("Unidades inválidas.")
-        if not isinstance(result["warnings"], list) or len(json.dumps(result, ensure_ascii=False)) > 2_000_000:
+        if not isinstance(result["warnings"], list) or len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > 8*1024*1024:
             raise serializers.ValidationError("Resultado local excede o limite de tamanho.")
         return result
 
@@ -160,8 +161,9 @@ class MGAImportViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         values = serializer.validated_data
         file = values["arquivo"]
         try:
-            result = inspect_table(file.read(MAX_BYTES + 1), file.name, context=values["contexto"],
-                                   allow_ocr=values["ocr"], source_folder_id=values["source_folder_id"])
+            profile=values.get('perfil') or ('generico' if self.__class__.__name__=='RobotImportViewSet' and not values['source_folder_id'] else None)
+            result = inspect_table(file.read(MAX_PDF_BYTES + 1), file.name, context=values["contexto"],
+                                   allow_ocr=values["ocr"], source_folder_id=values["source_folder_id"],developer_profile=profile)
         except ExtractionError as exc:
             raise serializers.ValidationError({"arquivo": str(exc)}) from None
         if values["preview"]:

@@ -2,26 +2,38 @@
 
 import base64
 import os
+import json
+import re
+from .mcp_auth_context import incoming_token
 
 import httpx
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import FastMCP, Image
+
 
 
 def create_server():
-    server = FastMCP("Serve — robô MGA")
+    from mcp.server.transport_security import TransportSecuritySettings
+    hosts=os.environ.get('SERVE_MCP_HOSTS','127.0.0.1:* localhost:* servenegociosimobiliarios.com.br').split()
+    server = FastMCP("SERVE — tabelas e imagens",stateless_http=True,json_response=True,
+        max_request_body_size=48*1024*1024,transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,allowed_hosts=hosts,
+            allowed_origins=['https://'+host for host in hosts if '*' not in host]))
     base_url = os.environ.get("SERVE_API_URL", "http://127.0.0.1:8000").rstrip("/")
 
     def request(method, path, **kwargs):
-        token = os.environ.get("SERVE_API_TOKEN", "")
+        token = incoming_token.get() if os.environ.get('SERVE_MCP_HTTP')=='1' else (incoming_token.get() or os.environ.get("SERVE_API_TOKEN", ""))
         if not token:
             raise ValueError("Configure SERVE_API_TOKEN com JWT de administrador.")
-        if not base_url.startswith("https://") and not base_url.startswith(("http://127.0.0.1:", "http://localhost:")):
+        if not base_url.startswith("https://") and not base_url.startswith(("http://127.0.0.1:", "http://localhost:")) and base_url!='http://api:8000':
             raise ValueError("Use HTTPS para conectar a uma API remota.")
+        headers={"Authorization": f"Bearer {token}"}
+        if base_url=='http://api:8000':
+            headers.update(Host=os.environ.get('SERVE_API_HOST','servenegociosimobiliarios.com.br'),**{'X-Forwarded-Proto':'https'})
         with httpx.Client(timeout=180, follow_redirects=False) as client:
-            response = client.request(method, base_url + path, headers={"Authorization": f"Bearer {token}"}, **kwargs)
+            response = client.request(method, base_url + path, headers=headers, **kwargs)
         if response.status_code >= 400:
             # Nenhuma exceção do cliente HTTP contendo headers é exposta ao host.
-            raise ValueError(f"API Serve retornou HTTP {response.status_code}. Confira os campos e permissões na API.")
+            raise ValueError(f"API Serve retornou HTTP {response.status_code}: {response.text[:1500] if response.headers.get('content-type','').startswith('application/json') else 'Confira campos e permissões.'}")
         return response.json()
 
     @server.tool()
@@ -58,8 +70,82 @@ def create_server():
         """Cria rascunho de unidade validada. Repetição não duplica nem altera imóvel existente."""
         return request("POST", f"/api/admin/robot/mga/unidades/{int(unidade_id)}/importar/")
 
+    def identifier(value):
+        from uuid import UUID
+        return str(UUID(value))
+
+    @server.tool()
+    def robot_listar_extracoes(pagina:int=1)->dict:
+        """Lista extrações de todas as fontes disponíveis no servidor, incluindo as conciliadas pelo robô e enviadas por IA externa."""
+        if pagina<1:raise ValueError('Página deve ser positiva.')
+        return request('GET',f'/api/admin/robot/extracoes/?page={pagina}')
+
+    @server.tool()
+    def robot_obter_contrato()->dict:
+        """Consulta os campos aceitos, tipos, formato de unidades e regras de anexos antes de enviar dados de qualquer construtora."""
+        return request('GET','/api/admin/robot/extracoes/contrato/')
+
+    @server.tool()
+    def robot_extrair_tabela(nome:str,arquivo_base64:str,contexto:dict|None=None,source_folder_id:str='',perfil:str='generico',salvar:bool=False)->dict:
+        """Lê PDF/PNG/JPEG/XLSX/CSV de qualquer origem. Prévia padrão; salvar cria candidatos privados, nunca publica. Informe source_folder_id e perfil vazio para despacho por fonte cadastrada."""
+        if len(arquivo_base64)>45*1024*1024:raise ValueError('Arquivo excede limite de 32 MB.')
+        content=base64.b64decode(arquivo_base64,validate=True)
+        data={'contexto':json.dumps(contexto or {}),'preview':str(not salvar).lower(),'source_folder_id':source_folder_id}
+        if perfil:data['perfil']=perfil
+        return request('POST','/api/admin/robot/extracoes/',files={'arquivo':(nome,content)},data=data)
+
+    @server.tool()
+    def robot_enviar_resultado(nome:str,arquivo_base64:str,origem:str,agente:str,unidades:list[dict],referencia_externa:str='')->dict:
+        """Recebe campos identificados por IA externa, de qualquer construtora, sem parser local. unidades=[{fields:{empreendimento,unidade,tipo,finalidade,valor,cidade,bairro,uf,...},page:1,excerpt:'trecho da fonte'}]. valor é total decimal; áreas total e privativa separadas. Fonte original obrigatória. Cria extração privada e pendências; não aprova nem publica."""
+        return request('POST','/api/admin/robot/extracoes/resultado-externo/',json={
+            'nome':nome,'arquivo_base64':arquivo_base64,'origem':origem,'agente':agente,
+            'unidades':unidades,'referencia_externa':referencia_externa})
+
+    @server.tool()
+    def robot_consultar_extracao(extracao_id:str)->dict:
+        """Retorna unidades, evidências, pendências e rascunhos vinculados de qualquer origem."""
+        return request('GET',f'/api/admin/robot/extracoes/{identifier(extracao_id)}/')
+
+    @server.tool()
+    def robot_revisar_unidade(unidade_id:int,campos:dict,aprovar:bool=False)->dict:
+        """Registra correções dos campos e revisão explícita. A aprovação da linha não publica imóvel ou confirma estoque."""
+        return request('PATCH',f'/api/admin/robot/unidades/{int(unidade_id)}/',json={'fields':campos,'approve':aprovar})
+
+    @server.tool()
+    def robot_importar_rascunho(unidade_id:int)->dict:
+        """Importa candidato validado como rascunho. Repetições preservam imóveis existentes."""
+        return request('POST',f'/api/admin/robot/unidades/{int(unidade_id)}/importar/')
+
+    @server.tool()
+    def robot_enviar_imagem(extracao_id:str,nome:str,arquivo_base64:str,escopo:str='documento',unidade_id:int|None=None,legenda:str='')->dict:
+        """Recebe JPEG/PNG/WebP/HEIC em anexo privado para análise da IA. escopo documento: screenshot/planta, nunca galeria; empreendimento: área comum comprovada; unidade: interior específico, exige unidade_id. Anexar não publica."""
+        return request('POST',f'/api/admin/robot/extracoes/{identifier(extracao_id)}/anexos/',json={
+            'nome':nome,'arquivo_base64':arquivo_base64,'escopo':escopo,'unidade_id':unidade_id,'legenda':legenda})
+
+    @server.tool()
+    def robot_listar_imagens(extracao_id:str)->list:
+        """Lista os anexos privados disponíveis para a IA analisar."""
+        return request('GET',f'/api/admin/robot/extracoes/{identifier(extracao_id)}/anexos/')
+
+    @server.tool()
+    def robot_ler_imagem(extracao_id:str,sha256:str)->Image:
+        """Entrega o conteúdo visual do anexo privado à IA como imagem MCP nativa."""
+        if not re.fullmatch('[a-f0-9]{64}',sha256):raise ValueError('SHA256 inválido.')
+        data=request('GET',f'/api/admin/robot/extracoes/{identifier(extracao_id)}/anexos/{sha256}/')
+        return Image(data=base64.b64decode(data['arquivo_base64']),format='jpeg')
+
+    @server.tool()
+    def robot_anexar_imagem_ao_rascunho(unidade_id:int,sha256:str,confirmar_vinculo:bool=False)->dict:
+        """Vincula foto de empreendimento/unidade a seu rascunho importado. Exige confirmação de identidade; mantém vistoria pendente, limita a dez e não altera publicados."""
+        return request('POST',f'/api/admin/robot/unidades/{int(unidade_id)}/anexar-imagem/',json={'sha256':sha256,'confirmar_vinculo':confirmar_vinculo})
+
     return server
 
 
 if __name__ == "__main__":
-    create_server().run(transport="stdio")
+    import sys
+    if '--http' in sys.argv:
+        from .mcp_transport import run_http
+        run_http(create_server())
+    else:
+        create_server().run(transport="stdio")

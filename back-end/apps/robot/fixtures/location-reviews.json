@@ -1,0 +1,63 @@
+[
+  {
+    "id": "farol-137-cidade-20261210",
+    "reference": "10:farol-137:comercial",
+    "source_sha256": "d3c7e21619da57a31c0c62f341e7358d721e97f6c8c15fab4b9c09c9b9088df7",
+    "field": "cidade", "value": "Cabedelo", "page": 2,
+    "excerpt": "Endereço: Rua Estivador Antônio Leandro\nRegistro de Incorporação: R-006-054499 de Souza, 137, Formosa, Cabedelo/PB",
+    "assistance": "ai-assisted", "review_state": "reviewed", "reviewed_by": "Codex — conferência visual do PDF original",
+    "reason": "Endereço dividido em duas linhas e intercalado com a coluna do registro de incorporação."
+  },
+  {
+    "id": "farol-137-bairro-20261210",
+    "reference": "10:farol-137:comercial",
+    "source_sha256": "d3c7e21619da57a31c0c62f341e7358d721e97f6c8c15fab4b9c09c9b9088df7",
+    "field": "bairro", "value": "Formosa", "page": 2,
+    "excerpt": "Endereço: Rua Estivador Antônio Leandro\nRegistro de Incorporação: R-006-054499 de Souza, 137, Formosa, Cabedelo/PB",
+    "assistance": "ai-assisted", "review_state": "reviewed", "reviewed_by": "Codex — conferência visual do PDF original"
+  },
+  {
+    "id": "farol-137-uf-20261210",
+    "reference": "10:farol-137:comercial",
+    "source_sha256": "d3c7e21619da57a31c0c62f341e7358d721e97f6c8c15fab4b9c09c9b9088df7",
+    "field": "uf", "value": "PB", "page": 2,
+    "excerpt": "Endereço: Rua Estivador Antônio Leandro\nRegistro de Incorporação: R-006-054499 de Souza, 137, Formosa, Cabedelo/PB",
+    "assistance": "ai-assisted", "review_state": "reviewed", "reviewed_by": "Codex — conferência visual do PDF original"
+  },
+  {
+    "id": "farol-137-logradouro-20261210",
+    "reference": "10:farol-137:comercial",
+    "source_sha256": "d3c7e21619da57a31c0c62f341e7358d721e97f6c8c15fab4b9c09c9b9088df7",
+    "field": "logradouro", "value": "Rua Estivador Antônio Leandro de Souza", "page": 2,
+    "value_fragments": ["Rua Estivador Antônio Leandro", "de Souza"],
+    "excerpt": "Endereço: Rua Estivador Antônio Leandro\nRegistro de Incorporação: R-006-054499 de Souza, 137, Formosa, Cabedelo/PB",
+    "assistance": "ai-assisted", "review_state": "reviewed", "reviewed_by": "Codex — conferência visual do PDF original"
+  },
+  {
+    "id": "farol-137-numero-20261210",
+    "reference": "10:farol-137:comercial",
+    "source_sha256": "d3c7e21619da57a31c0c62f341e7358d721e97f6c8c15fab4b9c09c9b9088df7",
+    "field": "numero", "value": "137", "page": 2,
+    "excerpt": "Endereço: Rua Estivador Antônio Leandro\nRegistro de Incorporação: R-006-054499 de Souza, 137, Formosa, Cabedelo/PB",
+    "assistance": "ai-assisted", "review_state": "reviewed", "reviewed_by": "Codex — conferência visual do PDF original"
+  },
+  {
+    "id": "farol-137-endereco-20261210",
+    "reference": "10:farol-137:comercial",
+    "source_sha256": "d3c7e21619da57a31c0c62f341e7358d721e97f6c8c15fab4b9c09c9b9088df7",
+    "field": "endereco", "value": "Rua Estivador Antônio Leandro de Souza, 137, Formosa, Cabedelo/PB", "page": 2,
+    "expected_before": "Rua Estivador Antônio Leandro",
+    "value_fragments": ["Rua Estivador Antônio Leandro", "de Souza, 137, Formosa, Cabedelo/PB"],
+    "excerpt": "Endereço: Rua Estivador Antônio Leandro\nRegistro de Incorporação: R-006-054499 de Souza, 137, Formosa, Cabedelo/PB",
+    "assistance": "ai-assisted", "review_state": "reviewed", "reviewed_by": "Codex — conferência visual do PDF original"
+  },
+  {
+    "id": "brascon-diamond-bairro-20261210",
+    "reference": "08:nao-identificado:comercial",
+    "source_sha256": "7638866249e2dafccd0de32b411a22c2bf8c24fa88e0ec39304ff5f5d1466c43",
+    "unit": "229", "field": "bairro", "value": "Cabo Branco", "page": 2,
+    "excerpt": "THE DIAMOND CABO BRANCO Nº 229",
+    "assistance": "ai-assisted", "review_state": "reviewed", "reviewed_by": "Codex — conferência do cabeçalho da ficha",
+    "reason": "O bairro está no cabeçalho; a cidade continua pendente por não constar na ficha."
+  }
+]

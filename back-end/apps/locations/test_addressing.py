@@ -16,7 +16,7 @@ from .resolution import AddressResolver
 from .services import LocationUnavailable
 
 
-ADDRESS = "Rua Josita Almeida, 373, Altiplano Cabo Branco"
+ADDRESS = "Rua Josita Almeida, 373, Altiplano Cabo Branco, João Pessoa/PB"
 POSTAL = {"cep":"58046-490", "logradouro":"Rua Josita Almeida", "bairro":"Altiplano Cabo Branco", "localidade":"João Pessoa", "uf":"PB"}
 
 

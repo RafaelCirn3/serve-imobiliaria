@@ -51,4 +51,20 @@ export async function projectPresentationFlow(page, context, base, fixture, name
   await page.goto(`${base}/imoveis/imovel-publico-${property.id}`);
   await page.getByText('1 unidade no catálogo',{exact:true}).first().waitFor();
   assert.equal(await page.getByText('12 unidades disponíveis',{exact:true}).count(),0);
+  // Cities outside the original service area must be saved and discoverable.
+  const nationalTitle=`Apartamento em Recife ${name}`;
+  const national=await context.request.post(`${base}/api/admin/imoveis/`,{headers,data:{
+    titulo:nationalTitle,descricao:'Cadastro de teste fora da Paraíba.',tipo:'apartamento',
+    finalidade:'venda',status:'publicado',cidade:'Recife',uf:'PE',bairro:'Boa Viagem',valor:'450000',area_privativa:'55'
+  }});
+  assert.equal(national.status(),201,await national.text());
+  const savedNational=await national.json();
+  assert.equal(savedNational.uf,'PE');
+  await page.goto(`${base}/imoveis?cidade=Recife`);
+  await page.getByRole('button',{name:/\+ Filtros/}).click();
+  await page.locator('app-location-filters select[formControlName=cidade] option[value=Recife]').waitFor({state:'attached'});
+  assert.equal(await page.locator('app-location-filters select[formControlName=cidade]').inputValue(),'Recife');
+  await page.locator('app-location-filters select[formControlName=bairro] option[value="Boa Viagem"]').waitFor({state:'attached'});
+  await page.getByText(nationalTitle,{exact:true}).first().waitFor();
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 }

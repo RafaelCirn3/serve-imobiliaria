@@ -33,10 +33,10 @@ class CommercialDefaultTests(SimpleTestCase):
         for price in (None,"NaN","-1","0"):
             self.assertNotIn("finalidade",CommercialDefaults.apply({"valor":price},avulso=True)[0])
 
-    def test_bananeiras_centro_keeps_raw_address(self):
+    def test_bananeiras_preserves_documented_district(self):
         raw="Rua Pedro Gondim Sitio Bezerros, Bananeiras - PB"
         fields=AddressNormalizer.parse({"endereco":raw,"bairro":"Sítio Bezerros"})
-        self.assertEqual(fields["bairro"],"Centro")
+        self.assertEqual(fields["bairro"],"Sítio Bezerros")
         self.assertEqual(fields["endereco"],raw)
 
     def test_confirmed_mondo_alias_preserves_explicit_rental_pages(self):
