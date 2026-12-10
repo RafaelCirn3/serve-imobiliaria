@@ -34,6 +34,12 @@ export async function projectPresentationFlow(page, context, base, fixture, name
   assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
   if(process.env.E2E_SCREENSHOTS) await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-project.png`,fullPage:true});
   await page.goto(`${base}/admin/imoveis/${property.id}/editar`);
+  const preview=page.locator('app-project-preview');
+  await preview.getByText(/1 unidades internas reunidas/).waitFor();
+  assert(await preview.getByText(/Somente gestão: unidade de referência do preço 101/).isVisible());
+  assert(await page.getByText('Publicar um anúncio por empreendimento',{exact:true}).isVisible());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+  if(process.env.E2E_SCREENSHOTS) await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-project-preview.png`,fullPage:true});
   await page.locator('app-project-content-editor textarea').waitFor();
   const editor=page.locator('app-project-content-editor');
   await editor.locator('textarea').fill('Texto revisado que aguarda nova aprovação.');
@@ -43,6 +49,6 @@ export async function projectPresentationFlow(page, context, base, fixture, name
   const expired=await context.request.patch(url,{headers,data:{estoque_valido_ate:new Date(Date.now()-1000).toISOString(),estoque_aprovado:false}});
   assert.equal(expired.status(),200);
   await page.goto(`${base}/imoveis/imovel-publico-${property.id}`);
-  await page.getByText('1 unidade no catálogo',{exact:true}).waitFor();
+  await page.getByText('1 unidade no catálogo',{exact:true}).first().waitFor();
   assert.equal(await page.getByText('12 unidades disponíveis',{exact:true}).count(),0);
 }

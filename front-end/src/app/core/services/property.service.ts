@@ -2,12 +2,18 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { PaginatedResponse, Property, PropertyFilters, PropertyImage, PropertyPayload } from '../models/api.models';
+import { PaginatedResponse, Property, PropertyFilters, PropertyImage, PropertyPayload, ProjectReview } from '../models/api.models';
 import { toHttpParams } from './api-utils';
 import { MapResponse } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class PropertyService {
+  listAdminProjects(filters: PropertyFilters = {}): Observable<PaginatedResponse<ProjectReview>> {
+    return this.http.get<PaginatedResponse<ProjectReview>>(`${this.adminUrl}/empreendimentos/`,{params:toHttpParams(filters)});
+  }
+  projectPreview(id:number|string): Observable<{publicacao:Property;gestao:{unidades_cadastradas:number;unidade_preco_referencia_id:number|null;unidade_preco_referencia:string|null}}> {
+    return this.http.get<{publicacao:Property;gestao:{unidades_cadastradas:number;unidade_preco_referencia_id:number|null;unidade_preco_referencia:string|null}}>(`${this.adminUrl}/${id}/previa-empreendimento/`);
+  }
   getProjectContent(id: string): Observable<any> { return this.http.get(`${this.adminUrl}/${id}/conteudo-empreendimento/`); }
   saveProjectContent(id: string, data: unknown): Observable<any> { return this.http.patch(`${this.adminUrl}/${id}/conteudo-empreendimento/`, data); }
   extractBook(id: string, book: File, pages: string): Observable<any> {

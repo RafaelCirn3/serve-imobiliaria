@@ -2,7 +2,7 @@
 
 Conferência DRX em 07/12/2026: **8/8 tabelas e 122/122 ofertas mapeadas** na versão auditada. `drx-1.2` completa cidade/bairro/endereço somente com trecho explícito do imóvel, preservando conflitos. Marall, Sand e Sonatto não passam a disponíveis por constarem na tabela: são 98 ofertas sem disponibilidade explícita. Sonatto mantém preço promocional e original separados na evidência. A homologação comercial e a revisão de mídia seguem pendentes.
 
-DRX `drx-1.1` agora extrai quartos/suítes da tipologia e vagas apenas quando a coluna de garagem é numérica. VGR permanece textual na evidência e situação desconhecida continua pendente. [Diagnóstico por construtora e fonte](pendencias-construtoras.md), com detalhamento regenerável pelo comando `diagnosticar-fontes`.
+DRX `drx-1.1` agora extrai quartos/suítes da tipologia e vagas apenas quando a coluna de garagem é numérica. VGR permanece textual na evidência e situação desconhecida continua pendente. [Diagnóstico por construtora e fonte](../tasks.md), com detalhamento regenerável pelo comando `diagnosticar-fontes`.
 
 Revisão ARC em 07/12/2026: parser `arc-space-1.1`, referência `01:arc-space:comercial`. Dez identificações recuperadas por rótulo sobreposto ou pavimento + área adjacente; 230 candidatos no total. Valores da planta e disponibilidade permanecem bloqueados. As demais fontes mantêm as contagens anteriores.
 
@@ -105,9 +105,9 @@ sem evidência de empreendimento e unidade.
 - Página 23 do book Urban: Urbana Construções e Empreendimentos é indicada como empreendedora e ligada ao grupo Construtora Monteiro. Isso não comprova a construtora direta das unidades. Sem logradouro documentado, o endereço segue pendente.
 - `08` e `12`: censos 5/5 e 8/8; pendências de campos, garagem e permutas continuam. As demais fontes comerciais ainda precisam de censo independente para medir cobertura; a fonte 11 contém somente mídia.
 
-A matriz atualizada de todas as fontes, suas quantidades e próxima pendência fica em [notes.md](../notes.md). Trechos anteriores descrevem a arquitetura e limitações por layout; esta seção substitui o estado de publicação anterior a 06/12/2026.
+A matriz atualizada de todas as fontes, suas quantidades e próxima pendência fica em [tasks.md](../tasks.md). Trechos anteriores descrevem a arquitetura e limitações por layout; esta seção substitui o estado de publicação anterior a 06/12/2026.
 
-As sete referências compartilhadas antes sem candidatos passaram a retornar 1.078 candidatos no total. Isso não atesta estoque disponível: inclui vendidos e registros com campos/identidade pendentes. Quantidades e estado de todas as fontes estão em [notes.md](../notes.md).
+As sete referências compartilhadas antes sem candidatos passaram a retornar 1.078 candidatos no total. Isso não atesta estoque disponível: inclui vendidos e registros com campos/identidade pendentes. Quantidades e estado de todas as fontes estão em [tasks.md](../tasks.md).
 
 Na revisão espacial/OCR posterior, Running passou de 135 para 160 candidatos, Get Like torres de 171 para 337 e Eloy geral de 318 para 324. As seis células térreas Eloy adicionais mantêm áreas compostas/truncadas como evidência, sem inventar soma ou natureza. O replay complementa 193 registros Eloy por identidade e área exatas usando as tabelas de financiamento da mesma torre; mantém preços e condições das referências separados. `table_reading` aponta páginas que precisam de revisão de OCR/sobreposição. Nenhuma dessas métricas certifica disponibilidade ou cobertura integral da fonte.
 
@@ -128,4 +128,4 @@ O nome cadastrado `SETAI Sandro Barros` e a referência documental `Sandro Barro
 produziram oito sugestões com unidade, torre, preço e área coincidentes. O
 planejador não renomeia o empreendimento nem confirma construtora, vigência ou
 disponibilidade com isso. Essas pendências permanecem na revisão comercial.
-Detalhes e filas atuais: [automacao-pendencias.md](automacao-pendencias.md).
+Detalhes e filas atuais: [tasks.md](../tasks.md).

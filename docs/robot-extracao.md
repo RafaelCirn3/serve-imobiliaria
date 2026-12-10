@@ -1,14 +1,14 @@
 # Extração imobiliária por referência
 
-Conferência em 07/12/2026: motor 2.0.3 e DRX `drx-1.2`. Os oito censos DRX foram transcritos visualmente dos PDFs originais e vinculados ao SHA256 em `coverage.py`; mudança de bytes, página ausente, unidade faltante/excedente ou contagem de situação incompatível impede reaproveitar a conferência. Mapeamento não aprova preço, estoque atual ou publicação. A DRX agora recebe os mesmos complementos documentais conservadores das demais fontes: endereço explícito do imóvel, evidência por página e conflitos preservados. Três vistorias anteriores sobrevivem ao replay somente com identidade de conteúdo/projeto/categoria e escopo compatíveis. [Relatório atual de classificação e conferências](automacao-pendencias.md).
+Conferência em 07/12/2026: motor 2.0.3 e DRX `drx-1.2`. Os oito censos DRX foram transcritos visualmente dos PDFs originais e vinculados ao SHA256 em `coverage.py`; mudança de bytes, página ausente, unidade faltante/excedente ou contagem de situação incompatível impede reaproveitar a conferência. Mapeamento não aprova preço, estoque atual ou publicação. A DRX agora recebe os mesmos complementos documentais conservadores das demais fontes: endereço explícito do imóvel, evidência por página e conflitos preservados. Três vistorias anteriores sobrevivem ao replay somente com identidade de conteúdo/projeto/categoria e escopo compatíveis. [Relatório atual de classificação e conferências](../tasks.md).
 
-Revisão DRX em 07/12/2026: `drx-1.1` encaminha quartos, suítes e garagem numérica explicitamente informados ao cadastro. Garagem rotativa e situação desconhecida permanecem pendentes. O novo comando `diagnosticar-fontes --input-report <relatório> --output <outro-arquivo>` produz contagens por fonte/referência, incluindo ID e SHA256 das evidências. Cada motivo conta uma vez por candidato; indisponíveis são excluídos da complementação e versões concluídas por comprovante ficam em monitoramento. Consulte [pendencias-construtoras.md](pendencias-construtoras.md).
+Revisão DRX em 07/12/2026: `drx-1.1` encaminha quartos, suítes e garagem numérica explicitamente informados ao cadastro. Garagem rotativa e situação desconhecida permanecem pendentes. O novo comando `diagnosticar-fontes --input-report <relatório> --output <outro-arquivo>` produz contagens por fonte/referência, incluindo ID e SHA256 das evidências. Cada motivo conta uma vez por candidato; indisponíveis são excluídos da complementação e versões concluídas por comprovante ficam em monitoramento. Consulte [tasks.md](../tasks.md).
 
 Revisão de captura em 07/12/2026: ARC `arc-space-1.1` reconhece identificadores intercalados no rótulo nativo e salas sem rótulo somente quando há pavimento explícito correspondente e uma única área adjacente por coordenadas. A área vizinha serve como evidência de identidade; não define área privativa/total. A planta não fornece preço nem disponibilidade. Cada captura preserva página, método e palavras originais em `raw.ancoras`. Esta revisão recuperou dez candidatos no documento atual e foi validada por 194 testes, incluindo rejeição de área ambígua e pavimento comum sem identificação comercial.
 
 Manual operacional atualizado em 06/12/2026. Este documento substitui os relatórios
 de entrega do MVP MGA e do motor Drive V2. O andamento atual fica em
-[`notes.md`](../notes.md); os detalhes de cada fonte ficam em
+[`tasks.md`](../tasks.md); os detalhes de cada fonte ficam em
 [`robot-referencias.md`](robot-referencias.md).
 
 ## Arquitetura e identidade
@@ -230,7 +230,7 @@ A saída privada `comprovantes-publicacao-2026-12-06.json` registra censo, vers�
 
 Para preservar o fechamento no replay, acrescente `--publication-receipts back-end/reports/fontes/comprovantes-publicacao-2026-12-06.json` ao comando `reprocessar-fontes`. Fontes concluídas saem das filas ativas e passam a `monitor-source-changes`. Sem comprovante, ou com documento alterado, o replay não certifica a publicação. O comprovante representa o instante da auditoria: nova conferência administrativa/pública — necessária para certificar o estado futuro.
 
-Urban Prime usa complementos visuais do book identificado por hash. Cidade e bairro têm evidência na página 4; plantas nas páginas 17 e 20–22 complementam tipo/quartos somente quando unidade e área coincidem. `PLANTA_DIVERGENTE` bloqueia a homologação. Natureza da área e disponibilidade permanecem pendentes, assim como o logradouro. A empresa empreendedora e seu grupo empresarial são relações documentadas, sem inferir a construtora direta. Consulte o estado completo das 16 fontes em [notes.md](../notes.md).
+Urban Prime usa complementos visuais do book identificado por hash. Cidade e bairro têm evidência na página 4; plantas nas páginas 17 e 20–22 complementam tipo/quartos somente quando unidade e área coincidem. `PLANTA_DIVERGENTE` bloqueia a homologação. Natureza da área e disponibilidade permanecem pendentes, assim como o logradouro. A empresa empreendedora e seu grupo empresarial são relações documentadas, sem inferir a construtora direta. Consulte o estado completo das 16 fontes em [tasks.md](../tasks.md).
 
 ## Leitores de mapas compartilhados e ARC
 
@@ -254,7 +254,7 @@ Esta rodada valida regras de captura e a amostra visual; os novos candidatos ain
 
 ## Atualização incremental e relatório do escopo atual
 
-Em 06/12/2026 foram inventariados 5.893 arquivos nas 16 fontes. A comparação com os checksums atuais apontou 18 tabelas Alliance novas, todas extraídas. O escopo ativo tem 85 tabelas lidas e 4.277 candidatos; 19 tabelas Alliance anteriores estão preservadas fora desse total. Consulte [relatorio-fontes.md](relatorio-fontes.md) ou [relatorio-fontes.json](relatorio-fontes.json).
+Em 06/12/2026 foram inventariados 5.893 arquivos nas 16 fontes. A comparação com os checksums atuais apontou 18 tabelas Alliance novas, todas extraídas. O escopo ativo tem 85 tabelas lidas e 4.277 candidatos; 19 tabelas Alliance anteriores estão preservadas fora desse total. Consulte [tasks.md](../tasks.md) ou [relatorio-fontes.json](relatorio-fontes.json).
 
 Use arquivos de saída novos por rodada para preservar as evidências de entrada:
 
@@ -276,7 +276,7 @@ Os totais distinguem inventário de arquivos, classificação de mídia, extraç
 O estoque posterior à publicação prioritária é de 279 publicados e 16 rascunhos.
 O motor 2.0.2 reclassifica metadados sem nova varredura nem escrita remota e gera
 filas por causa. O resultado e a comparação por fonte ficam em
-[automacao-pendencias.md](automacao-pendencias.md) e [JSON](automacao-pendencias.json).
+[tasks.md](../tasks.md) e [JSON](automacao-pendencias.json).
 
 ```powershell
 .venv/Scripts/python.exe back-end/manage.py reclassificar-fontes --inventory back-end/reports/fontes/inventario-atual.json --reviewed-sources back-end/reports/fontes/prioridade-mga-2026-12-07/novas-imagens.json --output back-end/reports/fontes/inventario-classificado.json --queue-output back-end/reports/fontes/fila-classificacao.json --settings=config.test_settings

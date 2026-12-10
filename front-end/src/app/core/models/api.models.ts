@@ -20,6 +20,8 @@ export interface PropertyImage {
 }
 
 export interface Property {
+  resumo_tipologias?: TypologySummary[];
+  preco_base?: 'catalogo';
   descricao_empreendimento?: string;
   unidades_disponiveis?: number | null;
   estoque_conferido_em?: string | null;
@@ -78,6 +80,22 @@ export interface Property {
   atualizado_em?: string;
   publicado_em?: string | null;
   imagens: PropertyImage[];
+}
+
+export interface TypologySummary {
+  tipo: PropertyType;
+  quartos: number | null;
+  areas_faixas: Partial<Record<'area_privativa' | 'area_total' | 'area_informada', {min: string; max: string}>>;
+  valor_inicial: string | null;
+}
+
+export interface ProjectReview {
+  grupo:string; property_id:number; empreendimento:string; cidade:string; bairro:string;
+  finalidade:string; origem:string; unidades_cadastradas:number;
+  valor_inicial:string|null; unidade_preco_referencia_id:number|null;
+  status_unidades:Record<string,number>; grupos_relacionados:string[];
+  pendencias:Record<string,number>; estado:string; publicacao_aprovada:false;
+  unidades:Array<{id:number;unidade:string;torre:string;status:string;valor:string|null}>;
 }
 
 export type PropertyPayload = Omit<

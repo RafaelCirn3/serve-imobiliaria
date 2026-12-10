@@ -51,14 +51,58 @@ class PublicationGroups:
 
     def __init__(self, properties, context=None):
         self.context = context or {}
+        properties = list(properties)
         from .models import Property, PublicationContent
 
         keys = {p.grupo_publicacao for p in properties if p.grupo_publicacao}
         self.members = defaultdict(list)
         self.contents = {row.grupo_publicacao: row for row in PublicationContent.objects.filter(grupo_publicacao__in=keys)}
+        override = self.context.get('publication_preview_members')
         if keys:
-            for member in Property.objects.filter(grupo_publicacao__in=keys, status=Property.Status.PUBLICADO).prefetch_related("imagens").order_by("id"):
-                self.members[member.grupo_publicacao].append(member)
+            members = override if override is not None else Property.objects.filter(grupo_publicacao__in=keys, status=Property.Status.PUBLICADO).prefetch_related("imagens", "table_origins__document").order_by("id")
+            for member in members:
+                if member.grupo_publicacao and (override is not None or not self.explicitly_unavailable(member)):
+                    self.members[member.grupo_publicacao].append(member)
+
+    @staticmethod
+    def latest_origin(property):
+        origins = list(property.table_origins.all())
+        return max(origins, key=lambda u: (u.document.created_at, u.pk)) if origins else None
+
+    @classmethod
+    def explicitly_unavailable(cls, property):
+        origin = cls.latest_origin(property)
+        if not origin:
+            return False
+        return cls.origin_unavailable(origin)
+
+    @staticmethod
+    def origin_unavailable(origin):
+        raw = origin.evidence.get('raw', {})
+        status = normalized(raw.get('situacao_comercial') or raw.get('situacao', ''))
+        return ('UNIDADE_NAO_DISPONIVEL' in origin.warnings or
+                status in ('vendido', 'vendida', 'reservado', 'reservada', 'indisponivel', 'bloqueado', 'alugado'))
+
+    def reference_price(self, members):
+        priced = [p for p in members if p.valor is not None and p.valor > 0 and not self.explicitly_unavailable(p)]
+        return min(priced, key=lambda p: (p.valor, p.pk)) if priced else None
+
+    @staticmethod
+    def typology_summary(members):
+        groups = defaultdict(list)
+        for member in members:
+            groups[(member.tipo, member.quartos if member.quartos > 0 else None)].append(member)
+        result = []
+        for (kind, rooms), rows in sorted(groups.items(), key=lambda item: (item[0][0], item[0][1] or 0)):
+            areas = {}
+            for field in ('area_privativa', 'area_total', 'area_informada'):
+                values = [getattr(p, field) for p in rows if getattr(p, field) is not None and getattr(p, field) > 0]
+                if values:
+                    areas[field] = {'min': str(min(values)), 'max': str(max(values))}
+            prices = [p.valor for p in rows if p.valor is not None and p.valor > 0]
+            result.append({'tipo': kind, 'quartos': rooms, 'areas_faixas': areas,
+                           'valor_inicial': str(min(prices)) if prices else None})
+        return result
 
     def for_property(self, property):
         return self.members.get(property.grupo_publicacao, [property])
@@ -66,8 +110,8 @@ class PublicationGroups:
     def apply(self, property, data):
         members = self.for_property(property)
         grouped = bool(property.grupo_publicacao)
-        priced = [p.valor for p in members if p.valor is not None and p.valor > 0]
-        minimum = min(priced) if priced else None
+        reference = self.reference_price(members)
+        minimum = reference.valor if reference else None
         data.update(agrupado=grouped, quantidade_unidades=len(members),
                     valor_exibicao=str(PublicationPolicy.starting_price(minimum) if grouped else minimum)
                     if minimum is not None else None)
@@ -78,15 +122,20 @@ class PublicationGroups:
                     descricao_empreendimento=content.descricao if content and content.descricao_aprovada else '')
         if not grouped:
             return data
-        representative = members[0]
-        title = PublicationPolicy.group_title(members)
+        catalog_members = members
+        members = [p for p in members if not self.explicitly_unavailable(p)]
+        data['resumo_tipologias'] = self.typology_summary(members)
+        # Catalog presence is not a statement of current source availability.
+        data['preco_base'] = 'catalogo'
+        representative = catalog_members[0]
+        title = PublicationPolicy.group_title(catalog_members)
         data.update(id=representative.pk, slug=representative.slug,
                     titulo=title, valor=str(minimum) if minimum is not None else None)
         data["slug"] = PublicationPolicy.slug(property, title)
         if "imagens" in data:
             from .serializers import PropertyImageSerializer
             # Same gallery regardless of which matching unit the filter selected.
-            gallery_member = max(members, key=lambda p: len(p.imagens.all()))
+            gallery_member = max(catalog_members, key=lambda p: len(p.imagens.all()))
             photos = list(gallery_member.imagens.all())
             # Keep one unit's coherent gallery; never mix private interiors across units.
             priorities = {'fachada': 0, 'panoramica': 1, 'piscina': 2, 'lazer': 3}
@@ -118,7 +167,7 @@ class PublicationGroups:
         for field in ("area_total", "area_privativa", "area_informada", "valor_condominio", "valor_iptu",
                       "quartos", "suites", "banheiros", "vagas", "vagas_rotativas", "mobiliado",
                       "aceita_financiamento", "possui_piscina", "possui_academia", "possui_elevador", "possui_area_gourmet"):
-            if field in data and len({getattr(p, field) for p in members}) > 1:
+            if field in data and len({getattr(p, field) for p in members}) != 1:
                 data[field] = 0 if field in ("quartos", "suites", "banheiros", "vagas") else False if isinstance(getattr(property, field), bool) else None
         # Keep different area definitions separate, never compare total and private area.
         areas = {}
@@ -127,9 +176,8 @@ class PublicationGroups:
             if values:
                 areas[field] = {"min": str(min(values)), "max": str(max(values))}
         room_counts = sorted({p.quartos for p in members if p.quartos > 0})
-        parking = [p.vagas for p in members]
+        parking = [p.vagas for p in members] or [0]
         types = sorted({p.tipo for p in members})
-        labels = sorted({p.get_tipo_display() for p in members})
         data.update(areas_faixas=areas, quartos_disponiveis=room_counts,
                     quartos_min=min(room_counts) if room_counts else None,
                     quartos_max=max(room_counts) if room_counts else None,
@@ -139,14 +187,17 @@ class PublicationGroups:
         if len({p.torre for p in members}) > 1:
             data["torre"] = ""
         if "descricao" in data:
-            parts = [data["titulo"], ", ".join(labels)]
-            if room_counts:
-                parts.append("Quartos: " + ", ".join(map(str, room_counts)))
-            for field, bounds in areas.items():
-                parts.append(field.replace("_", " ").capitalize() + ": " + bounds["min"] + " a " + bounds["max"] + " m²")
-            parts.append(f"Vagas: {min(parking)} a {max(parking)}")
-            if minimum is not None:
-                parts.append(f"A partir de R$ {minimum:,.2f}".translate(str.maketrans(",.", ".,")))
-            data["descricao"] = data['descricao_empreendimento'] or ". ".join(parts) + ". Consulte nossa equipe."
+            summaries = []
+            for row in data['resumo_tipologias']:
+                text = dict(property.Tipo.choices).get(row['tipo'], row['tipo'])
+                if row['quartos']:
+                    text += f" de {row['quartos']} quarto(s)"
+                for field, bounds in row['areas_faixas'].items():
+                    if field == 'area_informada' and any(row['areas_faixas'].get(k) == bounds for k in ('area_privativa', 'area_total')):
+                        continue
+                    text += f"; {field.replace('_', ' ')}: {bounds['min']} a {bounds['max']} m²"
+                summaries.append(text)
+            data["descricao"] = data['descricao_empreendimento'] or '. '.join([data['titulo'], *summaries, 'Consulte as condições comerciais atuais.'])
+        data['torre'] = ''
 
         return data

@@ -38,7 +38,19 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
             'empreendimentos_com_estoque_conferido': len(profiles)})
 
     def get_queryset(self):
-        return Property.objects.prefetch_related("imagens").filter(status=Property.Status.PUBLICADO)
+        from apps.robot.models import TableUnit
+        from .publications import PublicationGroups
+        if not hasattr(self, '_source_unavailable_ids'):
+            seen, blocked = set(), []
+            origins = TableUnit.objects.filter(imported_property__status=Property.Status.PUBLICADO).select_related('document').order_by('imported_property_id', '-document__created_at', '-pk')
+            for origin in origins:
+                if origin.imported_property_id in seen:
+                    continue
+                seen.add(origin.imported_property_id)
+                if PublicationGroups.origin_unavailable(origin):
+                    blocked.append(origin.imported_property_id)
+            self._source_unavailable_ids = blocked
+        return Property.objects.prefetch_related("imagens").filter(status=Property.Status.PUBLICADO).exclude(pk__in=self._source_unavailable_ids)
 
     def filter_queryset(self, queryset):
         # Filter units first, so a matching unit never disappears just because
@@ -48,7 +60,7 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = queryset.filter(Q(grupo_publicacao="") | Q(pk=Subquery(representative)))
         ordering = queryset.query.order_by
         if any(field.lstrip("-") == "valor" for field in ordering):
-            minimum = Property.objects.filter(status=Property.Status.PUBLICADO,
+            minimum = self.get_queryset().filter(
                 grupo_publicacao=OuterRef("grupo_publicacao"), valor__gt=0).order_by("valor").values("valor")[:1]
             queryset = queryset.annotate(publication_price=Case(
                 When(grupo_publicacao="", then=F("valor")), default=Subquery(minimum),
@@ -146,6 +158,37 @@ class AdminPropertyViewSet(viewsets.ModelViewSet):
     filterset_class = PropertyFilter
     search_fields = ["titulo", "descricao", "bairro", "cidade"]
     ordering_fields = ["valor", "publicado_em", "destaque", "criado_em"]
+
+    @action(detail=False, methods=['get'], url_path='empreendimentos')
+    def projects(self, request):
+        from .project_review import project_queue
+        properties = self.filter_queryset(self.get_queryset()).prefetch_related('table_origins__document').order_by('id')
+        rows = project_queue(properties)
+        page = self.paginate_queryset(rows)
+        return self.get_paginated_response(page) if page is not None else Response(rows)
+
+    @action(detail=True, methods=['get'], url_path='previa-empreendimento')
+    def project_preview(self, request, pk=None):
+        from .publications import PublicationGroups
+        property = self.get_object()
+        members = (self.get_queryset().filter(grupo_publicacao=property.grupo_publicacao)
+                   if property.grupo_publicacao else self.get_queryset().filter(pk=property.pk))
+        members = list(members.filter(status__in=('rascunho', 'publicado')).prefetch_related('table_origins__document').order_by('id'))
+        if not members:
+            return Response({'detail': 'Não há unidades ativas para esta prévia.'}, status=400)
+        representative = members[0]
+        context = {**self.get_serializer_context(), 'publication_preview_members': members}
+        policy = PublicationGroups(members, context)
+        context['publication_groups'] = policy
+        reference = policy.reference_price(members)
+        from .serializers import PublicPropertySerializer
+        public = PublicPropertySerializer(representative, context=context).data
+        public['previa_administrativa'] = True
+        return Response({'publicacao': public, 'gestao': {
+            'somente_cadastros_salvos': True, 'unidades_cadastradas': len(members),
+            'unidade_preco_referencia_id': reference.pk if reference else None,
+            'unidade_preco_referencia': reference.unidade if reference else None,
+            'publicacao_automatica': False}})
 
     @action(detail=True, methods=['get', 'patch'], url_path='conteudo-empreendimento')
     def project_content(self, request, pk=None):

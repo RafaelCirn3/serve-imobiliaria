@@ -1,8 +1,10 @@
-# Apresentação dos empreendimentos — 09/12/2026
+# Apresentação dos empreendimentos — 10/12/2026
 
 A apresentação pública agora separa conteúdo do prédio, dados das unidades e estoque comercial conferido. Preços e áreas das unidades existentes permanecem na tabela `Property`; o novo conteúdo não os substitui.
 
 ## Operação no painel
+
+A visão inicial de **Empreendimentos** reúne as unidades salvas e suas pendências. Use **Unidades internas** para editar cada cadastro. Na edição, a **Prévia do anúncio do empreendimento** simula o grupo incluindo rascunhos; a identificação da unidade de referência do preço aparece somente na gestão. Salve as alterações antes de atualizar a prévia. Nenhuma dessas consultas publica imóveis.
 
 1. Salve o imóvel com empreendimento, origem comercial, cidade, finalidade e agrupamento configurados. A chave de agrupamento existente identifica o conteúdo compartilhado.
 2. Na edição, abra **Apresentação do empreendimento**. Importe um book PDF de até 32 MB e informe até cinco páginas de apresentação. O extrator atual aceita documentos com até 40 páginas e pode usar OCR.
@@ -35,10 +37,14 @@ As migrações de texto substituem somente os antigos textos padrão exatos; tex
 | Rota | Uso |
 | --- | --- |
 | `GET /api/imoveis/resumo-publico/` | Indicadores públicos separados |
+| `GET /api/admin/imoveis/empreendimentos/` | Fila agrupada, pendências e unidades internas; somente equipe autorizada |
+| `GET /api/admin/imoveis/<id>/previa-empreendimento/` | Prévia privada dos cadastros salvos e rastreio do preço; somente equipe autorizada |
 | `GET/PATCH /api/admin/imoveis/<id>/conteudo-empreendimento/` | Conteúdo compartilhado e conferência de estoque; somente equipe autorizada |
 | `POST /api/admin/imoveis/<id>/extrair-book/` | Proposta de texto com arquivo, hash e páginas; somente equipe autorizada |
 
 Migrações novas: `properties.0016_publicationcontent`, `banners.0006` e `banners.0007`. Aplicar as migrações antes de iniciar a versão nova da API e publicar o build Angular correspondente. Os testes usam SQLite e mídia temporária; nenhuma alteração de produção foi executada nesta validação.
+
+A revisão de 10/12 não acrescenta migrações. Fila, prévia e resumos por tipologia foram validados com 272 testes de propriedades/robô/conteúdo, build e regressão Chromium desktop/celular. O resultado da suíte completa e sua limitação de symlink no Windows estão em [tasks.md](../tasks.md).
 
 Validação automatizada: 255 testes de propriedades, robô e conteúdo passaram. O build Angular passou. O fluxo completo no navegador verifica computador e celular: busca, formulário, autenticação, imagens, descrição aprovada, dez fotos, expiração de estoque, edição administrativa e personalização. As capturas em `back-end/reports/interface-2026-12-09/` usam dados e fotos de teste; não são anúncios reais.
 

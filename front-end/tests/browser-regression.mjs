@@ -119,6 +119,8 @@ for (const [name, engine, options] of [
   await page.waitForFunction(() => document.querySelector('.property-preview app-photo img')?.naturalWidth > 0);
   if(process.env.E2E_SCREENSHOTS) { mkdirSync(process.env.E2E_SCREENSHOTS,{recursive:true}); await page.screenshot({path:`${process.env.E2E_SCREENSHOTS}/${name}-editor.png`,fullPage:true}); }
   await page.goto(base + '/admin/imoveis');
+  await page.locator('.project-tile').first().waitFor();
+  await page.getByRole('button', {name:'Unidades internas', exact:true}).click();
   await page.locator('.property-tile').first().waitFor();
   await page.waitForFunction(() => document.querySelector('.tile-photo app-photo img')?.naturalWidth > 0);
   assert(await page.locator('.tile-photo app-photo img').first().isVisible());

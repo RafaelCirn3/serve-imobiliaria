@@ -1,49 +1,40 @@
-# Publicações por empreendimento e torre
+# Publicações por empreendimento
 
-O robô mantém cada unidade no cadastro administrativo, com preço exato,
-proveniência da tabela e galeria. O catálogo público reúne as unidades publicadas
-pela combinação de construtora, empreendimento, cidade, torre, finalidade,
-tipo, quantidade de quartos/suítes e área, preservando a natureza da área.
-Áreas diferentes formam anúncios diferentes, mesmo na mesma torre.
-Venda e locação permanecem separadas. Sem torre identificada, forma-se um grupo
-sem torre, sem atribuir A, B ou C por suposição. Avulsos continuam individuais.
+Contrato revisado em 10/12/2026. O cadastro `Property` preserva cada unidade, seu preço exato, origem e histórico. A apresentação pública reúne membros publicados pela chave normalizada de **origem comercial, empreendimento, cidade e finalidade**. Torre, tipo, quartos e área não particionam mais o anúncio. Avulsos e cadastros sem agrupamento continuam individuais.
 
-O agrupamento é ativado nas novas importações de empreendimentos pelo robô.
-Cadastros manuais continuam individuais até a ativação de `agrupar_publicacao`.
-As chaves usam nomes normalizados e independem da pasta de origem. A consulta
-aplica os filtros às unidades antes de escolher uma publicação por grupo;
-rascunhos, vendidos, alugados e inativos não entram no grupo público.
+## Preço, identidade e tipologias
 
-## Preço e ficha pública
+`valor` e `valor_exibicao` do anúncio agrupado representam o menor total positivo do catálogo elegível, sem arredondamento. O mínimo não substitui preços individuais. Alterar a unidade mais barata não muda a chave nem a identidade do anúncio. A identificação interna usa o membro publicado mais antigo; a retirada desse membro e mudanças de origem exigem reconferência dos links legados.
 
-`valor` permanece exato no cadastro. Na resposta pública agrupada, ele contém
-o menor preço exato entre as unidades publicadas; `valor_exibicao` contém esse
-mínimo arredondado para baixo na primeira casa significativa:
+A última origem vinculada, ordenada pela criação da importação e ID da linha, veta ofertas com situação explicitamente vendida, reservada, indisponível, bloqueada ou alugada. Isso não confirma vigência comercial: ausência de veto não prova disponibilidade atual. O cadastro e seu status não são alterados por uma consulta pública.
 
-| Menor preço real | Chamada pública |
-|---:|---|
-| R$ 2.122.036,00 | A partir de: R$ 2.000.000 |
-| R$ 2.495.965,19 | A partir de: R$ 2.000.000 |
-| R$ 527.286,81 | A partir de: R$ 500.000 |
-| R$ 999.999,99 | A partir de: R$ 900.000 |
+`resumo_tipologias` associa cada tipo e quantidade de quartos às suas faixas de área e preço inicial. Área total, privativa e informada permanecem separadas. Quartos desconhecidos não viram um número presumido. Faixas de tipologias diferentes não são combinadas para descrever um imóvel inexistente.
 
-O arredondamento é de apresentação e não altera preços, filtros ou condições
-comerciais. A ficha mostra opções com os preços exatos. Dados de quartos,
-vagas e áreas que variam entre unidades não são apresentados como se fossem
-iguais em todo o empreendimento. Tipologias diferentes aparecem individualmente
-na tabela de unidades.
+`preco_base: catalogo` identifica a origem do indicador. `quantidade_unidades` é uma contagem de registros publicados; `unidades_disponiveis` somente aparece com conferência aprovada e vigente. Descrição aprovada pertence ao prédio; sem ela, o resumo estrutural conserva as tipologias. A galeria pública usa até dez fotos de uma única galeria coerente e não mistura interiores privados entre unidades.
 
-Listagem, destaques, busca e mapa exibem um card por grupo. O detalhe público
-aceita os slugs anteriores das unidades publicadas e resolve o mesmo grupo.
-O slug público é derivado do empreendimento, tipologia, área e chave do grupo,
-sem revelar o número da unidade ou o andar. A identificação interna do anúncio
-usa a unidade publicada mais antiga; os registros individuais continuam no banco.
+O serializer público aplica a política de privacidade ao título, descrição e dados de unidade. A rota `/api/imoveis/<slug>/unidades/` exige equipe autorizada; não oferece identificação individual ao visitante.
 
-Novos campos públicos: `agrupado`, `quantidade_unidades`, `valor_exibicao`.
-`GET /api/imoveis/<slug>/unidades/` lista somente unidades publicadas do grupo,
-com preço exato em texto decimal, torre, tipologia, área e vagas, sem unidade
-ou andar. Opções idênticas são consolidadas. A API administrativa mantém
-unidade, andar, tipologia original, registro de incorporação e status individuais.
+## Fila e prévia administrativa
+
+| Rota | Finalidade |
+| --- | --- |
+| `GET /api/admin/imoveis/empreendimentos/` | Fila paginada de grupos, pendências e unidades internas |
+| `GET /api/admin/imoveis/<id>/previa-empreendimento/` | Simulação dos membros salvos publicados e rascunhos |
+| `GET/PATCH /api/admin/imoveis/<id>/conteudo-empreendimento/` | Descrição e estoque com aprovação explícita |
+
+Todas exigem equipe autorizada. A prévia devolve `publicacao`, com o DTO sanitizado, e `gestao`, com contagem interna e unidade de referência do preço. Não inclui alterações ainda não salvas. Não publica nem aprova imóveis. A fila ordena grupos com menos motivos de pendência primeiro; esse diagnóstico não equivale ao parecer final do planejador comercial.
+
+O alias Sandro Barros/SETAI Sandro Barros gera sugestão de conciliação. Mesmo nome em origens diferentes não autoriza fundir registros, preços ou acervos. Conferir identidade e condição da oferta antes de alterar a chave.
+
+No painel, **Empreendimentos** é a visão inicial; **Unidades internas** mantém a gestão detalhada. A opção **Publicar um anúncio por empreendimento** explica o agrupamento. O editor inclui a prévia privada e o conteúdo compartilhado, sem remover os rascunhos individuais.
+
+## Limites e operação
+
+O veto de indisponibilidade é uma proteção adicional, não uma nova homologação integral das fontes. Preço, versão, natureza de área, finalidade, disponibilidade e mídia continuam sujeitos às políticas de publicação do robô. A descrição e o estoque não são aprovados automaticamente para reduzir a fila.
+
+Não há migração nova nesta revisão. As instalações precisam das migrações existentes, incluindo `properties.0016_publicationcontent`. Aplicar o build Angular e a API juntos. Estado, prioridades e evidências consolidados em [tasks.md](../tasks.md).
+
+Os procedimentos específicos MGA, endereço e parser permanecem abaixo; registros antigos de aplicação local foram retirados para evitar confundi-los com o estado atual de produção.
 
 ## Correção da captura de preços MGA
 
@@ -109,39 +100,11 @@ sequência diferente, depois capas menos repetidas e menos posições iguais.
 O plano é persistido: repetir o comando não sorteia uma galeria nova.
 
 Continuam válidos os limites: até duas fachadas primeiro, quatro imagens de
-lazer e três de internos. O acervo permite de seis a nove imagens quando há
+lazer e três de internos. O acervo permite de seis a dez imagens quando há
 material suficiente. As imagens continuam limitadas ao empreendimento, torre
 e unidade elegíveis; avulsos usam somente o próprio acervo. Imagens manuais
 são preservadas. Quando o acervo não permite outra sequência, o resultado
 registra `ACERVO_SEM_VARIACAO_DE_SEQUENCIA`, sem usar material de outro imóvel.
-
-## Aplicação local de 25/11/2026
-
-- Corrigidos 53 preços do Elevare nos candidatos do PostgreSQL, com histórico.
-- Reconferidas 270 linhas contra as grades dos nove PDFs: nenhuma divergência
-  de preço ou área após a correção; 48 linhas Elevare seguem sem preço na fonte.
-- Repetição da correção: zero mudanças, bloqueios ou erros.
-- Os dois Makai publicados têm áreas diferentes e formam dois anúncios,
-  cada um com chamada de R$ 2.000.000. Os preços reais permanecem
-  R$ 2.495.965,19 e R$ 2.894.367,60.
-- Galerias Makai com seis imagens e sequências/capas diferentes.
-- Elevare: 122 unidades cadastradas como rascunhos em seis grupos por torre,
-  suítes e área; 48 linhas sem preço continuam pendentes. Repetir a preparação
-  cria zero unidades e reconhece 122 existentes. Todas têm endereço, previsão
-  de entrega e metadados administrativos. Após validação e solicitação do
-  operador, as 122 unidades foram publicadas no localhost, em seis anúncios.
-  Os dois anúncios de maior valor por torre (350,07 m² na A e 262,43 m² na B)
-  estão em destaque, ordenados por preço decrescente. Com os dois Makai, o
-  catálogo local tem oito anúncios. As 48 linhas sem preço permanecem pendentes.
-- As 122 unidades Elevare receberam 760 fotos do acervo do empreendimento,
-  com 122 sequências distintas. Nenhuma unidade ficou sem galeria. A conferência
-  validou limites, ordem, capa, origem e existência dos arquivos; amostras dos
-  16 arquivos de origem responderam HTTP 200. A repetição preservou todos os
-  IDs e sequências sem novos downloads. Interiores sem identificação de planta
-  continuam como imagens ilustrativas do empreendimento, pendentes de vistoria.
-- O Mondo 2 foi confirmado pelo operador como o mesmo Mondo, no Bessa.
-  A sincronização descrita em `robot-mga-sincronizacao.md` reúne as duas tabelas
-  na mesma identidade e permite compartilhar seu acervo de imagens.
 
 ## Endereço, região, CEP e localização
 

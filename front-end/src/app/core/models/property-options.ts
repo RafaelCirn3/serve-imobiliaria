@@ -1,4 +1,4 @@
-import { Property, PropertyType } from './api.models';
+import { Property, PropertyType, TypologySummary } from './api.models';
 
 export const PROPERTY_TYPES: ReadonlyArray<{ value: PropertyType; label: string }> = [
   { value: 'apartamento', label: 'Apartamento' },
@@ -44,6 +44,20 @@ export function propertyArea(property: Property): { value: string | number | nul
   return { value: property.area_privativa, label: 'Área privativa' };
 }
 
+export function typologyFeatures(row: TypologySummary): string {
+  const parts=[propertyTypeLabel(row.tipo)];
+  if(row.quartos) parts.push(`${row.quartos} ${row.quartos===1?'quarto':'quartos'}`);
+  const labels={area_privativa:'Área privativa',area_total:'Área total',area_informada:'Área'};
+  const format=(value:string)=>Number(value).toLocaleString('pt-BR',{maximumFractionDigits:2});
+  for(const key of ['area_privativa','area_total','area_informada'] as const) {
+    const range=row.areas_faixas[key];
+    if(!range)continue;
+    if(key==='area_informada' && (['area_privativa','area_total'] as const).some(k=>Number(row.areas_faixas[k]?.min)===Number(range.min)&&Number(row.areas_faixas[k]?.max)===Number(range.max)))continue;
+    parts.push(`${labels[key]}: ${format(range.min)}${Number(range.min)!==Number(range.max)?' a '+format(range.max):''} m²`);
+  }
+  return parts.join(' · ');
+}
+
 export function propertyFeatures(property: Property): string[] {
   const features: string[] = [];
   const types = property.tipologias_disponiveis?.length ? property.tipologias_disponiveis : [property.tipo];
@@ -51,6 +65,12 @@ export function propertyFeatures(property: Property): string[] {
   const stage = property.situacao_obra || (['lancamento', 'em_construcao', 'novo', 'pronto'].includes(property.tipo) ? property.tipo : '');
   const stages: Record<string,string> = {em_construcao:'Em construção', entrega_a_confirmar:'Entrega a confirmar', lancamento:'Lançamento', novo:'Novo', pronto:'Pronto'};
   if (stages[stage] && !features.includes(stages[stage])) features.push(stages[stage]);
+  if(property.agrupado && property.resumo_tipologias?.length) {
+    const summaries=property.resumo_tipologias.map(typologyFeatures);
+    if(property.resumo_tipologias.length>1)return [...features.filter(f=>f!==types.map(propertyTypeLabel).join(' / ')), ...summaries];
+    return [...features.filter(f=>f!==types.map(propertyTypeLabel).join(' / ')), ...summaries,
+      ...((property.vagas_max??property.vagas)>0?[parkingLabel(property)]:[])];
+  }
   const rooms = property.quartos_disponiveis || [];
   if (rooms.length) {
     const consecutive = rooms.every((room, i) => i === 0 || room === rooms[i-1] + 1);
