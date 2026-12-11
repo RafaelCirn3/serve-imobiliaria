@@ -204,6 +204,9 @@ def create_server():
         return {'administrativo':request('GET','/api/admin/imoveis/resumo/'),
                 'publico':request('GET','/api/imoveis/resumo-publico/')}
 
+    from .catalog_mcp import register_preparation_tools
+    register_preparation_tools(server, request, catalog_operation)
+
     return server
 
 

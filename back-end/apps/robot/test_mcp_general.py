@@ -24,7 +24,7 @@ class GeneralMCPTests(SimpleTestCase):
                 'robot_publicar_imovel': ({'imovel_id': 5, 'chave_idempotencia': 'publish'}, 'POST', '/api/admin/robot/imoveis/operar/'),
                 'robot_despublicar_imovel': ({'imovel_id': 5, 'chave_idempotencia': 'unpublish'}, 'POST', '/api/admin/robot/imoveis/operar/'),
             }
-            self.assertEqual(len(await server.list_tools()), 26)
+            self.assertEqual(len(await server.list_tools()), 61)
             marker = incoming_token.set('catalog-caller')
             try:
                 for name, (arguments, method, path) in cases.items():

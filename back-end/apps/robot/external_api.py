@@ -92,14 +92,17 @@ class RobotImportViewSet(MGAImportViewSet):
     @action(detail=False,methods=['get'],url_path='contrato')
     def contract(self,request):
         from apps.properties.models import Property
+        from apps.properties.catalog_domain import WRITE_OPERATIONS, READ_OPERATIONS
         return Response({'version':'external-ai-1','fields':sorted(EDITABLE_FIELDS|{'origem_comercial'}),
             'types':dict(Property.Tipo.choices),'purposes':['venda','aluguel'],
             'source_required':True,'publication_automatic':False,
             'unit_format':{'fields':{'empreendimento':'Nome','unidade':'101','valor':'500000.12','area_privativa':'55.20','cidade':'Natal','uf':'RN','bairro':'Tirol','tipo':'apartamento','finalidade':'venda'},'page':1,'excerpt':'Trecho literal da fonte'},
             'image_scopes':['documento','empreendimento','unidade'],'image_review_required':True,
-            'catalog': {'version': 'admin-catalog-1', 'endpoint': '/api/admin/robot/imoveis/',
+            'catalog': {'version': 'admin-catalog-2', 'endpoint': '/api/admin/robot/imoveis/',
                 'serializer': 'AdminPropertySerializer', 'permission': 'active_staff_jwt',
-                'operations': ['criar','editar','imagem','publicar','despublicar'],
+                'operations': sorted({'criar','editar','imagem','publicar','despublicar'} | WRITE_OPERATIONS),
+                'read_operations': sorted(READ_OPERATIONS), 'read_endpoint': 'administracao/?acao=<operation>',
+                'policy_approval': 'human_superuser_django_admin', 'queue_concurrency': 1,
                 'idempotency_key_required': True, 'creation_status': 'rascunho',
                 'publication_revalidated': True, 'audit_persistent': True}})
 

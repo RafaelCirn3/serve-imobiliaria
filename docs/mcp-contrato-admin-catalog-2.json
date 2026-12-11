@@ -1,0 +1,1592 @@
+{
+  "version": "admin-catalog-2",
+  "tools_total": 61,
+  "policy_approval": "human_superuser_django_admin",
+  "queue_concurrency": 1,
+  "tools": [
+    {
+      "name": "mga_consultar_sincronizacao",
+      "description": "Consulta andamento e resultado da sincronização completa MGA: imóveis, imagens e pendências.",
+      "inputSchema": {
+        "properties": {},
+        "title": "mga_consultar_sincronizacaoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "mga_extrair_tabela",
+      "description": "Extrai PDF/PNG/JPEG MGA. Por padrão só antecipa dados; salvar cria candidatos, nunca anúncios.",
+      "inputSchema": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "arquivo_base64": {
+            "title": "Arquivo Base64",
+            "type": "string"
+          },
+          "contexto": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Contexto"
+          },
+          "salvar": {
+            "default": false,
+            "title": "Salvar",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nome",
+          "arquivo_base64"
+        ],
+        "title": "mga_extrair_tabelaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "mga_consultar_extracao",
+      "description": "Consulta campos, evidências, pendências e imóveis associados a uma extração.",
+      "inputSchema": {
+        "properties": {
+          "extracao_id": {
+            "title": "Extracao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "extracao_id"
+        ],
+        "title": "mga_consultar_extracaoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "mga_revisar_unidade",
+      "description": "Registra correções e aprovação explícita de OCR ou campos ausentes.",
+      "inputSchema": {
+        "properties": {
+          "unidade_id": {
+            "title": "Unidade Id",
+            "type": "integer"
+          },
+          "campos": {
+            "additionalProperties": true,
+            "title": "Campos",
+            "type": "object"
+          },
+          "aprovar": {
+            "default": false,
+            "title": "Aprovar",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "unidade_id",
+          "campos"
+        ],
+        "title": "mga_revisar_unidadeArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "mga_importar_rascunho",
+      "description": "Cria rascunho de unidade validada. Repetição não duplica nem altera imóvel existente.",
+      "inputSchema": {
+        "properties": {
+          "unidade_id": {
+            "title": "Unidade Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unidade_id"
+        ],
+        "title": "mga_importar_rascunhoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_listar_extracoes",
+      "description": "Lista extrações de todas as fontes disponíveis no servidor, incluindo as conciliadas pelo robô e enviadas por IA externa.",
+      "inputSchema": {
+        "properties": {
+          "pagina": {
+            "default": 1,
+            "title": "Pagina",
+            "type": "integer"
+          }
+        },
+        "title": "robot_listar_extracoesArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_obter_contrato",
+      "description": "Consulta os campos aceitos, tipos, formato de unidades e regras de anexos antes de enviar dados de qualquer construtora.",
+      "inputSchema": {
+        "properties": {},
+        "title": "robot_obter_contratoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_extrair_tabela",
+      "description": "Lê PDF/PNG/JPEG/XLSX/CSV de qualquer origem. Prévia padrão; salvar cria candidatos privados, nunca publica. Informe source_folder_id e perfil vazio para despacho por fonte cadastrada.",
+      "inputSchema": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "arquivo_base64": {
+            "title": "Arquivo Base64",
+            "type": "string"
+          },
+          "contexto": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Contexto"
+          },
+          "source_folder_id": {
+            "default": "",
+            "title": "Source Folder Id",
+            "type": "string"
+          },
+          "perfil": {
+            "default": "generico",
+            "title": "Perfil",
+            "type": "string"
+          },
+          "salvar": {
+            "default": false,
+            "title": "Salvar",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nome",
+          "arquivo_base64"
+        ],
+        "title": "robot_extrair_tabelaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_enviar_resultado",
+      "description": "Recebe campos identificados por IA externa, de qualquer construtora, sem parser local. unidades=[{fields:{empreendimento,unidade,tipo,finalidade,valor,cidade,bairro,uf,...},page:1,excerpt:'trecho da fonte'}]. valor é total decimal; áreas total e privativa separadas. Fonte original obrigatória. Cria extração privada e pendências; não aprova nem publica.",
+      "inputSchema": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "arquivo_base64": {
+            "title": "Arquivo Base64",
+            "type": "string"
+          },
+          "origem": {
+            "title": "Origem",
+            "type": "string"
+          },
+          "agente": {
+            "title": "Agente",
+            "type": "string"
+          },
+          "unidades": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Unidades",
+            "type": "array"
+          },
+          "referencia_externa": {
+            "default": "",
+            "title": "Referencia Externa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "arquivo_base64",
+          "origem",
+          "agente",
+          "unidades"
+        ],
+        "title": "robot_enviar_resultadoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_extracao",
+      "description": "Retorna unidades, evidências e pendências de qualquer origem em páginas de 50 unidades, para não exceder o contexto da IA.",
+      "inputSchema": {
+        "properties": {
+          "extracao_id": {
+            "title": "Extracao Id",
+            "type": "string"
+          },
+          "pagina_unidades": {
+            "default": 1,
+            "title": "Pagina Unidades",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "extracao_id"
+        ],
+        "title": "robot_consultar_extracaoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_revisar_unidade",
+      "description": "Registra correções dos campos e revisão explícita. A aprovação da linha não publica imóvel ou confirma estoque.",
+      "inputSchema": {
+        "properties": {
+          "unidade_id": {
+            "title": "Unidade Id",
+            "type": "integer"
+          },
+          "campos": {
+            "additionalProperties": true,
+            "title": "Campos",
+            "type": "object"
+          },
+          "aprovar": {
+            "default": false,
+            "title": "Aprovar",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "unidade_id",
+          "campos"
+        ],
+        "title": "robot_revisar_unidadeArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_importar_rascunho",
+      "description": "Importa candidato validado como rascunho. Repetições preservam imóveis existentes.",
+      "inputSchema": {
+        "properties": {
+          "unidade_id": {
+            "title": "Unidade Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unidade_id"
+        ],
+        "title": "robot_importar_rascunhoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_enviar_imagem",
+      "description": "Recebe JPEG/PNG/WebP/HEIC em anexo privado para análise da IA. escopo documento: screenshot/planta, nunca galeria; empreendimento: área comum comprovada; unidade: interior específico, exige unidade_id. Anexar não publica.",
+      "inputSchema": {
+        "properties": {
+          "extracao_id": {
+            "title": "Extracao Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "arquivo_base64": {
+            "title": "Arquivo Base64",
+            "type": "string"
+          },
+          "escopo": {
+            "default": "documento",
+            "title": "Escopo",
+            "type": "string"
+          },
+          "unidade_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unidade Id"
+          },
+          "legenda": {
+            "default": "",
+            "title": "Legenda",
+            "type": "string"
+          }
+        },
+        "required": [
+          "extracao_id",
+          "nome",
+          "arquivo_base64"
+        ],
+        "title": "robot_enviar_imagemArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_listar_imagens",
+      "description": "Lista os anexos privados disponíveis para a IA analisar.",
+      "inputSchema": {
+        "properties": {
+          "extracao_id": {
+            "title": "Extracao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "extracao_id"
+        ],
+        "title": "robot_listar_imagensArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_ler_imagem",
+      "description": "Entrega o conteúdo visual do anexo privado à IA como imagem MCP nativa.",
+      "inputSchema": {
+        "properties": {
+          "extracao_id": {
+            "title": "Extracao Id",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "extracao_id",
+          "sha256"
+        ],
+        "title": "robot_ler_imagemArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_anexar_imagem_ao_rascunho",
+      "description": "Vincula foto de empreendimento/unidade a seu rascunho importado. Exige confirmação de identidade; mantém vistoria pendente, limita a dez e não altera publicados.",
+      "inputSchema": {
+        "properties": {
+          "unidade_id": {
+            "title": "Unidade Id",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "confirmar_vinculo": {
+            "default": false,
+            "title": "Confirmar Vinculo",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "unidade_id",
+          "sha256"
+        ],
+        "title": "robot_anexar_imagem_ao_rascunhoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_listar_imoveis",
+      "description": "Lista imóveis administrativos, publicados e rascunhos, com filtros e paginação.",
+      "inputSchema": {
+        "properties": {
+          "pagina": {
+            "default": 1,
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "filtros": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filtros"
+          }
+        },
+        "title": "robot_listar_imoveisArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_imovel",
+      "description": "Consulta cadastro administrativo completo e URLs de suas imagens.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_consultar_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_buscar_duplicidades",
+      "description": "Busca identidade de unidade existente por empreendimento/unidade/torre/finalidade/cidade/UF ou título/endereço.",
+      "inputSchema": {
+        "properties": {
+          "campos": {
+            "additionalProperties": true,
+            "title": "Campos",
+            "type": "object"
+          },
+          "pagina": {
+            "default": 1,
+            "title": "Pagina",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campos"
+        ],
+        "title": "robot_buscar_duplicidadesArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_criar_imovel",
+      "description": "Cria somente rascunho; rejeita duplicidades. Reutilize a chave apenas para repetir o mesmo pedido.",
+      "inputSchema": {
+        "properties": {
+          "campos": {
+            "additionalProperties": true,
+            "title": "Campos",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campos",
+          "chave_idempotencia"
+        ],
+        "title": "robot_criar_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_editar_imovel",
+      "description": "Edita rascunho pelas regras administrativas. Status exige ferramenta explícita.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "campos": {
+            "additionalProperties": true,
+            "title": "Campos",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "campos",
+          "chave_idempotencia"
+        ],
+        "title": "robot_editar_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_anexar_imagem_imovel",
+      "description": "Normaliza e vincula foto a rascunho, com hash e vistoria pendente. Não aprova mídia.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "arquivo_base64": {
+            "title": "Arquivo Base64",
+            "type": "string"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "legenda": {
+            "default": "",
+            "title": "Legenda",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "arquivo_base64",
+          "chave_idempotencia"
+        ],
+        "title": "robot_anexar_imagem_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_validar_publicacao",
+      "description": "Verifica campos, mídia, duplicidades e comprovação de estoque. Não publica nem aprova.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_validar_publicacaoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_publicar_imovel",
+      "description": "Publica com autorização administrativa e revalidação transacional de todas as pendências.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "chave_idempotencia"
+        ],
+        "title": "robot_publicar_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_despublicar_imovel",
+      "description": "Retorna imóvel ao estado de rascunho e registra auditoria.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "chave_idempotencia"
+        ],
+        "title": "robot_despublicar_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_resumo_catalogo",
+      "description": "Consulta indicadores administrativos e públicos, sem alterar o catálogo.",
+      "inputSchema": {
+        "properties": {},
+        "title": "robot_resumo_catalogoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_listar_imagens_imovel",
+      "description": "List all linked photos with hashes, review, origin and dimensions.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_listar_imagens_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_validar_galeria_imovel",
+      "description": "Validate current gallery, integrity, order, cover and review.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_validar_galeria_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_conteudo_empreendimento",
+      "description": "Read versioned shared project content and sources.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_consultar_conteudo_empreendimentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_validar_conteudo_empreendimento",
+      "description": "Validate content structure and explicit documentary review; no automatic semantic approval.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_validar_conteudo_empreendimentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_estoque_empreendimento",
+      "description": "Read per-unit commercial evidence, validity and availability categories.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_consultar_estoque_empreendimentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_grupo_publicacao",
+      "description": "Read group membership, coherent gallery, content, price and area ranges.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_consultar_grupo_publicacaoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_validar_agrupamento",
+      "description": "Find duplicate units and fragmented groups. Suggestions never merge automatically.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_validar_agrupamentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_simular_publicacao_grupo",
+      "description": "Simulate public listing count, initial price, areas and rejected units.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_simular_publicacao_grupoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_diagnosticar_imovel",
+      "description": "Read complete diagnosis with blocking, warning and informational issues and repair tools.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_diagnosticar_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_preparar_publicacao",
+      "description": "Build a preparation plan from existing sources, without approving evidence.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id"
+        ],
+        "title": "robot_preparar_publicacaoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_visualizar_imagem_imovel",
+      "description": "Return actual image bytes as native MCP image. Read SHA256 in the image listing before recording review.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "imagem_id": {
+            "title": "Imagem Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "imagem_id"
+        ],
+        "title": "robot_visualizar_imagem_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_editar_imagem_imovel",
+      "description": "dados: {imagem_id, campos:{categoria,legenda,ordem,imagem_capa}}.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_editar_imagem_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_reordenar_imagens_imovel",
+      "description": "dados: {imagem_ids:[all gallery IDs exactly once in presentation order]}.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_reordenar_imagens_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_definir_capa_imovel",
+      "description": "dados: {imagem_id}. Select one reviewed and intact cover.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_definir_capa_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_revisar_imagem_imovel",
+      "description": "dados: {imagem_id,resultado:aprovada|rejeitada,categoria,sha256,correspondencia,observacoes,evidencias:[{referencia,...}]}. Requires actual visual review.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_revisar_imagem_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_remover_imagem_imovel",
+      "description": "dados: {imagem_id,motivo}. Remove gallery link with audit; preserve storage for historical evidence.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_remover_imagem_imovelArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_editar_conteudo_empreendimento",
+      "description": "dados: {campos:{titulo,descricao,caracteristicas,diferenciais,infraestrutura,localizacao,descricao_fonte,fontes:[evidence IDs]}}. Invalidate prior approval.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_editar_conteudo_empreendimentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_revisar_conteudo_empreendimento",
+      "description": "dados: {versao,evidencia_ids,correspondencia_fontes:true,sem_contradicoes:true,sem_afirmacoes_sem_fonte:true,observacoes}. Record explicit versioned documentary review.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_revisar_conteudo_empreendimentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_registrar_evidencia_comercial",
+      "description": "dados: {origem,arquivo_ref,sha256,data_referencia:YYYY-MM-DD,valido_ate:ISO with timezone,localizador:{pagina|linha},informacoes:{...},documento_id?:UUID}. Evidence registration does not confirm stock.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_registrar_evidencia_comercialArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_revisar_estoque_empreendimento",
+      "description": "dados: {evidencia_id,disponibilidade:confirmada|tabela|sujeita_confirmacao|desconhecida|indisponivel,situacao:disponivel|vendida|alugada|reservada|desconhecida,correspondencia_unidade:true,observacoes}. Current confirmation requires unexpired evidence explicitly confirming availability.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_revisar_estoque_empreendimentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_atualizar_dados_comerciais",
+      "description": "dados: {evidencia_id,campos:{valor,area_total,area_privativa,area_informada,valor_condominio,valor_iptu,condicoes_comerciais}}. Values must match registered source; preserve history.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_atualizar_dados_comerciaisArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_revisar_agrupamento",
+      "description": "dados: {imovel_destino_id,confirmar_identidade:true,evidencia_ids}. Draft only; preserve histories and photos; never merge by name alone.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_revisar_agrupamentoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_publicar_grupo",
+      "description": "dados: {confirmar:true}. Revalidate every draft and return published, pending and preserved units separately.",
+      "inputSchema": {
+        "properties": {
+          "imovel_id": {
+            "title": "Imovel Id",
+            "type": "integer"
+          },
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imovel_id",
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_publicar_grupoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_listar_pendencias_catalogo",
+      "description": "Read a page of administrative results; no writes or approvals.",
+      "inputSchema": {
+        "properties": {
+          "pagina": {
+            "default": 1,
+            "title": "Pagina",
+            "type": "integer"
+          }
+        },
+        "title": "robot_listar_pendencias_catalogoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_listar_imoveis_elegiveis",
+      "description": "Read a page of administrative results; no writes or approvals.",
+      "inputSchema": {
+        "properties": {
+          "pagina": {
+            "default": 1,
+            "title": "Pagina",
+            "type": "integer"
+          }
+        },
+        "title": "robot_listar_imoveis_elegiveisArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_fila",
+      "description": "Read a page of administrative results; no writes or approvals.",
+      "inputSchema": {
+        "properties": {
+          "pagina": {
+            "default": 1,
+            "title": "Pagina",
+            "type": "integer"
+          }
+        },
+        "title": "robot_consultar_filaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_tarefa",
+      "description": "Read persistent task state, attempts, progress, logs and outcome.",
+      "inputSchema": {
+        "properties": {
+          "tarefa_id": {
+            "title": "Tarefa Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tarefa_id"
+        ],
+        "title": "robot_consultar_tarefaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_consultar_politicas_publicacao",
+      "description": "Read policy proposals and approved versions. Policy approval is reserved to a human superuser in Django Admin.",
+      "inputSchema": {
+        "properties": {},
+        "title": "robot_consultar_politicas_publicacaoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_adicionar_imovel_fila",
+      "description": "dados: {tarefa:{tipo:importar|cadastrar|preparar|publicar|publicar_grupo,imovel_id?,origem,prioridade,dados:{unidade_id|campos|confirmar}}}.",
+      "inputSchema": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_adicionar_imovel_filaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_adicionar_lote_fila",
+      "description": "dados: {itens:[task objects]}. Add up to 100 tasks atomically.",
+      "inputSchema": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_adicionar_lote_filaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_priorizar_tarefa",
+      "description": "dados: {tarefa_id,prioridade}. Running tasks cannot be modified.",
+      "inputSchema": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_priorizar_tarefaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_pausar_fila",
+      "description": "dados: {}. Pause future claims, preserving running work.",
+      "inputSchema": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_pausar_filaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_retomar_fila",
+      "description": "dados: {}. Resume single-slot processing.",
+      "inputSchema": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_retomar_filaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_cancelar_tarefa",
+      "description": "dados: {tarefa_id}. Cancel pending work with audit.",
+      "inputSchema": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_cancelar_tarefaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "robot_reprocessar_tarefa",
+      "description": "dados: {tarefa_id}. Retry failed/partial/review tasks safely; recheck current permissions and validations.",
+      "inputSchema": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "chave_idempotencia": {
+            "title": "Chave Idempotencia",
+            "type": "string"
+          },
+          "agente": {
+            "default": "",
+            "title": "Agente",
+            "type": "string"
+          },
+          "correlacao_id": {
+            "default": "",
+            "title": "Correlacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dados",
+          "chave_idempotencia"
+        ],
+        "title": "robot_reprocessar_tarefaArguments",
+        "type": "object"
+      }
+    }
+  ]
+}
