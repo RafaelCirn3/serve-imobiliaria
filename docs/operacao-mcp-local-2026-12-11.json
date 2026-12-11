@@ -1,0 +1,127 @@
+{
+  "data_local": "2026-12-11",
+  "escopo": "Configuração local do MCP e operação administrativa autenticada pela API HTTPS existente; sem deploy na VPS.",
+  "mcp": {
+    "nome": "serve-local",
+    "transporte": "stdio",
+    "ferramentas": 61,
+    "contrato": "admin-catalog-2",
+    "autenticacao": "JWT de usuário administrativo; renovação por recibo privado, sem credenciais versionadas; HTTP exige JWT do chamador."
+  },
+  "fontes": {
+    "origem": "Google Drive conectado e leitor readonly existente para arquivos compartilhados conhecidos",
+    "extracoes_privadas": 5,
+    "ofertas_documentadas": 127,
+    "novos_rascunhos": 119,
+    "censo": {
+      "Vita Manaíra": 44,
+      "Arian Intermares": 64,
+      "Mirai Altiplano": {
+        "venda": 5,
+        "aluguel": 5
+      },
+      "Terreno Praia Bela": 1,
+      "SETAI existente, sem reimportar": 8
+    }
+  },
+  "confirmacao_comercial": {
+    "rascunhos": 134,
+    "origem": "Declaração explícita do operador na conversa, não confirmação independente da construtora",
+    "precos": "Valores preservados das fontes e cadastros consultados",
+    "valido_ate": "2027-06-30T23:59:59-03:00",
+    "datas_historicas_preservadas": true
+  },
+  "midia": {
+    "fotos_mantidas_revisadas": 126,
+    "vinculos_removidos": 17,
+    "originais_preservados": true,
+    "galerias_validas": 17,
+    "galeria_vita_parcial": 2,
+    "criterio": "Inspeção visual real, hash, integridade e fonte; somente fachadas e áreas comuns comprovadas; interiores privados sem correspondência não compartilhados."
+  },
+  "publicacoes": {
+    "novas_unidades_publicadas": 9,
+    "SETAI": {
+      "unidades": [
+        267,
+        268,
+        269,
+        270,
+        271,
+        272,
+        273,
+        274
+      ],
+      "anuncios_agrupados": 1,
+      "cadastro_manual_1": "retornado a rascunho após confirmação expressa do operador de mesmo estoque; histórico e mídia preservados"
+    },
+    "Arian": {
+      "publicadas": [
+        340
+      ],
+      "pendentes_por_galeria": 63,
+      "resultado": "parcial explícito; as demais unidades não foram publicadas"
+    }
+  },
+  "estado_final": {
+    "administrativo": {
+      "total": 414,
+      "publicados": 288,
+      "rascunhos": 126,
+      "sem_fotos": 116,
+      "leads": 1
+    },
+    "publico": {
+      "anuncios": 14,
+      "empreendimentos": 13,
+      "unidades_catalogadas": 288,
+      "unidades_disponiveis_confirmadas": 72,
+      "empreendimentos_com_estoque_conferido": 2
+    }
+  },
+  "diagnosticos_rascunhos": {
+    "total": 126,
+    "elegiveis": 0,
+    "contagem_pendencias_impeditivas": {
+      "ESTOQUE_SEM_COMPROVACAO_VIGENTE": 1,
+      "NATUREZA_E_VALOR_DA_AREA_NAO_CONFIRMADOS": 62,
+      "CAPA_INVALIDA": 116,
+      "QUANTIDADE_DE_FOTOS": 117,
+      "CONTEUDO_OU_ESTOQUE_NAO_APROVADO": 7,
+      "{'campos': {'bairro': ['Confirme o bairro antes de publicar.']}}": 1,
+      "ENDERECO_INCOMPLETO": 1,
+      "REVISAO_DA_FONTE_PENDENTE": 1
+    }
+  },
+  "politicas": [
+    {
+      "id": 1,
+      "code": "individual-v1",
+      "approved": false
+    },
+    {
+      "id": 2,
+      "code": "terreno-v1",
+      "approved": false
+    },
+    {
+      "id": 3,
+      "code": "empreendimento-v1",
+      "approved": false
+    }
+  ],
+  "pendencias": "Aprovação humana dos perfis continua pendente. Há áreas genéricas sem natureza ou valor documental suficiente, galerias incompletas, fotos de terrenos ausentes e revisão coletiva de conteúdo/estoque em grupos antigos. O anúncio manual consolidado fica fora de futuras tentativas automáticas de publicação.",
+  "verificacao_publica": {
+    "count": 14,
+    "setai_group_units": 8,
+    "manual_duplicate_absent": true,
+    "builder_fields_absent": true
+  },
+  "observacao_indicadores": "As 72 unidades disponíveis confirmadas do resumo comercial incluem 63 rascunhos Arian no estoque do grupo; isso não significa que 72 unidades foram publicadas nesta rodada.",
+  "testes": {
+    "comando": "manage.py test apps.robot.test_mcp_local_auth apps.robot.test_mcp_general --settings=config.test_settings --noinput",
+    "aprovados": 5,
+    "integracao": "Processo STDIO real, chamadas HTTPS reais com TLS validado, transações de publicação e consulta pública sem JWT."
+  },
+  "recibos_privados": "back-end/reports/mcp-local/ (ignorado pelo Git; originais, hashes, páginas, folhas de contato, autorizações, simulações e recibos idempotentes)"
+}

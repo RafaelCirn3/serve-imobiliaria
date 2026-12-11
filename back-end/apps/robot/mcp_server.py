@@ -4,6 +4,7 @@ import base64
 import os
 import json
 import re
+from threading import Lock
 from .mcp_auth_context import incoming_token
 
 import httpx
@@ -19,8 +20,26 @@ def create_server():
             enable_dns_rebinding_protection=True,allowed_hosts=hosts,
             allowed_origins=['https://'+host for host in hosts if '*' not in host]))
     base_url = os.environ.get("SERVE_API_URL", "http://127.0.0.1:8000").rstrip("/")
+    local_auth_lock = Lock()
 
     def request(method, path, **kwargs):
+        auth_file = os.environ.get('SERVE_API_AUTH_FILE', '')
+        if os.environ.get('SERVE_MCP_HTTP') != '1' and not incoming_token.get() and auth_file:
+            from .local_api import RobotApiClient, RobotApiError
+            # Read the latest receipt inside the lock so concurrent tools cannot race refresh rotation.
+            with local_auth_lock:
+                try:
+                    client = RobotApiClient(base_url, auth_file=auth_file)
+                    try:
+                        response = client.request(method, path, **kwargs)
+                    finally:
+                        client.close()
+                except (OSError, ValueError, RobotApiError):
+                    raise ValueError('Não foi possível usar a autenticação local; confira o arquivo e o login administrativo.') from None
+                if response.status_code >= 400:
+                    detail = response.text[:1500] if response.headers.get('content-type','').startswith('application/json') else 'Confira campos e permissões.'
+                    raise ValueError(f'API Serve retornou HTTP {response.status_code}: {detail}')
+                return response.json()
         token = incoming_token.get() if os.environ.get('SERVE_MCP_HTTP')=='1' else (incoming_token.get() or os.environ.get("SERVE_API_TOKEN", ""))
         if not token:
             raise ValueError("Configure SERVE_API_TOKEN com JWT de administrador.")

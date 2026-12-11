@@ -146,3 +146,7 @@ A integração automatizada usa uma ferramenta MCP real, HTTP local com JWT real
 [Homologação histórica e plano de importação](homologacao-catalogo-mcp-2026-12-11.json): dados locais de 07/12, com 295 registros, oito rascunhos SETAI, cinco Mondo e um Soho. Brisas ainda consta como rascunho, divergindo do cenário pedido. A conferência atual em produção, inclusive bytes de mídia e vigência, permanece pendente. A tentativa de leitura HTTPS atual não passou na verificação do certificado; TLS não foi desabilitado. O plano para Mirai Altiplano, Vita Manaíra, Arian Intermares e Terreno Praia Bela reúne fontes candidatas, permanece pausado e não inventa IDs de candidatos nem cria tarefas de produção.
 
 Esta rodada não implanta containers nem altera imóveis na VPS, conforme orientação do usuário. Em uma implantação futura, aplicar as migrations, reconstruir API/MCP/worker/beat e conferir PostgreSQL, concessões da fila e o contrato HTTP; aprovar as políticas somente após revisão administrativa.
+
+### Operação local autenticada
+
+O modo STDIO aceita `SERVE_API_AUTH_FILE` para reutilizar o recibo privado do login administrativo, renovar o JWT e persistir sua rotação. O modo HTTP continua exigindo o JWT do chamador, sem fallback para credenciais locais. Consulte [instalação e operação local](mcp-local.md) e o [recibo resumido desta rodada](operacao-mcp-local-2026-12-11.json).

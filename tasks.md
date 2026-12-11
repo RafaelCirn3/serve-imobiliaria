@@ -151,7 +151,7 @@ Validação desta evolução: 14 testes direcionados aprovados; suíte completa 
 - [x] Exibir aviso comercial na API, nos cards e na ficha quando houver novas referências comerciais; manter fontes e revisões fora das respostas públicas.
 - [x] Cobrir ciclo individual/coletivo, importação idempotente de múltiplas unidades, mídia, revisão, autorização, auditoria, fila, recuperação e integração real MCP→HTTP JWT→Django.
 - [x] Preparar [relatório histórico dos cinco casos e plano pausado das quatro importações](docs/homologacao-catalogo-mcp-2026-12-11.json), sem criar tarefas de produção ou inventar IDs.
-- [ ] Homologar com dados e bytes atuais do servidor: o snapshot mais recente disponível é de 07/12; Brisas ainda consta como rascunho. A consulta HTTPS atual falhou na validação do certificado expirado. Não foi desabilitado TLS.
+- [x] Homologar com dados e bytes atuais do servidor: a operação local posterior desta data consultou o contrato `admin-catalog-2` por HTTPS com TLS validado, revisou mídia real e realizou chamadas administrativas auditadas. Brisas já estava publicado; o snapshot anterior não foi usado como estado atual. Ver [recibo da operação local](docs/operacao-mcp-local-2026-12-11.json).
 - [ ] Aprovar administrativamente as políticas concretas aplicáveis antes de usá-las; nenhuma proposta foi ativada silenciosamente.
 - [ ] Executar o teste de concorrência real em PostgreSQL e revalidar o teste de links simbólicos em Linux/ambiente compatível.
 
@@ -160,3 +160,13 @@ Migrations: `properties.0018` a `0020`. A configuração de fila é persistente 
 Documentação: [contrato e operação](docs/mcp-geral.md), [schemas MCP](docs/mcp-contrato-admin-catalog-2.json), [relatório de testes](docs/testes-catalogo-mcp-2026-12-11.json).
 
 Verificação final desta evolução: **38 testes direcionados aprovados**, incluindo integração HTTP real com JWT; suíte completa com **364 testes: 362 aprovados, um erro ambiental preexistente de symlink no Windows e um teste de concorrência PostgreSQL pulado no SQLite**. Build Angular de produção aprovado; Django sem problemas e migrations sem divergência. O código foi separado em commits de domínio/fila, ferramentas/contrato MCP, apresentação pública e documentação/homologação. Relatórios detalhados locais continuam em `back-end/reports/`; o resumo versionado registra as limitações sem declarar homologação atual de produção.
+
+## Operação local e catálogo — 11/12/2026
+
+MCP `serve-local` configurado e exercitado por STDIO com 61 ferramentas e renovação de JWT a partir de recibo privado. O serviço HTTP não herda essa credencial. Cinco testes direcionados aprovados. Sem deploy de containers ou alteração na VPS.
+
+Foram criados 119 rascunhos a partir de cinco extrações privadas do Drive: Vita 44, Arian 64, Mirai cinco ofertas de venda e cinco de aluguel, Praia Bela um terreno. Oito linhas SETAI existentes foram conciliadas sem reimportação. Disponibilidade e preços dos 134 rascunhos tratados foram confirmados explicitamente pelo operador até junho de 2027, com vigência registrada até 30/06/2027 23:59:59 -03:00 e datas históricas das tabelas preservadas.
+
+Publicadas oito unidades SETAI em um único anúncio; mediante confirmação de que era o mesmo estoque, o anúncio manual duplicado retornou a rascunho com histórico e mídia preservados. Uma unidade Arian foi publicada; outras 63 receberam resultado parcial explícito por galeria. Os perfis propostos seguem sem aprovação humana no backend. Campos sem comprovação, áreas sem natureza declarada e fotos de terrenos permanecem pendentes.
+
+Conferência final: 414 cadastros, 288 publicados, 126 rascunhos e 14 anúncios públicos. Nenhum dos 126 rascunhos restantes é elegível segundo o diagnóstico atual. O resumo comercial conta 72 unidades confirmadas nos dois novos grupos públicos, incluindo os 63 rascunhos Arian; nove unidades foram efetivamente publicadas nesta rodada. [Recibo resumido e pendências](docs/operacao-mcp-local-2026-12-11.json); [configuração local](docs/mcp-local.md).
