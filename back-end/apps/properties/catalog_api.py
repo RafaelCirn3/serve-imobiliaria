@@ -215,6 +215,8 @@ class CatalogViewSet(viewsets.GenericViewSet):
                     validation = publication_check(instance, self.get_serializer_context())
                     if not validation['valido']:
                         return Response(validation, status=400)
+                    from .catalog_domain import materialize_gallery
+                    materialize_gallery(instance, self.get_serializer_context())
                 serializer = self.get_serializer(instance, data={'status': 'publicado' if operation == 'publicar' else 'rascunho'}, partial=True)
                 serializer.is_valid(raise_exception=True)
                 serializer.save()

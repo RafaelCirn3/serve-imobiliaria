@@ -165,6 +165,8 @@ def process_one():
                     check=publication_check(task.property,{})
                     if check['valido']:
                         stage(task,'publicando',60)
+                        from .catalog_domain import materialize_gallery
+                        materialize_gallery(task.property,{})
                         serializer=AdminPropertySerializer(task.property,data={'status':'publicado'},partial=True);serializer.is_valid(raise_exception=True);serializer.save()
                         task.result={'publicado':True,'imovel_id':task.property_id};task.state='concluida'
                     else: task.result=check;task.state='aguardando_revisao'

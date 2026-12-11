@@ -113,6 +113,22 @@ def content_for(p):
     return PublicationContent.objects.filter(grupo_publicacao=p.grupo_publicacao).first()
 
 
+def materialize_gallery(p,context):
+    """Freeze reviewed common-gallery links on publication; draft edits cannot change them."""
+    check=gallery_check(p,context)
+    require(check['valido'],check)
+    if check['fonte_imovel_id']==p.pk: return
+    source=get_object_or_404(Property,pk=check['fonte_imovel_id'],grupo_publicacao=p.grupo_publicacao)
+    for image in source.imagens.all():
+        require(image.categoria in ('fachada','lazer','lote','acesso','infraestrutura'),'Interiores não podem ser compartilhados.')
+        PropertyImage.objects.create(imovel=p,imagem=image.imagem.name,categoria=image.categoria,
+            legenda=image.legenda,ordem=image.ordem,imagem_capa=image.imagem_capa,
+            conteudo_sha256=image.conteudo_sha256,vistoria_pendente=False,
+            origem_drive_id=image.origem_drive_id,origem_drive_url=image.origem_drive_url,origem_pasta_id=image.origem_pasta_id,
+            vistoria={**image.vistoria,'vinculo_compartilhado':{'imagem_origem_id':image.pk,'imovel_origem_id':source.pk,
+                'grupo':p.grupo_publicacao,'vinculado_em':timezone.now().isoformat()}})
+
+
 def content_check(p):
     content=content_for(p)
     if not content: return {'valido':False,'pendencias':['CONTEUDO_AUSENTE']}
@@ -512,6 +528,7 @@ def mutate(operation,data,user,context):
             if member.status!='rascunho': decisions.append({'imovel_id':member.pk,'resultado':'preservado','status':member.status});continue
             check=publication_check(member,context)
             if check['valido']:
+                materialize_gallery(member,context)
                 serializer=AdminPropertySerializer(member,data={'status':'publicado'},partial=True,context=context);serializer.is_valid(raise_exception=True);serializer.save()
                 decisions.append({'imovel_id':member.pk,'resultado':'publicado'})
             else:

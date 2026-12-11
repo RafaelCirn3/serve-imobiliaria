@@ -294,3 +294,21 @@ class PreparationTests(APITestCase):
         self.assertEqual(self.client.get(self.url+'duplicidades/',{'empreendimento':'Edificio Teste'}).data['count'],1)
         self.assertEqual(self.command('criar',campos=fields).status_code,409)
         self.assertEqual(self.command('criar',campos={**fields,'unidade':'1'}).status_code,200)
+
+    def test_publishing_shared_gallery_freezes_links_without_publishing_source(self):
+        source=self.create();self.profile(source,'empreendimento-v1')
+        evidence=self.evidence(source);self.content(source,evidence);self.photos(source)
+        target=Property.objects.create(**{**self.fields,'unidade':'102','valor':'500000','area_privativa':'60'})
+        target.perfil_publicacao=source.perfil_publicacao;target.save()
+        self.assertEqual(self.stock(target,evidence).status_code,200)
+        self.assertEqual(target.imagens.count(),0)
+        response=self.command('publicar',imovel_id=target.pk)
+        self.assertEqual(response.status_code,200,response.data)
+        source.refresh_from_db();self.assertEqual(source.status,'rascunho')
+        self.assertEqual(target.imagens.count(),6)
+        first=target.imagens.first();self.assertEqual(first.imagem.name,source.imagens.first().imagem.name)
+        self.assertEqual(first.vistoria['vinculo_compartilhado']['imovel_origem_id'],source.pk)
+        public=self.client.get('/api/imoveis/').data['results'][0]
+        self.assertEqual(len(public['imagens']),6)
+        source.imagens.update(legenda='draft changed',vistoria_pendente=True)
+        self.assertEqual(self.client.get('/api/imoveis/').data['results'][0],public)
