@@ -141,6 +141,11 @@ CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = None
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
+    'processar-catalogo-serial': {
+        'task': 'apps.robot.tasks.processar_catalogo',
+        'schedule': timedelta(seconds=60),
+        'options': {'expires': 55},
+    },
     "consultar-fontes-drive-a-cada-24h": {
         "task": "apps.robot.tasks.consultar_fontes_drive",
         "schedule": timedelta(hours=24),

@@ -3,6 +3,7 @@
 from collections import defaultdict
 from decimal import Decimal
 import hashlib
+from django.db.models import Q
 
 from apps.locations.normalization import normalized
 from django.utils.text import slugify
@@ -73,6 +74,10 @@ class PublicationGroups:
 
     @classmethod
     def explicitly_unavailable(cls, property):
+        from .models import CommercialReview
+        if property.status in ('vendido', 'alugado') or CommercialReview.objects.filter(
+                property=property).filter(Q(availability='indisponivel') | Q(situation__in=('vendida','alugada','reservada'))).exists():
+            return True
         origin = cls.latest_origin(property)
         if not origin:
             return False

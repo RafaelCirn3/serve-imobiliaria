@@ -25,7 +25,7 @@ class PublicationContentSerializer(serializers.ModelSerializer):
     class Meta:
         model = PublicationContent
         exclude = ('id',)
-        read_only_fields = ('grupo_publicacao', 'atualizado_em')
+        read_only_fields = ('grupo_publicacao', 'atualizado_em', 'versao', 'revisado_por', 'revisado_em', 'revisao')
 
     def validate(self, attrs):
         from copy import copy
@@ -86,6 +86,19 @@ class PublicPropertySerializer(serializers.ModelSerializer):
             data["titulo"] = "Imóvel"
         for photo in data.get("imagens", []):
             photo["legenda"] = public_text(photo.get("legenda"), aliases)
+        from .models import CommercialReview
+        reviews = list(CommercialReview.objects.filter(property__in=policy.for_property(instance)).select_related('evidence'))
+        if reviews:
+            from django.utils import timezone
+            confirmed = all(r.availability == 'confirmada' and r.situation == 'disponivel' and
+                            r.evidence.valid_until and r.evidence.valid_until > timezone.now() for r in reviews)
+            data['disponibilidade'] = 'confirmada' if confirmed and len(reviews) == len(policy.for_property(instance)) else 'sujeita_confirmacao'
+            data['aviso_comercial'] = 'Valores e disponibilidade sujeitos à confirmação com nossa equipe.'
+            data['data_referencia_comercial'] = max(r.evidence.reference_date for r in reviews).isoformat()
+        content = policy.contents.get(instance.grupo_publicacao)
+        if content and content.descricao_aprovada and content.revisado_por_id:
+            for key in ('caracteristicas', 'diferenciais', 'infraestrutura'):
+                data[key] = [public_text(str(value), aliases) for value in getattr(content, key)]
         # Stored slugs may contain identities that were never entered as metadata.
         data["slug"] = f"imovel-publico-{data['id']}"
         return data
@@ -231,6 +244,7 @@ class AdminPropertySerializer(serializers.ModelSerializer):
     class Meta:
         model = Property
         fields = [
+            'perfil_publicacao', 'condicoes_comerciais', 'referencia_comercial_em',
             "agrupar_publicacao", "grupo_publicacao",
             "andar", "tipologia",
             "previsao_entrega", "situacao_obra", "registro_incorporacao",

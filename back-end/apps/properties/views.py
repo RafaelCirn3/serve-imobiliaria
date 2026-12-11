@@ -50,7 +50,9 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
                 if PublicationGroups.origin_unavailable(origin):
                     blocked.append(origin.imported_property_id)
             self._source_unavailable_ids = blocked
-        return Property.objects.prefetch_related("imagens").filter(status=Property.Status.PUBLICADO).exclude(pk__in=self._source_unavailable_ids)
+        return Property.objects.prefetch_related("imagens").filter(status=Property.Status.PUBLICADO).exclude(
+            pk__in=self._source_unavailable_ids).exclude(commercial_review__availability='indisponivel').exclude(
+            commercial_review__situation__in=('vendida','alugada','reservada'))
 
     def filter_queryset(self, queryset):
         # Filter units first, so a matching unit never disappears just because

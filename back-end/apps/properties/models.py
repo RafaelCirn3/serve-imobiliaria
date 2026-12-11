@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+import uuid
 from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
@@ -13,6 +14,8 @@ class Property(models.Model):
         CASA = "casa", "Casa"
         COBERTURA = "cobertura", "Cobertura"
         TERRENO = "terreno", "Área/Terreno"
+        LOTE = "lote", "Lote"
+        STUDIO = "studio", "Studio"
         COMERCIAL = "comercial", "Comercial"
         CONDOMINIO = "condominio", "Condomínio fechado"
         FLAT = "flat", "Flat"
@@ -94,6 +97,9 @@ class Property(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
     publicado_em = models.DateTimeField(null=True, blank=True)
+    perfil_publicacao = models.ForeignKey('PublicationValidationProfile', null=True, blank=True, on_delete=models.PROTECT)
+    condicoes_comerciais = models.TextField(blank=True)
+    referencia_comercial_em = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ["-publicado_em", "-criado_em"]
@@ -159,6 +165,11 @@ class CatalogOperation(models.Model):
     after = models.JSONField(default=dict)
     response = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
+    agent = models.CharField(max_length=180, blank=True)
+    resource = models.CharField(max_length=180, blank=True)
+    evidence = models.JSONField(default=list)
+    correlation_id = models.CharField(max_length=128, blank=True)
+    result = models.CharField(max_length=30, default='concluida')
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['user', 'key'], name='unique_catalog_request')]
@@ -181,6 +192,16 @@ class PublicationContent(models.Model):
     estoque_valido_ate = models.DateTimeField(null=True, blank=True)
     estoque_aprovado = models.BooleanField(default=False)
     atualizado_em = models.DateTimeField(auto_now=True)
+    titulo = models.CharField(max_length=180, blank=True)
+    caracteristicas = models.JSONField(default=list, blank=True)
+    diferenciais = models.JSONField(default=list, blank=True)
+    infraestrutura = models.JSONField(default=list, blank=True)
+    localizacao = models.TextField(blank=True)
+    fontes = models.JSONField(default=list, blank=True)
+    versao = models.PositiveIntegerField(default=1)
+    revisado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT)
+    revisado_em = models.DateTimeField(null=True, blank=True)
+    revisao = models.JSONField(default=dict, blank=True)
 
     def clean(self):
         import re
@@ -212,12 +233,13 @@ class PropertyImage(models.Model):
     legenda = models.CharField(max_length=180, blank=True)
     ordem = models.PositiveIntegerField(default=0)
     imagem_capa = models.BooleanField(default=False)
-    categoria = models.CharField(max_length=16, blank=True, choices=[("fachada", "Fachada"), ("lazer", "Área de lazer"), ("internos", "Ambientes internos")])
+    categoria = models.CharField(max_length=16, blank=True, choices=[("fachada", "Fachada"), ("lazer", "Área de lazer"), ("internos", "Ambientes internos"), ('lote','Lote'), ('acesso','Acesso'), ('infraestrutura','Infraestrutura'), ('planta','Planta'), ('documento','Documento'), ('inadequada','Inadequada')])
     origem_drive_id = models.CharField(max_length=128, blank=True)
     origem_drive_url = models.URLField(max_length=500, blank=True)
     origem_pasta_id = models.CharField(max_length=128, blank=True)
     conteudo_sha256 = models.CharField(max_length=64, blank=True)
     vistoria_pendente = models.BooleanField(default=False)
+    vistoria = models.JSONField(default=dict, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -234,3 +256,93 @@ class PropertyImage(models.Model):
         super().save(*args, **kwargs)
         if self.imagem_capa:
             PropertyImage.objects.filter(imovel=self.imovel, imagem_capa=True).exclude(pk=self.pk).update(imagem_capa=False)
+
+class PublicationValidationProfile(models.Model):
+    """Business policy. Proposals do not change publication until explicitly approved."""
+    code = models.SlugField(unique=True)
+    version = models.PositiveIntegerField(default=1)
+    description = models.TextField()
+    config = models.JSONField(default=dict)
+    approved = models.BooleanField(default=False)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT)
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    def clean(self):
+        c = self.config
+        required = {'tipos', 'agrupamento', 'min_fotos', 'max_fotos', 'categorias', 'capa', 'estoque', 'conteudo_compartilhado'}
+        if not isinstance(c, dict) or set(c) != required:
+            raise ValidationError('Configuração de política incompleta ou com campos desconhecidos.')
+        if (not isinstance(c['tipos'], list) or not c['tipos'] or not all(isinstance(x,str) for x in c['tipos']) or not set(c['tipos']) <= set(Property.Tipo.values)
+                or c['agrupamento'] not in ('individual','grupo','qualquer')
+                or type(c['min_fotos']) is not int or type(c['max_fotos']) is not int
+                or not 1 <= c['min_fotos'] <= c['max_fotos'] <= 10
+                or not isinstance(c['categorias'], list) or not c['categorias'] or not all(isinstance(x,str) for x in c['categorias'])
+                or not set(c['categorias']) <= {'fachada','lazer','internos','lote','acesso','infraestrutura'}
+                or not isinstance(c['capa'], list) or not c['capa'] or not all(isinstance(x,str) for x in c['capa']) or not set(c['capa']) <= set(c['categorias'])
+                or c['estoque'] not in ('confirmado','referencia_documentada')
+                or type(c['conteudo_compartilhado']) is not bool):
+            raise ValidationError('Parâmetros inválidos na política de publicação.')
+        if self.approved and (not self.approved_by_id or not self.approved_at):
+            raise ValidationError('Aprovação exige administrador responsável e data.')
+        if self.pk:
+            old = type(self).objects.filter(pk=self.pk).first()
+            if old and old.approved and (old.config != c or old.version != self.version):
+                raise ValidationError('Crie uma nova versão de política para alterar regras aprovadas.')
+
+
+class CommercialEvidence(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT, related_name='commercial_evidence')
+    source = models.CharField(max_length=300)
+    reference = models.CharField(max_length=1000)
+    sha256 = models.CharField(max_length=64)
+    document = models.ForeignKey('robot.TableImport', null=True, blank=True, on_delete=models.PROTECT)
+    reference_date = models.DateField()
+    valid_until = models.DateTimeField(null=True, blank=True)
+    locator = models.JSONField(default=dict)
+    extracted = models.JSONField(default=dict)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class CommercialReview(models.Model):
+    property = models.OneToOneField(Property, on_delete=models.PROTECT, related_name='commercial_review')
+    evidence = models.ForeignKey(CommercialEvidence, on_delete=models.PROTECT)
+    availability = models.CharField(max_length=30, choices=[(x,x) for x in
+        ('confirmada','tabela','sujeita_confirmacao','desconhecida','indisponivel')])
+    situation = models.CharField(max_length=30, default='desconhecida', choices=[(x,x) for x in
+        ('disponivel','vendida','alugada','reservada','desconhecida')])
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    reviewed_at = models.DateTimeField(auto_now=True)
+    notes = models.TextField(blank=True)
+    source_resolution = models.JSONField(default=dict, blank=True)
+
+
+class CatalogTask(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    property = models.ForeignKey(Property, null=True, blank=True, on_delete=models.PROTECT)
+    group = models.CharField(max_length=64, blank=True)
+    source = models.CharField(max_length=1000, blank=True)
+    priority = models.IntegerField(default=0)
+    kind = models.CharField(max_length=30, default='preparar')
+    payload = models.JSONField(default=dict)
+    state = models.CharField(max_length=40, default='aguardando')
+    attempts = models.PositiveIntegerField(default=0)
+    progress = models.PositiveSmallIntegerField(default=0)
+    logs = models.JSONField(default=list)
+    result = models.JSONField(default=dict)
+    failure = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ('-priority','created_at')
+
+
+class CatalogQueue(models.Model):
+    name = models.CharField(primary_key=True, max_length=30, default='catalog')
+    paused = models.BooleanField(default=True)
+    current_task = models.ForeignKey(CatalogTask, null=True, blank=True, on_delete=models.PROTECT)
+    lease_until = models.DateTimeField(null=True, blank=True)
+    generation = models.PositiveIntegerField(default=0)
