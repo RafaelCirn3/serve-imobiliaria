@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-11",
+  "base_revision": "6ba1a15",
+  "implementation_commits": [
+    "ac72466",
+    "fd691ed",
+    "d1e0d3e",
+    "1a83302"
+  ],
+  "environment": {
+    "database": "disposable SQLite",
+    "os": "Windows",
+    "deployment_performed": false
+  },
+  "targeted": {
+    "tests": 38,
+    "status": "PASS",
+    "scope": "lifecycle, media, content, stock, queue, authorization, audit, MCP contract and real HTTP JWT integration"
+  },
+  "full_suite": {
+    "tests": 364,
+    "passed": 362,
+    "errors": 1,
+    "skipped": 1,
+    "assertion_failures": 0,
+    "environment_error": {
+      "test": "apps.common.tests.ProductionMediaTests.test_cannot_escape_media_root_even_through_symlinks",
+      "reason": "Preexisting WinError 1314: Windows denied creation of a symbolic link."
+    },
+    "skip": {
+      "test": "apps.properties.test_catalog_concurrency.CatalogConcurrencyTests.test_only_one_worker_claims_the_single_queue_slot",
+      "reason": "Requires PostgreSQL SELECT FOR UPDATE; SQLite cannot verify these row locks."
+    }
+  },
+  "checks": {
+    "django_check": "PASS",
+    "migration_drift": "none",
+    "angular_production_build": "PASS",
+    "mcp_tools": 61,
+    "new_preparation_tools": 35,
+    "contract": "admin-catalog-2"
+  },
+  "coverage": [
+    "individual and project drafts",
+    "land policy without interiors",
+    "multi-unit idempotent import",
+    "normalized duplicate identity preserving leading zeroes",
+    "image integrity, classification, order, cover, rejection and removal",
+    "versioned content review and invalidation",
+    "evidence and expiring availability",
+    "individual and partial group publication",
+    "audit and JWT checks",
+    "durable queue, priority, pause, cancellation, failure rollback and lease recovery",
+    "permission revocation at execution",
+    "public privacy and preservation",
+    "real MCP -> HTTP JWT -> Django -> audit",
+    "publishing shared gallery freezes reviewed links without publishing or mutating the draft source"
+  ],
+  "not_verified": [
+    "concurrent PostgreSQL execution",
+    "current production records and image bytes",
+    "Docker/VPS runtime and memory consumption"
+  ],
+  "production_homologation": "historical report only; current data and TLS verification remain unresolved",
+  "logs": [
+    "back-end/reports/catalog-preparation-full.log",
+    "back-end/reports/catalog-preparation-targeted.log",
+    "back-end/reports/catalog-preparation-build.log"
+  ]
+}

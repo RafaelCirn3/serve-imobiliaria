@@ -136,3 +136,27 @@ Implementadas dez ferramentas administrativas adicionais: listagem, consulta, du
 Deploy na VPS excluído desta rodada por orientação expressa do usuário em 11/12. Nenhum imóvel de produção é alterado por esta implementação local. Publicação exige conteúdo/estoque com aprovação vigente e fotos revisadas; anexar foto mantém vistoria pendente.
 
 Validação desta evolução: 14 testes direcionados aprovados; suíte completa com 339 testes, dos quais 338 passaram e um teste preexistente de links simbólicos foi impedido pelo Windows (`WinError 1314`, `apps.common.tests.ProductionMediaTests.test_cannot_escape_media_root_even_through_symlinks`). `manage.py check` e `makemigrations --check --dry-run` aprovados. As dez ferramentas e o encaminhamento do JWT foram conferidos em testes do MCP; criação, edição, imagem, duplicidades, publicação/despublicação e privacidade pública foram exercitados na API local. A suíte usa SQLite; o bloqueio entre processos com PostgreSQL não foi exercitado neste ambiente. Docker local indisponível (daemon desligado); sem build de containers nem testes na VPS.
+
+## Preparação completa do catálogo MCP — 11/12/2026
+
+- [x] Acrescentar 35 ferramentas de preparação (61 no servidor), com contrato `admin-catalog-2` exportado dos schemas reais.
+- [x] Gerir mídia: listar, visualizar bytes nativos, classificar, ordenar, definir capa, revisar com hash/evidências e remover vínculo com auditoria.
+- [x] Versionar conteúdo compartilhado e registrar aprovação/rejeição documental, com invalidação após edição.
+- [x] Registrar evidências comerciais e distinguir confirmação vigente, tabela, sujeito a confirmação, desconhecido e indisponível.
+- [x] Atualizar valores/áreas com correspondência documental e histórico; preservar as pendências originais e registrar suas resoluções comprovadas.
+- [x] Acrescentar propostas de perfis individuais, terrenos/lotes e empreendimentos; aprovação humana explícita por superusuário, com auditoria e versões imutáveis.
+- [x] Diagnosticar agrupamento/duplicidades, corrigir identidade mediante evidências, simular impacto e publicar elegíveis com resultados parciais explícitos.
+- [x] Implementar fila persistente e inicialmente pausada, com um slot, prioridades, revisão, cancelamento, retomada após concessão expirada e permissões reconferidas na execução.
+- [x] Reaproveitar Celery/Redis e o worker com concorrência um; oferecer execução de uma tarefa por comando administrativo.
+- [x] Exibir aviso comercial na API, nos cards e na ficha quando houver novas referências comerciais; manter fontes e revisões fora das respostas públicas.
+- [x] Cobrir ciclo individual/coletivo, importação idempotente de múltiplas unidades, mídia, revisão, autorização, auditoria, fila, recuperação e integração real MCP→HTTP JWT→Django.
+- [x] Preparar [relatório histórico dos cinco casos e plano pausado das quatro importações](docs/homologacao-catalogo-mcp-2026-12-11.json), sem criar tarefas de produção ou inventar IDs.
+- [ ] Homologar com dados e bytes atuais do servidor: o snapshot mais recente disponível é de 07/12; Brisas ainda consta como rascunho. A consulta HTTPS atual falhou na validação do certificado expirado. Não foi desabilitado TLS.
+- [ ] Aprovar administrativamente as políticas concretas aplicáveis antes de usá-las; nenhuma proposta foi ativada silenciosamente.
+- [ ] Executar o teste de concorrência real em PostgreSQL e revalidar o teste de links simbólicos em Linux/ambiente compatível.
+
+Migrations: `properties.0018` a `0020`. A configuração de fila é persistente no banco, não na memória do Celery. Importação usa candidatos previamente extraídos pelos fluxos existentes, e preparação não aprova evidências ou mídia automaticamente. Nenhuma publicação existente foi alterada nesta rodada. A implantação na VPS continua fora do escopo, conforme orientação do usuário.
+
+Documentação: [contrato e operação](docs/mcp-geral.md), [schemas MCP](docs/mcp-contrato-admin-catalog-2.json), [relatório de testes](docs/testes-catalogo-mcp-2026-12-11.json).
+
+Verificação final desta evolução: **38 testes direcionados aprovados**, incluindo integração HTTP real com JWT; suíte completa com **364 testes: 362 aprovados, um erro ambiental preexistente de symlink no Windows e um teste de concorrência PostgreSQL pulado no SQLite**. Build Angular de produção aprovado; Django sem problemas e migrations sem divergência. O código foi separado em commits de domínio/fila, ferramentas/contrato MCP, apresentação pública e documentação/homologação. Relatórios detalhados locais continuam em `back-end/reports/`; o resumo versionado registra as limitações sem declarar homologação atual de produção.

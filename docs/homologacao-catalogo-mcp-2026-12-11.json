@@ -1,0 +1,181 @@
+{
+  "version": "catalog-homologation-1",
+  "mode": "historical-read-only",
+  "snapshot_checked_at": "2026-12-07T18:17:08.608066+00:00",
+  "snapshot_sha256": "6ba1b04160d76fb72aa94780754d3a2fbcf6f0a2c778f63c99ec184f14094283",
+  "catalog_records": 295,
+  "cases": [
+    {
+      "caso": "Alteza Condo Resort",
+      "registros": 1,
+      "estados_observados": {
+        "rascunho": 1
+      },
+      "esperado_no_pedido": {
+        "rascunho": 1
+      },
+      "coerente_com_quantidades_esperadas": true,
+      "homologacao_atual": "pendente de releitura autenticada, documentos e bytes atuais",
+      "criterio": "preservar publicados; diagnosticar, revisar fontes e simular antes de publicar"
+    },
+    {
+      "caso": "SETAI Sandro Barros",
+      "registros": 9,
+      "estados_observados": {
+        "rascunho": 8,
+        "publicado": 1
+      },
+      "esperado_no_pedido": {
+        "rascunho": 8
+      },
+      "coerente_com_quantidades_esperadas": true,
+      "homologacao_atual": "pendente de releitura autenticada, documentos e bytes atuais",
+      "criterio": "preservar publicados; diagnosticar, revisar fontes e simular antes de publicar"
+    },
+    {
+      "caso": "Mondo",
+      "registros": 63,
+      "estados_observados": {
+        "rascunho": 5,
+        "publicado": 58
+      },
+      "esperado_no_pedido": {
+        "rascunho": 5
+      },
+      "coerente_com_quantidades_esperadas": true,
+      "homologacao_atual": "pendente de releitura autenticada, documentos e bytes atuais",
+      "criterio": "preservar publicados; diagnosticar, revisar fontes e simular antes de publicar"
+    },
+    {
+      "caso": "Soho",
+      "registros": 7,
+      "estados_observados": {
+        "rascunho": 1,
+        "publicado": 6
+      },
+      "esperado_no_pedido": {
+        "rascunho": 1
+      },
+      "coerente_com_quantidades_esperadas": true,
+      "homologacao_atual": "pendente de releitura autenticada, documentos e bytes atuais",
+      "criterio": "preservar publicados; diagnosticar, revisar fontes e simular antes de publicar"
+    },
+    {
+      "caso": "Brisas do Atlântico",
+      "registros": 1,
+      "estados_observados": {
+        "rascunho": 1
+      },
+      "esperado_no_pedido": {
+        "publicado": 1
+      },
+      "coerente_com_quantidades_esperadas": false,
+      "homologacao_atual": "pendente de releitura autenticada, documentos e bytes atuais",
+      "criterio": "preservar publicados; diagnosticar, revisar fontes e simular antes de publicar"
+    }
+  ],
+  "production_modified": false,
+  "current_production_verified": false,
+  "publication_authorized": false,
+  "queue_plan": {
+    "paused": true,
+    "tasks_enqueued": 0,
+    "items": [
+      {
+        "empreendimento": "Mirai Altiplano",
+        "estado": "aguardando_homologacao",
+        "prioridade": 0,
+        "fontes_candidatas": [
+          {
+            "fonte": "04",
+            "arquivo_id": "1MiMOZ_B3bHL71tj3VzN0H8uTxCGFHSRG",
+            "nome": "MIRAI.pdf"
+          },
+          {
+            "fonte": "04",
+            "arquivo_id": "1K-nxxepsLHktZkJPnfKt5xZYnx-Zz61B",
+            "nome": "TABELA MIRAI.pdf"
+          }
+        ],
+        "operacao_futura": "robot_adicionar_lote_fila",
+        "tipo": "importar",
+        "pre_requisitos": [
+          "confirmar identidade e versão da fonte",
+          "extrair e revisar candidatos pela API",
+          "resolver unidade_id real antes de enfileirar",
+          "aprovar política aplicável; publicação explícita"
+        ]
+      },
+      {
+        "empreendimento": "Vita Manaíra",
+        "estado": "aguardando_homologacao",
+        "prioridade": 0,
+        "fontes_candidatas": [
+          {
+            "fonte": "04",
+            "arquivo_id": "1nKk9JGFOERH1bDSRWKjUbk1lJIrcOxSC",
+            "nome": "Vita Studios - Book.pdf"
+          },
+          {
+            "fonte": "04",
+            "arquivo_id": "1no_WZ6njmB-fZZ__qkZazGqSQTMDojwz",
+            "nome": "VITA MONTEIRO.pdf"
+          }
+        ],
+        "operacao_futura": "robot_adicionar_lote_fila",
+        "tipo": "importar",
+        "pre_requisitos": [
+          "confirmar identidade e versão da fonte",
+          "extrair e revisar candidatos pela API",
+          "resolver unidade_id real antes de enfileirar",
+          "aprovar política aplicável; publicação explícita"
+        ]
+      },
+      {
+        "empreendimento": "Arian Intermares",
+        "estado": "aguardando_homologacao",
+        "prioridade": 0,
+        "fontes_candidatas": [
+          {
+            "fonte": "04",
+            "arquivo_id": "1GwxiLTp3sjWmJZT5qS_9hAnAR5a-VDLK",
+            "nome": "TABELA ARIAN.pdf"
+          }
+        ],
+        "operacao_futura": "robot_adicionar_lote_fila",
+        "tipo": "importar",
+        "pre_requisitos": [
+          "confirmar identidade e versão da fonte",
+          "extrair e revisar candidatos pela API",
+          "resolver unidade_id real antes de enfileirar",
+          "aprovar política aplicável; publicação explícita"
+        ]
+      },
+      {
+        "empreendimento": "Terreno Praia Bela",
+        "estado": "aguardando_homologacao",
+        "prioridade": 0,
+        "fontes_candidatas": [
+          {
+            "fonte": "04",
+            "arquivo_id": "1DuuD7j1jiIN0rIqloSNXIY80Twu2tHpR",
+            "nome": "TERRENO PRAIA BELA.pdf"
+          }
+        ],
+        "operacao_futura": "robot_adicionar_lote_fila",
+        "tipo": "importar",
+        "pre_requisitos": [
+          "confirmar identidade e versão da fonte",
+          "extrair e revisar candidatos pela API",
+          "resolver unidade_id real antes de enfileirar",
+          "aprovar política aplicável; publicação explícita"
+        ]
+      }
+    ]
+  },
+  "current_probe_note": "Consulta HTTPS em 11/12/2026: SSL CERTIFICATE_VERIFY_FAILED, certificado expirado; verificação TLS preservada.",
+  "limits": [
+    "snapshot não comprova estoque ou integridade atual de imagens",
+    "Brisas exige conciliação do estado descrito com o histórico salvo"
+  ]
+}
