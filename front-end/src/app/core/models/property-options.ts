@@ -3,6 +3,8 @@ import { Property, PropertyType, TypologySummary } from './api.models';
 export const PROPERTY_TYPES: ReadonlyArray<{ value: PropertyType; label: string }> = [
   { value: 'apartamento', label: 'Apartamento' },
   { value: 'terreno', label: 'Área/Terreno' },
+  { value: 'lote', label: 'Lote' },
+  { value: 'studio', label: 'Studio' },
   { value: 'casa', label: 'Casa' },
   { value: 'condominio', label: 'Condomínio fechado' },
   { value: 'flat', label: 'Flat' },
@@ -38,7 +40,7 @@ export function propertyArea(property: Property): { value: string | number | nul
   if (!Number(property.area_privativa) && !Number(property.area_total) && Number(property.area_informada) > 0) {
     return { value: property.area_informada, label: 'Área' };
   }
-  if (property.tipo === 'terreno' || property.area_privativa == null || property.area_privativa === '') {
+  if (property.tipo === 'terreno' || property.tipo === 'lote' || property.area_privativa == null || property.area_privativa === '') {
     return { value: property.area_total, label: 'Área total' };
   }
   return { value: property.area_privativa, label: 'Área privativa' };

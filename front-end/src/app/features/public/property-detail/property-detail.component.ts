@@ -52,6 +52,7 @@ import { PropertyMapComponent } from '@shared/components/property-map.component'
               <span class="eyebrow">{{ property.bairro }} · {{ property.cidade }}</span>
               <h1>{{ property.titulo }}</h1>
               <strong class="price">@if (property.valor_exibicao ?? property.valor; as price) { @if (property.agrupado) { <span>A partir de: </span> }{{ numberValue(price) | currency:'BRL':'symbol':'1.2-2':'pt-BR' }} } @else { Valor sob consulta }</strong>
+              @if (property.aviso_comercial) { <p class="stock-note">{{ property.aviso_comercial }}</p> }
               <div class="features">
                 @for (feature of features; track $index) { <span>{{ feature }}</span> }
                 @if (property.previsao_entrega) { <span>Entrega prevista: {{ property.previsao_entrega.slice(5) }}/{{ property.previsao_entrega.slice(0,4) }}</span> }

@@ -96,7 +96,7 @@ import { MapProperty } from '@core/models/api.models';
           <div class="form-grid">
             <label class="field">Área total (m²)<input type="number" min="0" step="0.01" formControlName="area_total"><app-control-hint [control]="form.controls.area_total" [required]="false" /></label>
             <label class="field">Área privativa (m²)<input type="number" min="0" step="0.01" formControlName="area_privativa"><app-control-hint [control]="form.controls.area_privativa" [required]="false" /></label>
-            @if (form.controls.tipo.value === 'terreno') {
+            @if (form.controls.tipo.value === 'terreno' || form.controls.tipo.value === 'lote') {
               <p class="muted full">Para áreas e terrenos, informe a metragem no campo Área total.</p>
             }
             <label class="field">Quartos<input type="number" min="0" step="1" inputmode="numeric" formControlName="quartos"><app-control-hint [control]="form.controls.quartos" [required]="false" /></label>
