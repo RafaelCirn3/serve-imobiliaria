@@ -10,6 +10,40 @@ from .mcp_auth_context import incoming_token
 
 
 class GeneralMCPTests(SimpleTestCase):
+    def test_catalog_tools_forward_authenticated_requests(self):
+        async def run():
+            server = create_server()
+            cases = {
+                'robot_listar_imoveis': ({'pagina': 2, 'filtros': {'status': 'rascunho'}}, 'GET', '/api/admin/robot/imoveis/'),
+                'robot_consultar_imovel': ({'imovel_id': 5}, 'GET', '/api/admin/robot/imoveis/5/'),
+                'robot_buscar_duplicidades': ({'campos': {'empreendimento': 'Projeto'}}, 'GET', '/api/admin/robot/imoveis/duplicidades/'),
+                'robot_criar_imovel': ({'campos': {'titulo': 'Projeto'}, 'chave_idempotencia': 'create'}, 'POST', '/api/admin/robot/imoveis/operar/'),
+                'robot_editar_imovel': ({'imovel_id': 5, 'campos': {'valor': '100'}, 'chave_idempotencia': 'edit'}, 'POST', '/api/admin/robot/imoveis/operar/'),
+                'robot_anexar_imagem_imovel': ({'imovel_id': 5, 'arquivo_base64': 'eA==', 'chave_idempotencia': 'image'}, 'POST', '/api/admin/robot/imoveis/operar/'),
+                'robot_validar_publicacao': ({'imovel_id': 5}, 'GET', '/api/admin/robot/imoveis/5/validar-publicacao/'),
+                'robot_publicar_imovel': ({'imovel_id': 5, 'chave_idempotencia': 'publish'}, 'POST', '/api/admin/robot/imoveis/operar/'),
+                'robot_despublicar_imovel': ({'imovel_id': 5, 'chave_idempotencia': 'unpublish'}, 'POST', '/api/admin/robot/imoveis/operar/'),
+            }
+            self.assertEqual(len(await server.list_tools()), 26)
+            marker = incoming_token.set('catalog-caller')
+            try:
+                for name, (arguments, method, path) in cases.items():
+                    def respond(actual_method, url, **kwargs):
+                        self.assertEqual(actual_method, method)
+                        self.assertTrue(url.endswith(path))
+                        self.assertEqual(kwargs['headers']['Authorization'], 'Bearer catalog-caller')
+                        if method == 'POST':
+                            self.assertEqual(kwargs['json']['chave_idempotencia'], arguments['chave_idempotencia'])
+                        return httpx.Response(200, json={'ok': True})
+                    with self.subTest(tool=name), patch('httpx.Client.request', side_effect=respond):
+                        await server.call_tool(name, arguments)
+                with patch('httpx.Client.request', return_value=httpx.Response(200, json={'total': 1})) as call:
+                    await server.call_tool('robot_resumo_catalogo', {})
+                    self.assertEqual(call.call_count, 2)
+            finally:
+                incoming_token.reset(marker)
+        asyncio.run(run())
+
     def test_general_tools_keep_legacy_names_and_forward_source_and_token(self):
         async def run():
             server=create_server()

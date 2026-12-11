@@ -148,6 +148,62 @@ def create_server():
         """Vincula foto de empreendimento/unidade a seu rascunho importado. Exige confirmação de identidade; mantém vistoria pendente, limita a dez e não altera publicados."""
         return request('POST',f'/api/admin/robot/unidades/{int(unidade_id)}/anexar-imagem/',json={'sha256':sha256,'confirmar_vinculo':confirmar_vinculo})
 
+    @server.tool()
+    def robot_listar_imoveis(pagina:int=1, filtros:dict|None=None)->dict:
+        """Lista imóveis administrativos, publicados e rascunhos, com filtros e paginação."""
+        if pagina < 1: raise ValueError('Página deve ser positiva.')
+        return request('GET','/api/admin/robot/imoveis/',params={**(filtros or {}),'page':pagina})
+
+    @server.tool()
+    def robot_consultar_imovel(imovel_id:int)->dict:
+        """Consulta cadastro administrativo completo e URLs de suas imagens."""
+        return request('GET',f'/api/admin/robot/imoveis/{int(imovel_id)}/')
+
+    @server.tool()
+    def robot_buscar_duplicidades(campos:dict,pagina:int=1)->dict:
+        """Busca identidade de unidade existente por empreendimento/unidade/torre/finalidade/cidade/UF ou título/endereço."""
+        return request('GET','/api/admin/robot/imoveis/duplicidades/',params={**campos,'page':pagina})
+
+    def catalog_operation(operation,key,**payload):
+        return request('POST','/api/admin/robot/imoveis/operar/',json={
+            'operacao':operation,'chave_idempotencia':key,**payload})
+
+    @server.tool()
+    def robot_criar_imovel(campos:dict,chave_idempotencia:str)->dict:
+        """Cria somente rascunho; rejeita duplicidades. Reutilize a chave apenas para repetir o mesmo pedido."""
+        return catalog_operation('criar',chave_idempotencia,campos=campos)
+
+    @server.tool()
+    def robot_editar_imovel(imovel_id:int,campos:dict,chave_idempotencia:str)->dict:
+        """Edita rascunho pelas regras administrativas. Status exige ferramenta explícita."""
+        return catalog_operation('editar',chave_idempotencia,imovel_id=imovel_id,campos=campos)
+
+    @server.tool()
+    def robot_anexar_imagem_imovel(imovel_id:int,arquivo_base64:str,chave_idempotencia:str,legenda:str='')->dict:
+        """Normaliza e vincula foto a rascunho, com hash e vistoria pendente. Não aprova mídia."""
+        return catalog_operation('imagem',chave_idempotencia,imovel_id=imovel_id,arquivo_base64=arquivo_base64,legenda=legenda)
+
+    @server.tool()
+    def robot_validar_publicacao(imovel_id:int)->dict:
+        """Verifica campos, mídia, duplicidades e comprovação de estoque. Não publica nem aprova."""
+        return request('GET',f'/api/admin/robot/imoveis/{int(imovel_id)}/validar-publicacao/')
+
+    @server.tool()
+    def robot_publicar_imovel(imovel_id:int,chave_idempotencia:str)->dict:
+        """Publica com autorização administrativa e revalidação transacional de todas as pendências."""
+        return catalog_operation('publicar',chave_idempotencia,imovel_id=imovel_id)
+
+    @server.tool()
+    def robot_despublicar_imovel(imovel_id:int,chave_idempotencia:str)->dict:
+        """Retorna imóvel ao estado de rascunho e registra auditoria."""
+        return catalog_operation('despublicar',chave_idempotencia,imovel_id=imovel_id)
+
+    @server.tool()
+    def robot_resumo_catalogo()->dict:
+        """Consulta indicadores administrativos e públicos, sem alterar o catálogo."""
+        return {'administrativo':request('GET','/api/admin/imoveis/resumo/'),
+                'publico':request('GET','/api/imoveis/resumo-publico/')}
+
     return server
 
 

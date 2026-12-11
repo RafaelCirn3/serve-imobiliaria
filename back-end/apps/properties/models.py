@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
@@ -145,6 +146,27 @@ class Property(models.Model):
             slug = f"{base_slug}-{counter}"
             counter += 1
         return slug
+
+
+class CatalogOperation(models.Model):
+    """Durable administrative audit and retry receipts; never publicly serialized."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    key = models.CharField(max_length=128)
+    operation = models.CharField(max_length=40)
+    fingerprint = models.CharField(max_length=64)
+    property_id = models.PositiveBigIntegerField(null=True)
+    before = models.JSONField(default=dict)
+    after = models.JSONField(default=dict)
+    response = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'key'], name='unique_catalog_request')]
+
+
+class CatalogMutex(models.Model):
+    """Serializes catalog MCP mutations across workers, including identity checks."""
+    name = models.CharField(max_length=30, primary_key=True)
 
 
 class PublicationContent(models.Model):

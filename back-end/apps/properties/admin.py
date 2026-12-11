@@ -1,6 +1,22 @@
 from django.contrib import admin
 
-from .models import Property, PropertyImage, PublicationContent
+from .models import Property, PropertyImage, PublicationContent, CatalogOperation
+
+
+@admin.register(CatalogOperation)
+class CatalogOperationAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'user', 'operation', 'property_id', 'key')
+    list_filter = ('operation', 'user')
+    readonly_fields = tuple(field.name for field in CatalogOperation._meta.fields)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(PublicationContent)

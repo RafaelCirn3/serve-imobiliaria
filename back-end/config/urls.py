@@ -16,8 +16,10 @@ from apps.properties.views import AdminPropertyViewSet, PublicPropertyViewSet
 from apps.robot.api import MGAImportViewSet, MGAUnitViewSet
 from apps.robot.external_api import RobotImportViewSet, RobotUnitViewSet
 from apps.robot.mcp_proxy import RemoteMCPView
+from apps.properties.catalog_api import CatalogViewSet
 
 router = DefaultRouter()
+router.register('admin/robot/imoveis', CatalogViewSet, basename='robot-imoveis')
 router.register("admin/robot/mga/extracoes", MGAImportViewSet, basename="robot-mga-extracoes")
 router.register("admin/robot/mga/unidades", MGAUnitViewSet, basename="robot-mga-unidades")
 router.register("admin/robot/extracoes", RobotImportViewSet, basename="robot-extracoes")
